@@ -1,0 +1,179 @@
+/* Additive to pandoc's default epub.css -- NOT a replacement for it.
+ *
+ * tools/md2epub.py concatenates pandoc's built-in stylesheet
+ * (`pandoc --print-default-data-file=epub.css`) and then this file, in that
+ * order, into the single stylesheet the EPUB ships. So:
+ *
+ *   - The baseline typography for headings, lists, code, tables, <hr> and
+ *     super/subscripts comes from pandoc and is NOT repeated here. Only the
+ *     differences from it belong in this file.
+ *   - These rules come last, so at equal specificity they win. Where they must
+ *     beat a more specific default, say so in a comment rather than reaching for
+ *     !important.
+ *   - Passing this file to `pandoc --css` on its own would drop the default
+ *     sheet entirely, which is the bug this arrangement exists to avoid.
+ *
+ * Grays only: the EPUB edition is black and white by definition, so every color
+ * here has to satisfy r == g == b. The build checks it.
+ */
+
+/* Pandoc marks up both the title and the subtitle as <h1>, and ships the rule
+ * `h1.title { }` empty, so a subtitle inherits the full 2em bold heading weight
+ * and competes with the title. Step it down on the three axes the print cover
+ * already uses to separate them: size, weight, and color. `h1.subtitle` also
+ * outranks the bare `h1` defaults on specificity, so the size and weight here
+ * are what apply. */
+h1.subtitle {
+  margin: 0.2em 0 0 0;
+  font-size: 1.2em;
+  font-weight: normal;
+  line-height: 130%;
+  color: #404040;
+  page-break-before: avoid;
+}
+
+/* Mirrors the rule the PDF gets from ultimate-treatise.typ: a rule down the left
+ * edge instead of Typst's (and the browser's) symmetric indent, which reads as a
+ * stray paragraph rather than a quotation. */
+blockquote {
+  margin: 1.4em 0;
+  padding: 0.5em 0 0.5em 1em;
+  border-left: 3px solid #404040;
+  font-style: italic;
+  color: #404040;
+}
+
+/* An attributed blockquote's source line (see split_attribution in md2typst.py),
+ * set flush right under the quotation as the PDF sets it. Upright, because the
+ * quotation around it is italic and a name is not part of it. */
+.quote-source {
+  margin: 0.4em 0 0 0;
+  text-align: right;
+  font-size: 0.9em;
+  font-style: normal;
+}
+
+.quote-source > p {
+  margin: 0;
+}
+
+figure {
+  margin: 1.5em 0;
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 0.5em;
+  font-size: 0.9em;
+  color: #404040;
+  text-align: center;
+}
+
+/* Mirrors the PDF's dedication page: italic, gray, and set apart from the body.
+ * The empty <h1> exists only to make pandoc give the dedication its own file
+ * (see dedication_blocks in md2epub.py), so it must not take up space. */
+#dedication > h1 {
+  display: none;
+}
+
+.dedication {
+  margin: 4em 1em;
+  text-align: center;
+  font-style: italic;
+  color: #404040;
+}
+
+/* The advance-praise page (praise_blocks in md2epub.py, blurbs from
+ * chapters/book-praise.md), set like the PDF's: the heading centered over a rule,
+ * each blurb on a full measure with its source flush right underneath. Unlike the
+ * dedication's, this <h1> carries real text, so it is styled rather than hidden --
+ * stepped down from the 2em pandoc default, because it is front-matter chrome and
+ * not a chapter opening. */
+#praise > h1 {
+  margin: 2.5em 0 0.2em;
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid #a6a6a6;
+  font-size: 1.4em;
+  font-weight: normal;
+  text-align: center;
+}
+
+.praise-blurb {
+  margin: 1.6em 0 0.3em;
+}
+
+.praise-source {
+  margin: 0;
+  text-align: right;
+  font-style: italic;
+  font-size: 0.9em;
+  color: #404040;
+}
+
+/* The blurb and its source are each a <div> wrapping a <p>, because a pandoc Para
+ * carries no class. Pandoc's default `p { margin: 1em 0 }` would then fight the
+ * margins above -- and collapse a blurb into its own source -- so the spacing is
+ * left entirely to the divs. */
+.praise-blurb > p,
+.praise-source > p {
+  margin: 0;
+}
+
+/* Callout boxes. A `::: info-box` fenced div becomes one of bookly's boxes in the
+ * PDF (see BOX_CLASSES in md2typst.py) and a plain <div class="info-box"> here,
+ * so this edition has to draw the box itself. bookly tells the three kinds apart
+ * by hue, which a gray-only book cannot spend, so the label carries the
+ * distinction instead. It is generated because the markdown holds no title text
+ * -- bookly supplies its own -- and a reader that ignores ::before still gets the
+ * tint and the rule. */
+.info-box,
+.tip-box,
+.warning-box {
+  margin: 1.5em 0;
+  padding: 0.6em 0.9em;
+  background-color: #eeeeee;
+  border-left: 3px solid #595959;
+  page-break-inside: avoid;
+}
+
+.info-box > p:first-child,
+.tip-box > p:first-child,
+.warning-box > p:first-child {
+  margin-top: 0;
+}
+
+.info-box > p:last-child,
+.tip-box > p:last-child,
+.warning-box > p:last-child {
+  margin-bottom: 0;
+}
+
+.info-box::before,
+.tip-box::before,
+.warning-box::before {
+  display: block;
+  margin-bottom: 0.4em;
+  font-size: 0.85em;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+}
+
+.info-box::before {
+  content: "Note";
+}
+
+.tip-box::before {
+  content: "Tip";
+}
+
+.warning-box::before {
+  content: "Warning";
+}

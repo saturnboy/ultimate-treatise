@@ -1,0 +1,13 @@
+# mac
+.DS_Store
+
+# python
+__pycache__/
+
+# output
+build/
+out/
+
+# Local environment: the notebook projects pin a JUPYTER_TOKEN and a port in one
+# of these, and a token does not belong in the history.
+.env

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A stand-in figure for the translator tests: small, gray, and not the book's. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40">
+  <rect width="80" height="40" fill="#eeeeee"/>
+  <circle cx="40" cy="20" r="12" fill="#555555"/>
+</svg>

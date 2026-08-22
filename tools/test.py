@@ -1,0 +1,660 @@
+#!/usr/bin/env python3
+"""Test the translator: golden files for every transform, plus a compile check.
+
+Three things run here, in increasing order of what they prove:
+
+  units    The pure helpers the two builders share -- typography, elisions,
+           image paths, attribution splitting, figure detection -- asserted
+           directly, including the cases that must *not* match.
+  goldens  Every file in tests/cases/ is converted and compared byte for byte
+           against tests/expected/. This is what catches a transform quietly
+           changing its output: a stray newline inside a #quote body, a lost
+           label, an escaped dash. No normalizing: the generated header carries no
+           version number, so there is nothing in a golden that a package bump
+           would churn.
+  compiles Every converted file is then compiled by Typst inside a minimal
+           bookly document. A golden can be stable and still be broken Typst,
+           which is exactly what a hand-built raw node gets wrong.
+
+    tools/test.py              # run everything
+    tools/test.py --update     # rewrite the goldens, then read the diff
+    tools/test.py quotes       # only cases whose name contains "quotes"
+
+`--update` is the ergonomic half of golden files and the dangerous half: it makes
+any change look intentional. Review `git diff tools/tests/expected/` before
+believing it.
+
+Stdlib only, so it runs under the system python with no venv.
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import common  # noqa: E402
+import inkcheck  # noqa: E402
+import md2epub  # noqa: E402
+import md2typst  # noqa: E402
+
+CASES = ROOT / "tools" / "tests" / "cases"
+EXPECTED = ROOT / "tools" / "tests" / "expected"
+WORK = ROOT / "build" / "tests"
+
+# What a generated chapter is included *into*, so the compile check exercises the
+# same scope the real book gives it: bookly's helpers defined, main-matter set,
+# the book's own helpers importable. One import, because helpers.typ imports bookly
+# and Typst re-exports what a module imported with `*` -- the same reason a
+# generated chapter needs only that line.
+WRAPPER = """#import "/helpers.typ": *
+#show: bookly.with(title: "Test", author: "Test", theme: obook, colors: palette)
+#show: main-matter
+"""
+
+
+class Failure(Exception):
+    pass
+
+
+def check(condition, what):
+    if not condition:
+        raise Failure(what)
+
+
+# =============================================================================
+#  Units
+# =============================================================================
+
+
+def para(*inlines):
+    return {"t": "Para", "c": list(inlines)}
+
+
+def str_run(text):
+    """The inline run pandoc would produce for `text`: Str and Space nodes."""
+    out = []
+    for i, word in enumerate(text.split(" ")):
+        if i:
+            out.append({"t": "Space"})
+        out.append(common.str_node(word))
+    return out
+
+
+def unit_tests():
+    """Every assert here is a case some transform has to get right or wrong."""
+    # -- Typography ------------------------------------------------------------
+    check(md2typst.is_elision("90s"), "'90s is an elision")
+    check(md2typst.is_elision("em"), "'em is an elision")
+    check(not md2typst.is_elision("hello"), "'hello is a quotation, not an elision")
+    check(not md2typst.is_elision("s"), "'s is a possessive, not an elision")
+    kinds = [node["t"] for node in md2typst.typography('say "hi"')]
+    check("RawInline" in kinds, "quotes are re-emitted raw so Typst can curl them")
+    check(md2typst.typography("plain words") == [common.str_node("plain words")],
+          "text with no typography is left as one Str")
+
+    # -- Slugs and image paths -------------------------------------------------
+    check(common.slug("p_same_vs_bias") == "p-same-vs-bias", "slug folds underscores")
+    chapters = ROOT / "chapters"
+    check(md2typst.image_src("images/x.svg", chapters) == "/chapters/images/x.svg",
+          "a relative image path becomes root-relative")
+    check(md2typst.image_src("https://e.com/x.svg", chapters) == "https://e.com/x.svg",
+          "an external URL is left alone")
+    check(md2typst.image_src("/chapters/images/x.svg", chapters) == "/chapters/images/x.svg",
+          "an already-root-relative path is left alone")
+
+    # -- Attributions ----------------------------------------------------------
+    quote = para(*str_run("A quotation."))
+    for dash in ("---", "--", "—"):
+        split = common.split_attribution([quote, para(common.str_node(dash), {"t": "Space"}, *str_run("A. Person"))])
+        check(split is not None, f"{dash} opens an attribution")
+        check(len(split[0]) == 1, f"{dash} leaves the quotation as the body")
+    check(common.split_attribution([quote]) is None, "one paragraph is not attributed")
+    check(common.split_attribution([quote, para(*str_run("Just more prose."))]) is None,
+          "a paragraph that does not open with a dash is not an attribution")
+    check(common.split_attribution([quote, para(common.str_node("---"))]) is None,
+          "a bare dash is punctuation, not a name")
+    check(common.split_attribution([para(common.str_node("---"), {"t": "Space"}, *str_run("A. Person"))]) is None,
+          "an attribution with no quotation above it is not one")
+    check(common.split_attribution([quote, para(common.str_node("--"), {"t": "Space"}, *str_run("20 yards"))]) is not None,
+          "`-- 20 yards` does parse as an attribution once a quotation precedes it")
+
+    # -- Figure detection ------------------------------------------------------
+    image = {"t": "Image", "c": [["", [], []], [], ["images/dot.svg", ""]]}
+    check(common.lone_image([para(image)]) is image, "a paragraph holding only an image is a figure row")
+    check(common.lone_image([para(image, *str_run(" and text"))]) is None,
+          "an image with prose beside it is not a figure row")
+    check(common.lone_image([para(*str_run("prose"))]) is None, "prose is not a figure row")
+
+    # -- The EPUB side of the shared conventions -------------------------------
+    work = WORK / "media"
+    if work.exists():
+        shutil.rmtree(work)
+    blockquote = {"t": "BlockQuote", "c": [quote, para(common.str_node("—"), {"t": "Space"}, *str_run("A. Person"))]}
+    epub = md2epub.transform(blockquote, work)
+    classes = [b["c"][0][1] for b in epub["c"] if b.get("t") == "Div"]
+    check(["quote-source"] in classes, "the EPUB puts an attribution in a quote-source div")
+    check(len(epub["c"]) == 2, "the EPUB keeps the source inside the blockquote")
+
+    bug_tests()
+
+
+def bug_tests():
+    """One assert per bug this pipeline has actually shipped.
+
+    Each of these passed review by reading the code and failed the moment it was
+    tested, which is the whole argument for the file.
+    """
+    scratch = WORK / "scratch"
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    (scratch / "images" / "a").mkdir(parents=True)
+    (scratch / "images" / "b").mkdir(parents=True)
+
+    # A skipped chapter still has to leave something for the master to include, or
+    # `skip: true` takes the build down -- or worse, silently ships the .typ from
+    # the last run.
+    skipped = scratch / "skipped.md"
+    skipped.write_text("---\nskip: true\n---\n\n# Not in the book\n", encoding="utf-8")
+    saved = (md2typst.SRC_DIR, md2typst.OUT_DIR)
+    md2typst.SRC_DIR, md2typst.OUT_DIR = scratch, scratch / "out"
+    try:
+        check(md2typst.convert(skipped, force=True)[0] is None, "a skipped chapter reports as skipped")
+        stub = scratch / "out" / "skipped.typ"
+        check(stub.is_file(), "a skipped chapter still writes a stub for the master to include")
+        check("deliberately empty" in stub.read_text(), "the stub says why it is empty")
+        check("Not in the book" not in stub.read_text(), "the stub carries none of the prose")
+    finally:
+        md2typst.SRC_DIR, md2typst.OUT_DIR = saved
+
+    # Front matter must never reach pandoc: it parses as a YAML metadata block,
+    # and in-document metadata beats --metadata-file, so `title:` in a chapter
+    # would retitle the whole book.
+    chapter = scratch / "chapter.md"
+    chapter.write_text("---\ntitle: Chapter Title\n---\n\n# Heading\n\nProse.\n", encoding="utf-8")
+    body = md2epub.chapter_body(chapter)
+    check("title: Chapter Title" not in body, "the EPUB strips front matter before pandoc")
+    check("Prose." in body, "the EPUB keeps the prose")
+
+    # Two images with one basename must not land on the same file.
+    dot = (ROOT / "tools" / "tests" / "cases" / "images" / "dot.svg").read_text()
+    (scratch / "images" / "a" / "same.svg").write_text(dot, encoding="utf-8")
+    (scratch / "images" / "b" / "same.svg").write_text(dot, encoding="utf-8")
+    saved_src, md2epub.SRC_DIR = md2epub.SRC_DIR, scratch
+    md2epub.PREPARED.clear()
+    try:
+        first = md2epub.prepare_image("images/a/same.svg", scratch / "media")
+        second = md2epub.prepare_image("images/b/same.svg", scratch / "media")
+        check(first != second, "same-named images in different folders get different files")
+        check(first.is_file() and second.is_file(), "both images survive the copy")
+    finally:
+        md2epub.SRC_DIR = saved_src
+        md2epub.PREPARED.clear()
+
+    # Raw Typst with no EPUB equivalent has to stop the build, not warn: a warning
+    # in a four-target build scrolls past and the content is gone.
+    raw = {"t": "RawBlock", "c": ["typst", "#pagebreak()"]}
+    try:
+        md2epub.transform(raw, scratch / "media")
+        raise Failure("raw Typst with no stand-in must fail the EPUB build")
+    except common.BuildError:
+        pass
+    allowed = {"t": "RawBlock", "c": ["typst", "// epub-drop-ok\n#pagebreak()"]}
+    check(md2epub.transform(allowed, scratch / "media") is allowed,
+          "a snippet marked epub-drop-ok is dropped without failing")
+    inline = {"t": "RawInline", "c": ["typst", "#latex"]}
+    check(md2epub.transform(inline, scratch / "media") == {"t": "Str", "c": "LaTeX"},
+          "a mapped snippet still becomes its plain-text stand-in")
+
+    # One date for every edition in a run.
+    meta = md2epub.metadata_yaml(common.book_meta(), "2027-01-05")
+    check('date: "January 5, 2027"' in meta, "the EPUB prints the date it was given")
+    check('"2027-01-05"' not in meta, "the ISO input is formatted, not echoed")
+
+    # Pandoc invents a fresh urn:uuid per build when nothing is supplied, which
+    # makes every rebuild a different book to a reader's library. The identifier is
+    # the title and the author, and nothing that changes between versions -- a v0.2
+    # has to arrive as an update to the same book.
+    book = {
+        "title": "Ultimate Treatise",
+        "subtitle": "s",
+        "author": "Justin “Juice” Shacklette",
+        "dedication": "d",
+        "version": "0.1",
+    }
+    check(
+        md2epub.book_id(book) == "ultimate-treatise-justin-shacklette",
+        f"the identifier is kebab title and author: {md2epub.book_id(book)}",
+    )
+    check(
+        md2epub.book_id(book) == md2epub.book_id({**book, "version": "9.9"}),
+        "a new version keeps the identifier, or it is a new book to a reader",
+    )
+    check(
+        f'identifier: "{md2epub.book_id(book)}"' in md2epub.metadata_yaml(book, ""),
+        "the identifier reaches pandoc's metadata",
+    )
+
+    gray_tests(scratch)
+    ink_tests()
+    usage_tests()
+    include_tests(scratch)
+    metadata_tests(scratch)
+
+
+def gray_tests(scratch):
+    """Both black-and-white editions desaturate through one implementation."""
+    check(common.luma(0, 0, 0) == 0 and common.luma(255, 255, 255) == 255,
+          "luma keeps the ends of the range")
+    grayed = common.grayscale_svg('<path fill="#2a78d6" stroke="rgb(42, 120, 214)"/>')
+    check("#2a78d6" not in grayed, "a hex color is desaturated")
+    check("rgb(42, 120, 214)" not in grayed, "an rgb() color is desaturated")
+    hexes = set(re.findall(r"#([0-9a-f]{2})\1\1", grayed))
+    check(len(hexes) == 1, f"the gray is one value repeated three times: {grayed}")
+    check(common.grayscale_svg('fill="#abc"') == 'fill="#b9b9b9"',
+          "a three-digit hex expands before it is desaturated")
+
+    # The vector path is arithmetic and always available; the raster path needs
+    # ImageMagick, so what is asserted is the contract -- a file is written either
+    # way, and the return value says whether it is honestly gray.
+    svg = scratch / "in.svg"
+    svg.write_text('<svg><path fill="#2a78d6"/></svg>', encoding="utf-8")
+    dest = scratch / "gray" / "in.svg"
+    check(common.gray_copy(svg, dest) is True, "an SVG is always desaturated")
+    check("#2a78d6" not in dest.read_text(), "the copy is the gray one")
+
+    raster = scratch / "in.jpg"
+    raster.write_bytes((ROOT / "chapters" / "images" / "justin_shacklette_headshot.jpg").read_bytes())
+    raster_dest = scratch / "gray" / "in.jpg"
+    converted = common.gray_copy(raster, raster_dest)
+    check(raster_dest.is_file(), "a raster reaches the build tree either way")
+    if shutil.which("magick") is None:
+        check(converted is False, "without ImageMagick the raster is reported as color")
+    else:
+        check(converted is True, "with ImageMagick the raster is desaturated")
+
+
+def ink_tests():
+    """The release gate's last check reads a finished PDF, so read its reader.
+
+    What it looks for is narrow on purpose -- a compressed font program is bytes,
+    and "three decimals then rg" must not match one -- so both halves of that are
+    asserted: the shapes it must catch, and the ones it must not.
+    """
+    check(inkcheck.non_gray_ops(b"0.431 0.431 0.431 rg") == set(),
+          "equal components are gray")
+    check(inkcheck.non_gray_ops(b"0 0 1 rg") == {(0.0, 0.0, 1.0)},
+          "blue is not gray")
+    check(inkcheck.non_gray_ops(b"0.1 0.2 0.9 RG") == {(0.1, 0.2, 0.9)},
+          "a stroke color counts too")
+    check(inkcheck.non_gray_ops(b"0.5 0.5 0.5 scn") == set(),
+          "a gray set through a colorspace is gray")
+    # One 8-bit step is the line: decimal rounding must not read as color.
+    check(inkcheck.non_gray_ops(b"0.431 0.431 0.4313 rg") == set(),
+          "rounding within one channel step is still gray")
+    check(inkcheck.non_gray_ops(b"0.5 0.5 0.52 rg") != set(),
+          "a visible difference is reported")
+    # Gray in CMYK is K alone; ink in C, M or Y is a plate coming back full.
+    check(inkcheck.non_gray_ops(b"0 0 0 0.5 k") == set(), "K alone is gray")
+    check(inkcheck.non_gray_ops(b"0.2 0 0 0.5 k") != set(), "cyan is not gray")
+
+    # Image colorspaces, which is where a photograph hides: its pixels are not in
+    # the content stream, so the operator scan above cannot see it at all.
+    gray_pdf = (
+        b"1 0 obj\n<</Subtype /Image /ColorSpace 2 0 R>>\nendobj\n"
+        b"2 0 obj\n[/ICCBased 3 0 R]\nendobj\n"
+        b"3 0 obj\n<</N 1>>\nstream\nx\nendstream\nendobj\n"
+    )
+    check(inkcheck.image_spaces(gray_pdf) == [("ICCBased/1", True)],
+          f"a one-component ICC image is gray: {inkcheck.image_spaces(gray_pdf)}")
+    check(inkcheck.image_spaces(gray_pdf.replace(b"/N 1", b"/N 3")) == [("ICCBased/3", False)],
+          "a three-component ICC image is not")
+    direct = b"4 0 obj\n<</Subtype /Image /ColorSpace /DeviceRGB>>\nendobj\n"
+    check(inkcheck.image_spaces(direct) == [("/DeviceRGB", False)], "DeviceRGB is color")
+    check(inkcheck.image_spaces(direct.replace(b"/DeviceRGB", b"/DeviceGray"))
+          == [("/DeviceGray", True)], "DeviceGray is not")
+    check(inkcheck.image_spaces(b"5 0 obj\n<</Length 3>>\nendobj\n") == [],
+          "an object that is not an image is not inspected")
+
+    # And the artifact itself, when there is one: the check that would have caught
+    # the blue figure this pipeline shipped before the mirror existed.
+    bw = common.OUT_DIR / f"{common.SLUG}-bw.pdf"
+    if bw.is_file():
+        complaints, images = inkcheck.inspect(bw)
+        check(not complaints, f"{common.show(bw)} is achromatic: {complaints}")
+        check(images >= 1, "the achromatic PDF's images were actually inspected")
+    else:
+        print(f"  -- {common.show(bw)} not built, skipping the artifact check")
+
+
+def usage_tests():
+    """`./build.sh help` prints the header comment, so the two cannot disagree.
+
+    The help text and the targets that exist are the classic pair that drifts: a
+    target gets added, the usage does not, and the only way to learn what the script
+    accepts is to read it. So the case arms are read out of the script and each one
+    is required to appear in the block that `help` prints.
+    """
+    text = (ROOT / "build.sh").read_text(encoding="utf-8")
+    header = "\n".join(
+        line for line in text.split("\n")[1:] if line.startswith("#")
+    )
+    check("usage()" in text, "build.sh has a usage function")
+    check(header.strip(), "build.sh has a header comment for it to print")
+
+    arms = re.findall(r"^  ([^)\n]+)\)$", text, re.M)
+    targets = [t.strip() for arm in arms for t in arm.split("|")]
+    check("help" in targets and "-h" in targets and "--help" in targets,
+          f"help and its aliases are targets: {targets}")
+    for target in targets:
+        if target == "*":
+            continue
+        check(target in header, f"`{target}` is described in the help text")
+    # And the other direction: the header must not promise a target that is gone.
+    for line in header.split("\n"):
+        named = re.match(r"^#   ([a-z]+)\s{2,}\S", line)
+        if named:
+            check(named.group(1) in targets,
+                  f"the help describes `{named.group(1)}`, which is not a target")
+
+
+def include_tests(scratch):
+    """The master's include list is the book, so reading it has to be exact."""
+    check(common.master_includes('#include "build/chapters/a.typ"\n') == ["a"],
+          "an include is found")
+    # The README says to group chapters with #part(...), and an author who indents
+    # the includes under it used to drop those chapters out of the EPUB silently.
+    check(common.master_includes('  #include "build/chapters/a.typ"\n') == ["a"],
+          "an indented include is still found")
+    check(common.master_includes('// see #include "build/chapters/a.typ"\n') == [],
+          "an include named mid-sentence in a comment is not one")
+    check(common.master_imports('#import "build/chapters/book-praise.typ": book-praise\n')
+          == {"book-praise"}, "an import is found")
+    check(common.master_includes('#import "build/chapters/book-praise.typ": x\n') == [],
+          "an import is not an include -- front matter is placed, not read in order")
+    order = common.master_includes('#include "build/chapters/b.typ"\n#include "build/chapters/a.typ"\n')
+    check(order == ["b", "a"], "includes keep the master's order, not the file system's")
+
+    # A chapter the master never mentions is written and not published, and the
+    # build used to say nothing: the PDF simply lacked it.
+    tree = scratch / "book"
+    (tree / "chapters").mkdir(parents=True, exist_ok=True)
+    master = tree / "master.typ"
+    master.write_text('#include "build/chapters/one.typ"\n', encoding="utf-8")
+    (tree / "chapters" / "one.md").write_text("# One\n\nProse.\n", encoding="utf-8")
+    stray = tree / "chapters" / "two.md"
+    stray.write_text("# Two\n\nProse.\n", encoding="utf-8")
+
+    saved = (md2epub.SRC_DIR, md2epub.MASTER)
+    md2epub.SRC_DIR, md2epub.MASTER = tree / "chapters", master
+    try:
+        try:
+            md2epub.chapter_order()
+            raise Failure("a chapter the master never includes must fail the build")
+        except common.BuildError as exc:
+            check("two.md" in str(exc), f"the error names the unpublished chapter: {exc}")
+        # `skip: true` is how you say it is deliberate.
+        stray.write_text("---\nskip: true\n---\n\n# Two\n", encoding="utf-8")
+        check([p.name for p in md2epub.chapter_order()] == ["one.md"],
+              "a skipped chapter is neither published nor complained about")
+    finally:
+        md2epub.SRC_DIR, md2epub.MASTER = saved
+
+
+def metadata_tests(scratch):
+    """The TOML is the one place the book's identity lives, and SLUG its name."""
+    book = common.book_meta()
+    for key in common.BOOK_KEYS:
+        check(key in book, f"{key} is in {common.BOOK_FILE.name}")
+    check(book["title"], "the book has a title")
+
+    # Every name the build uses is derived from common.SLUG, so this is what would
+    # catch a script that went back to spelling the book out for itself.
+    check(common.BOOK_FILE.name == f"{common.SLUG}.toml", "the TOML is named from SLUG")
+    check(common.MASTER.name == f"{common.SLUG}.typ", "the master is named from SLUG")
+    check(common.EPUB_OUT.name == f"{common.SLUG}.epub", "the EPUB is named from SLUG")
+    check(md2epub.OUT == common.EPUB_OUT, "the EPUB builder takes its default from common")
+    check(common.BOOK_FILE.is_file() and common.MASTER.is_file(),
+          "SLUG names files that are actually there")
+    # SLUG cannot be read out of the TOML -- a title cannot say which file to read
+    # the title from -- so the two are checked against each other here instead. A
+    # book retitled in the TOML and not on disk fails this rather than quietly
+    # publishing out/old-name.pdf.
+    check(common.slug(book["title"]) == common.SLUG,
+          f'the file names match the title: {common.slug(book["title"])!r} vs {common.SLUG!r}')
+    # build.sh asks Python for the stem rather than restating it.
+    build_sh = (ROOT / "build.sh").read_text(encoding="utf-8")
+    check("from common import SLUG" in build_sh, "build.sh reads SLUG from common.py")
+    check(f'"{common.SLUG}"' not in build_sh and f"={common.SLUG}" not in build_sh,
+          "build.sh does not spell the book's name out for itself")
+
+    # Both readers, one file: Typst must be reading the TOML rather than carrying
+    # its own copy of the strings. This is the check that would fail if someone
+    # pasted the title back into a .typ file. helpers.typ is where the Typst side
+    # reads it, because the master is not the only file that needs it -- cover.typ
+    # sets the cover from the same names.
+    typst_files = {
+        name: (ROOT / name).read_text(encoding="utf-8")
+        for name in ("helpers.typ", common.MASTER.name, "cover.typ")
+    }
+    helpers = typst_files["helpers.typ"]
+    # The one copy of the stem that cannot be derived: `toml()` needs a literal.
+    check(f'toml("{common.BOOK_FILE.name}")' in helpers,
+          f"helpers.typ reads {common.BOOK_FILE.name}")
+    for key in ("title", "subtitle", "author", "dedication"):
+        check(f"#let book-{key} = book.{key}" in helpers,
+              f"helpers.typ takes {key} from the TOML")
+        # A literal string assignment is the drift coming back: the value would
+        # then live in two files, and only one of them would be edited.
+        for name, text in typst_files.items():
+            check(
+                f'#let book-{key} = "' not in text,
+                f"book-{key} is not also hardcoded in {name}",
+            )
+    for name, text in typst_files.items():
+        check("version.txt" not in text, f"the old version file is gone from {name}")
+
+    # The cover is rendered twice -- as the master's title page, and on its own for
+    # the EPUB's cover image -- from one definition, in the file that can do both.
+    check("#let cover-page" in typst_files["cover.typ"],
+          "cover.typ defines the cover")
+    check('#import "cover.typ": cover-page' in typst_files[common.MASTER.name],
+          "the master imports the cover rather than restating it")
+    check("book-fonts" in typst_files["cover.typ"] and "book-fonts" in helpers,
+          "the cover sets the book's own type, or its ems are the wrong size")
+
+    # The reader is strict on purpose: a line it cannot parse, or a key the build
+    # does not act on, is the silent-misread bug that front matter already had.
+    def rejects(text, what):
+        path = scratch / "book.toml"
+        path.write_text(text, encoding="utf-8")
+        try:
+            common.book_meta(path)
+        except common.BuildError:
+            return
+        raise Failure(what)
+
+    every = "\n".join(f'{key} = "x"' for key in common.BOOK_KEYS)
+    rejects(every + "\nfonts = { body = \"Lato\" }\n", "a TOML table is rejected, not half-read")
+    rejects(every + '\nkeywords = "ultimate"\n', "an unknown key is rejected")
+    rejects(every + "\ntitle = unquoted\n", "an unquoted value is rejected")
+    rejects('title = "only this"\n', "a file missing keys is rejected")
+
+    (scratch / "book.toml").write_text("# a comment\n\n" + every + "\n", encoding="utf-8")
+    parsed = common.book_meta(scratch / "book.toml")
+    check(parsed["title"] == "x", "comments and blank lines are skipped")
+
+
+# =============================================================================
+#  Goldens
+# =============================================================================
+
+
+def convert(case):
+    """Translate one case into build/tests/, returning the generated text."""
+    md2typst.SRC_DIR = CASES
+    md2typst.OUT_DIR = WORK / "out"
+    out, _wrote = md2typst.convert(case, force=True, include_skipped=True)
+    return out, out.read_text(encoding="utf-8")
+
+
+def golden_tests(cases, update):
+    failures = []
+    for case in cases:
+        expected = EXPECTED / (case.stem + ".typ")
+        out, produced = convert(case)
+        if update:
+            expected.parent.mkdir(parents=True, exist_ok=True)
+            expected.write_text(produced, encoding="utf-8")
+            print(f"  up {md2typst.show(expected)}")
+            continue
+        if not expected.is_file():
+            failures.append(f"{case.stem}: no golden yet -- run tools/test.py --update")
+            continue
+        want = expected.read_text(encoding="utf-8")
+        got = produced
+        if want == got:
+            print(f"  ok {case.stem}")
+            continue
+        diff = "\n".join(
+            line.rstrip()
+            for line in __import__("difflib").unified_diff(
+                want.split("\n"), got.split("\n"), "expected", "produced", lineterm=""
+            )
+        )
+        failures.append(f"{case.stem}: output changed\n{diff}")
+    return failures
+
+
+# =============================================================================
+#  Compiles
+# =============================================================================
+
+
+def compile_tests(cases):
+    if shutil.which("typst") is None:
+        print("  -- typst not on PATH, skipping the compile check")
+        return []
+    failures = []
+    for case in cases:
+        generated = WORK / "out" / (case.stem + ".typ")
+        if not generated.is_file():
+            continue
+        text = generated.read_text(encoding="utf-8")
+        # An `export:` file binds its content to a name and lays nothing out. It
+        # has to be *imported* to reach that name, exactly as the master does:
+        # `#include` evaluates a file in its own scope, so a `#let` inside it is
+        # invisible to the includer. Getting this wrong is what the check is for.
+        bound = re.search(r"^#let\s+([A-Za-z_][A-Za-z0-9_-]*)\s*=", text, re.M)
+        wrapper = WRAPPER
+        if bound:
+            # `header: none` because an exported binding is front matter, and that
+            # is how the master places it. Without it, bookly's running header
+            # queries for a preceding level-1 heading and panics on the empty
+            # array -- a property of the theme, not of the generated file.
+            wrapper += "#set page(header: none, footer: none, numbering: none)\n"
+            wrapper += f'#import "{generated.name}": {bound.group(1)}\n#{bound.group(1)}\n'
+        else:
+            wrapper += f'#include "{generated.name}"\n'
+        main = WORK / "out" / f"main-{case.stem}.typ"
+        main.write_text(wrapper, encoding="utf-8")
+        proc = subprocess.run(
+            ["typst", "compile", "--root", str(ROOT), str(main), str(WORK / "out" / f"{case.stem}.pdf")],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0:
+            print(f"  ok {case.stem} compiles")
+        else:
+            failures.append(f"{case.stem}: typst rejected the generated file\n{proc.stderr.strip()}")
+    return failures
+
+
+def variant_tests():
+    """Where each edition reads its figures from, asserted in Typst itself.
+
+    helpers.typ shadows `image` so that the achromatic edition reads the
+    desaturated mirror without any markdown or generated .typ knowing which
+    edition is being built. That mapping is the whole of the B&W figure fix, and
+    it is one line of Typst, so it is checked in Typst rather than inferred from a
+    finished PDF.
+    """
+    if shutil.which("typst") is None:
+        print("  -- typst not on PATH, skipping the variant check")
+        return []
+    probe = WORK / "out" / "variant-probe.typ"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    probe.write_text(
+        """#import "/helpers.typ": *
+#let mirrored = image-path("/chapters/images/x.svg")
+#let elsewhere = image-path("/elsewhere/x.svg")
+#if is-bw {
+  assert.eq(mirrored, "/build/images-bw/x.svg", message: "bw reads the mirror")
+  assert.eq(elsewhere, "/elsewhere/x.svg", message: "only chapters/images is mirrored")
+} else {
+  assert.eq(mirrored, "/chapters/images/x.svg", message: "color reads the original")
+}
+Probe.
+""",
+        encoding="utf-8",
+    )
+    failures = []
+    for variant in ("color", "bw"):
+        proc = subprocess.run(
+            [
+                "typst", "compile", "--root", str(ROOT),
+                "--input", f"variant={variant}",
+                str(probe), str(WORK / "out" / f"variant-{variant}.pdf"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0:
+            print(f"  ok {variant} resolves image paths as it should")
+        else:
+            failures.append(f"variant {variant}: {proc.stderr.strip()}")
+    return failures
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("filter", nargs="?", help="only cases whose name contains this")
+    ap.add_argument("--update", action="store_true", help="rewrite the goldens")
+    args = ap.parse_args()
+
+    if shutil.which("pandoc") is None:
+        sys.exit("pandoc not found on PATH -- install it with `brew install pandoc`")
+
+    cases = sorted(p for p in CASES.glob("*.md") if not args.filter or args.filter in p.stem)
+    if not cases:
+        sys.exit(f"no cases matched under {md2typst.show(CASES)}")
+
+    failures = []
+    print("== units")
+    try:
+        unit_tests()
+        print("  ok all unit checks")
+    except Failure as exc:
+        failures.append(f"unit: {exc}")
+
+    print("== goldens")
+    failures += golden_tests(cases, args.update)
+
+    print("== compiles")
+    failures += compile_tests(cases)
+    failures += variant_tests()
+
+    if failures:
+        print()
+        for failure in failures:
+            print(f"FAIL {failure}")
+        sys.exit(f"{len(failures)} failure(s)")
+    print(f"\n  ok {len(cases)} case(s), no failures")
+
+
+if __name__ == "__main__":
+    main()

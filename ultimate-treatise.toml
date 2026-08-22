@@ -1,0 +1,30 @@
+# =============================================================================
+#  Ultimate Treatise -- the book's identity
+# =============================================================================
+#
+# Read by both pipelines: ultimate-treatise.typ with Typst's own `toml()`, and
+# tools/md2epub.py with the small reader in tools/md2typst.py. That is the whole
+# point of the file -- before it, the EPUB build learned the title, the author and
+# the dedication by scraping `#let name = "..."` lines out of the Typst master
+# with regexes, and a reformatted master would have quietly changed the EPUB.
+#
+# Curly quotes are written out literally below. These are strings, not markup, so
+# Typst's smartquotes never see them: what is here is what prints.
+#
+# The Python side is deliberately not a TOML parser -- flat `key = "value"` only,
+# because the system python is 3.9 and has no tomllib, and a book's identity is
+# five strings. A line it cannot read, or a key it does not know, is an error
+# rather than a silent misread.
+# =============================================================================
+
+title = "Ultimate Treatise"
+subtitle = "Tips and Tactics for Ultimate Frisbee"
+author = "Justin “Juice” Shacklette"
+
+# No heading, no page number, italic, set in the upper third: see the front
+# matter in ultimate-treatise.typ.
+dedication = "for Andrew “Stitches” Graham and James “The Burb” Burfisher"
+
+# A release is a one-line edit here followed by ./build.sh all. Printed on the
+# cover and in the EPUB's rights and version metadata.
+version = "0.1"

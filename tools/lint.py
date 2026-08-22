@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Check the book's markdown for mistakes that do not show up in the source.
+
+Every check here exists because the defect it catches is *invisible* while you
+write: the markdown looks right, the build succeeds, and the damage only shows up
+in the PDF -- or does not show up at all, which is worse. A missing blank line
+turns a nested list into one flat paragraph of escaped bullets. A pasted smart
+quote reads exactly like a straight one. A stray `"` in front of a blockquote
+marker quietly demotes an epigraph to body text. All three shipped in this book
+before this file existed.
+
+Checks that fail the run (exit 1):
+
+    flat-list      a list that starts on the line after a paragraph, which
+                   markdown reads as lazy continuation, not a list
+    smart-quotes   curly quotes in prose (tools/fixquotes.py folds them)
+    odd-quotes     a paragraph with an odd number of `"`, so Typst's smartquote
+                   pairing will open a quotation it never closes
+    empty-item     a list marker with nothing after it
+    front-matter   a malformed line, or a key the translator does not know --
+                   an unknown key is silently ignored, so `numbred: false`
+                   quietly builds a numbered chapter
+    missing-image  an image the markdown points at that is not on disk
+
+Checks that only report (exit 0, or 1 under --strict):
+
+    odd-emphasis   a paragraph with an odd number of `_`, usually a broken
+                   emphasis span
+    dup-label      two figures that would land on the same Typst label, which
+                   makes any @fig: reference to it ambiguous
+    fixme          a FIXME/TODO marker: expected in a draft, not at release
+    orphan         a chapter the master neither includes nor imports, so it is
+                   written but not in the book
+
+    tools/lint.py                     # every chapters/**/*.md
+    tools/lint.py --strict            # warnings fail too, for a release check
+    tools/lint.py chapters/3-offense.md
+
+Stdlib only, so it runs under the system python with no venv.
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The front-matter parser, the slug rule, the quote table and the master's chapter
+# list all belong to the build, not to the linter. Importing them is the point: a
+# check that restated any of them would drift from the thing it is meant to be
+# checking.
+from common import (  # noqa: E402
+    MASTER,
+    ROOT,
+    SRC_DIR,
+    BuildError,
+    chapter_stem,
+    master_imports,
+    master_includes,
+    parse_front_matter,
+    show,
+    slug,
+)
+from fixquotes import fold  # noqa: E402
+
+# Keys md2typst.py acts on. Anything else in front matter is ignored by the
+# build, which is exactly why a typo in one needs to be an error here.
+KNOWN_KEYS = {"title", "numbered", "minitoc", "label", "skip", "export"}
+
+LIST_ITEM = re.compile(r"^(\s*)([-*+]|\d+[.)])(\s+|$)")
+EMPTY_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s*$")
+FENCE = re.compile(r"^\s*(```+|~~~+)")
+# A line that cannot be the start of a paragraph, so a list under it is fine.
+NOT_PARAGRAPH = re.compile(r"^\s*(#|>|\||:|$)")
+CODE_SPAN = re.compile(r"`+[^`]*`+")
+MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]*\$", re.S)
+IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
+# The figure convention: an image alone in a row of a one-column table. Matched
+# textually, because the alternative is running the whole pandoc pass on every
+# build just to learn what a figure's label would be.
+FIGURE_ROW = re.compile(r"^\s*\|[^|]*!\[[^\]]*\]\(([^)\s]+)\)\s*(\{[^}]*\})?[^|]*\|")
+EXPLICIT_LABEL = re.compile(r"#(fig:[A-Za-z0-9:_-]+)")
+LINK_DEST = re.compile(r"\]\([^)]*\)|<[^>\s]+>")
+FIXME = re.compile(r"\b(FIXME|TODO|fixme|todo)\b")
+
+ERRORS = {"flat-list", "smart-quotes", "odd-quotes", "empty-item", "front-matter", "missing-image"}
+
+
+class Problem:
+    def __init__(self, path, line, code, message):
+        self.path, self.line, self.code, self.message = path, line, code, message
+
+    @property
+    def fatal(self):
+        return self.code in ERRORS
+
+    def __str__(self):
+        mark = "error" if self.fatal else " warn"
+        return f"{mark} {show(self.path)}:{self.line}: [{self.code}] {self.message}"
+
+
+def prose_lines(text):
+    """Yield (line number, line) for lines outside fenced code."""
+    fence = None
+    for number, line in enumerate(text.split("\n"), start=1):
+        marker = FENCE.match(line)
+        if fence is not None:
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                fence = None
+            continue
+        if marker:
+            fence = marker.group(1)
+            continue
+        yield number, line
+
+
+def paragraphs(text):
+    """Yield (line number of the first line, block text) for blank-line-separated
+    blocks outside fenced code."""
+    start, buffer = None, []
+    for number, line in prose_lines(text):
+        if line.strip():
+            start = start or number
+            buffer.append(line)
+        elif buffer:
+            yield start, "\n".join(buffer)
+            start, buffer = None, []
+    if buffer:
+        yield start, "\n".join(buffer)
+
+
+def bare(text):
+    """Prose with code spans, math and link destinations blanked out.
+
+    Those three carry characters that would otherwise read as unbalanced
+    punctuation: `20"` in a code span, `P_{HH}` in math, `p_same_vs_bias.svg` in
+    an image path.
+    """
+    text = MATH.sub(" ", text)
+    text = CODE_SPAN.sub(" ", text)
+    return LINK_DEST.sub(" ", text)
+
+
+def check_lists(path, text):
+    previous = ("", 0)
+    for number, line in prose_lines(text):
+        prior, prior_number = previous
+        previous = (line, number)
+        if EMPTY_ITEM.match(line):
+            yield Problem(path, number, "empty-item", "list item with no content")
+            continue
+        if not LIST_ITEM.match(line) or not prior.strip():
+            continue
+        if LIST_ITEM.match(prior) or NOT_PARAGRAPH.match(prior):
+            continue
+        yield Problem(
+            path,
+            number,
+            "flat-list",
+            "list starts right after a paragraph line, so markdown folds it into "
+            f"that paragraph -- add a blank line after line {prior_number}",
+        )
+
+
+def check_quotes(path, text):
+    for number, count in fold(text)[1]:
+        yield Problem(
+            path, number, "smart-quotes", f"{count} curly quote(s); run tools/fixquotes.py"
+        )
+    for number, block in paragraphs(text):
+        stripped = bare(block)
+        # A `"` right after a digit is an inch mark, which Typst sets as a prime
+        # and which never takes part in quote pairing.
+        quotes = [m for m in re.finditer(r'"', stripped) if not (m.start() and stripped[m.start() - 1].isdigit())]
+        if len(quotes) % 2:
+            yield Problem(
+                path, number, "odd-quotes", f"{len(quotes)} double quotes in this paragraph"
+            )
+        if stripped.count("_") % 2:
+            yield Problem(
+                path, number, "odd-emphasis", f"{stripped.count('_')} underscores in this paragraph"
+            )
+
+
+def check_front_matter(path, text):
+    try:
+        meta, _ = parse_front_matter(text)
+    except BuildError as exc:
+        yield Problem(path, 2, "front-matter", str(exc))
+        return
+    for key in meta:
+        if key not in KNOWN_KEYS:
+            known = ", ".join(sorted(KNOWN_KEYS))
+            yield Problem(
+                path, 2, "front-matter", f"unknown key {key!r}; the build knows only: {known}"
+            )
+
+
+def check_images(path, text):
+    for number, line in prose_lines(text):
+        for src in IMAGE.findall(line):
+            if re.match(r"^[A-Za-z][A-Za-z0-9+.\-]*:", src) or src.startswith("//"):
+                continue
+            target = (ROOT / src.lstrip("/")) if src.startswith("/") else (path.parent / src)
+            if not target.is_file():
+                yield Problem(path, number, "missing-image", f"no such file: {show(target)}")
+
+
+def check_fixme(path, text):
+    """One problem per file rather than per marker.
+
+    A draft is *supposed* to be full of these, and fifteen of them printed on
+    every build is how a linter teaches you to stop reading its output.
+    """
+    lines = [number for number, line in prose_lines(text) if FIXME.search(line)]
+    if lines:
+        where = ", ".join(str(number) for number in lines)
+        yield Problem(path, lines[0], "fixme", f"{len(lines)} marker(s) at line {where}")
+
+
+def master_references():
+    """Every chapters/*.md the master pulls in, by either include or import."""
+    return set(master_includes()) | master_imports()
+
+
+def check_orphan(path, text, referenced):
+    meta, _ = parse_front_matter(text)
+    if meta.get("skip") is True:
+        return
+    try:
+        stem = chapter_stem(path)
+    except ValueError:
+        return
+    if stem not in referenced:
+        yield Problem(
+            path, 1, "orphan", f"{show(MASTER)} never includes or imports build/chapters/{stem}.typ"
+        )
+
+
+def figure_labels(path, text):
+    """Yield (label, line number) for every figure in one file.
+
+    Mirrors md2typst.figure_from_table: a deliberate {#fig:name} wins, otherwise
+    the label is `fig:` plus the image's file stem -- which is why two figures
+    built from one image file collide.
+    """
+    for number, line in prose_lines(text):
+        match = FIGURE_ROW.match(line)
+        if not match:
+            continue
+        src, attrs = match.group(1), match.group(2) or ""
+        explicit = EXPLICIT_LABEL.search(attrs)
+        label = explicit.group(1) if explicit else "fig:" + slug(Path(src).stem)
+        yield label, number
+
+
+def check_labels(sources):
+    """Figures across the whole book that would share a Typst label."""
+    seen = {}
+    for path in sources:
+        for label, number in figure_labels(path, path.read_text(encoding="utf-8")):
+            if label in seen:
+                first_path, first_line = seen[label]
+                yield Problem(
+                    path,
+                    number,
+                    "dup-label",
+                    f"<{label}> is already used by {show(first_path)}:{first_line}; "
+                    "any @" + label + " reference would be ambiguous -- "
+                    "give one figure an explicit {#fig:name}",
+                )
+            else:
+                seen[label] = (path, number)
+
+
+def lint(path, referenced):
+    text = path.read_text(encoding="utf-8")
+    problems = []
+    problems += check_front_matter(path, text)
+    problems += check_lists(path, text)
+    problems += check_quotes(path, text)
+    problems += check_images(path, text)
+    problems += check_fixme(path, text)
+    problems += check_orphan(path, text, referenced)
+    return sorted(problems, key=lambda p: (p.line, p.code))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("sources", nargs="*", type=Path, help="specific .md files")
+    ap.add_argument("--strict", action="store_true", help="warnings fail the run too")
+    args = ap.parse_args()
+
+    sources = [p.resolve() for p in args.sources] or sorted(SRC_DIR.rglob("*.md"))
+    if not sources:
+        sys.exit(f"no markdown found under {show(SRC_DIR)}")
+
+    referenced = master_references()
+    errors, warnings = 0, 0
+    problems = []
+    for src in sources:
+        if not src.is_file():
+            sys.exit(f"no such file: {show(src)}")
+        problems += lint(src, referenced)
+    # Duplicate labels are the one check that needs the whole book at once: the
+    # two figures that collide are usually in different chapters.
+    problems += check_labels(sources)
+
+    for problem in problems:
+        print(problem)
+        if problem.fatal:
+            errors += 1
+        else:
+            warnings += 1
+
+    tally = f"{errors} error(s), {warnings} warning(s) in {len(sources)} file(s)"
+    if errors or (warnings and args.strict):
+        sys.exit(tally)
+    print(f"  ok {tally}")
+
+
+if __name__ == "__main__":
+    main()

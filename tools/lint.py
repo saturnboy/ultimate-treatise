@@ -21,6 +21,8 @@ Checks that fail the run (exit 1):
                    an unknown key is silently ignored, so `numbred: false`
                    quietly builds a numbered chapter
     missing-image  an image the markdown points at that is not on disk
+    bad-anchor     a `[text](#anchor)` section link no heading in the book
+                   answers to, so every reading of it links nowhere
 
 Checks that only report (exit 0, or 1 under --strict):
 
@@ -31,6 +33,11 @@ Checks that only report (exit 0, or 1 under --strict):
     fixme          a FIXME/TODO marker: expected in a draft, not at release
     orphan         a chapter the master neither includes nor imports, so it is
                    written but not in the book
+
+Reported, and outside the exit status even under --strict:
+
+    cross-chapter  a section link into another chapter: the PDF and the EPUB
+                   resolve it, GitHub's page-local #anchor cannot
 
     tools/lint.py                     # every chapters/**/*.md
     tools/lint.py --strict            # warnings fail too, for a release check
@@ -54,12 +61,25 @@ from common import (  # noqa: E402
     ROOT,
     SRC_DIR,
     BuildError,
+    anchor_hint,
     chapter_stem,
     master_imports,
     master_includes,
     parse_front_matter,
     show,
     slug,
+)
+# The section-anchor convention, read the plain-markdown way. Shared with md2typst,
+# which needs the same reading to resolve a cross-chapter link, so the two cannot
+# drift: common.py owns the regexes, GitHub's slug rule, and the book-wide survey.
+from common import (  # noqa: E402,F401
+    ANCHOR_LINK,
+    HEADING,
+    HEADING_MARKUP,
+    anchor_id,
+    book_anchors,
+    markdown_anchor_map,
+    prose_lines,
 )
 from fixquotes import fold  # noqa: E402
 
@@ -69,7 +89,6 @@ KNOWN_KEYS = {"title", "numbered", "minitoc", "label", "skip", "export"}
 
 LIST_ITEM = re.compile(r"^(\s*)([-*+]|\d+[.)])(\s+|$)")
 EMPTY_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s*$")
-FENCE = re.compile(r"^\s*(```+|~~~+)")
 # A line that cannot be the start of a paragraph, so a list under it is fine.
 NOT_PARAGRAPH = re.compile(r"^\s*(#|>|\||:|$)")
 CODE_SPAN = re.compile(r"`+[^`]*`+")
@@ -83,7 +102,21 @@ EXPLICIT_LABEL = re.compile(r"#(fig:[A-Za-z0-9:_-]+)")
 LINK_DEST = re.compile(r"\]\([^)]*\)|<[^>\s]+>")
 FIXME = re.compile(r"\b(FIXME|TODO|fixme|todo)\b")
 
-ERRORS = {"flat-list", "smart-quotes", "odd-quotes", "empty-item", "front-matter", "missing-image"}
+ERRORS = {
+    "flat-list",
+    "smart-quotes",
+    "odd-quotes",
+    "empty-item",
+    "front-matter",
+    "missing-image",
+    "bad-anchor",
+}
+
+# Reported, and deliberately outside the exit status altogether -- not even
+# `--strict` turns one into a failure. A note is for something the book does on
+# purpose and pays a known price for, where a warning would either nag on every
+# build or fail every release for as long as the prose is written that way.
+NOTES = {"cross-chapter"}
 
 
 class Problem:
@@ -94,24 +127,13 @@ class Problem:
     def fatal(self):
         return self.code in ERRORS
 
+    @property
+    def note(self):
+        return self.code in NOTES
+
     def __str__(self):
-        mark = "error" if self.fatal else " warn"
+        mark = "error" if self.fatal else ("note" if self.note else " warn")
         return f"{mark} {show(self.path)}:{self.line}: [{self.code}] {self.message}"
-
-
-def prose_lines(text):
-    """Yield (line number, line) for lines outside fenced code."""
-    fence = None
-    for number, line in enumerate(text.split("\n"), start=1):
-        marker = FENCE.match(line)
-        if fence is not None:
-            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
-                fence = None
-            continue
-        if marker:
-            fence = marker.group(1)
-            continue
-        yield number, line
 
 
 def paragraphs(text):
@@ -206,6 +228,79 @@ def check_images(path, text):
                 yield Problem(path, number, "missing-image", f"no such file: {show(target)}")
 
 
+def anchor_id(text):
+    """The anchor a heading answers to in the plain-markdown reading.
+
+    GitHub's rule, and the reason this is not common.py's slug(): fold to lower
+    case, drop everything that is not a letter, digit, hyphen or underscore, and
+    turn each space into a hyphen. Runs are not collapsed, because GitHub does not
+    collapse them.
+
+    Pandoc computes its own slug for the PDF and the EPUB, and agrees with this one
+    for ordinary heading text; they part company over a `--`, a period or a leading
+    digit. Each side is checked by whoever can be exact about it -- the builders
+    against pandoc's real identifiers (common.check_anchors), the plain reading
+    here -- so a heading in that divergent class fails one of the three loudly
+    rather than quietly linking in some editions and not others.
+    """
+    kept = re.sub(r"[^\w\- ]", "", HEADING_MARKUP.sub("", text).lower())
+    return kept.strip().replace(" ", "-")
+
+
+def check_anchors(path, text, owners=None):
+    """A section link the plain-markdown reading cannot resolve.
+
+    The same defect as a missing image, in the one medium nothing else can check.
+    Both builders fail on a dead `#target` already, but neither of them can see what
+    GitHub makes of the heading, and a dead anchor there is a link that quietly does
+    nothing when a reader clicks it.
+
+    `owners` is the book's heading index (common.book_anchors), and it splits the
+    dead anchors from the deliberate ones. A target no heading *anywhere* answers to
+    is an error as it always was. A target owned by another chapter is a cross-chapter
+    reference: both PDF and EPUB resolve it, GitHub cannot -- `#anchor` links are
+    page-local there, whatever the build does -- so it is reported as a note and
+    fails nothing. That is the trade the form is chosen for, not a defect to fix.
+    """
+    _targets, found, title = markdown_anchor_map(text)
+    headings = {ident: line for ident, (_level, line) in found.items()}
+    owners = owners or {}
+
+    for number, line in prose_lines(text):
+        for target in ANCHOR_LINK.findall(line):
+            # A colon means a deliberate {#sec:foo} label rather than a slug, which
+            # is Typst's to resolve and no anchor at all in the plain reading.
+            if ":" in target or target in headings:
+                continue
+            if target == title:
+                yield Problem(
+                    path,
+                    number,
+                    "bad-anchor",
+                    f"#{target} is the chapter's own title, which the build does not "
+                    "make an anchor -- use the front matter's `label:` key",
+                )
+                continue
+            across = [owner for owner in owners.get(target, ()) if owner != path]
+            if across:
+                where = ", ".join(show(owner) for owner in across)
+                yield Problem(
+                    path,
+                    number,
+                    "cross-chapter",
+                    f"#{target} is in {where}: the PDF and EPUB resolve it, "
+                    "GitHub cannot -- its #anchor links are page-local",
+                )
+                continue
+            yield Problem(
+                path,
+                number,
+                "bad-anchor",
+                f"no heading in the book answers to #{target} -- "
+                f"{anchor_hint(target, set(headings) | set(owners))}",
+            )
+
+
 def check_fixme(path, text):
     """One problem per file rather than per marker.
 
@@ -273,13 +368,14 @@ def check_labels(sources):
                 seen[label] = (path, number)
 
 
-def lint(path, referenced):
+def lint(path, referenced, owners=None):
     text = path.read_text(encoding="utf-8")
     problems = []
     problems += check_front_matter(path, text)
     problems += check_lists(path, text)
     problems += check_quotes(path, text)
     problems += check_images(path, text)
+    problems += check_anchors(path, text, owners)
     problems += check_fixme(path, text)
     problems += check_orphan(path, text, referenced)
     return sorted(problems, key=lambda p: (p.line, p.code))
@@ -296,12 +392,16 @@ def main():
         sys.exit(f"no markdown found under {show(SRC_DIR)}")
 
     referenced = master_references()
-    errors, warnings = 0, 0
+    # Anchors resolve against the whole book, so the index is built from every
+    # chapter even when one file was named: a cross-chapter link is only readable as
+    # one if the chapter it points into is in view.
+    owners = book_anchors(sorted(SRC_DIR.rglob("*.md")))[0]
+    errors, warnings, notes = 0, 0, 0
     problems = []
     for src in sources:
         if not src.is_file():
             sys.exit(f"no such file: {show(src)}")
-        problems += lint(src, referenced)
+        problems += lint(src, referenced, owners)
     # Duplicate labels are the one check that needs the whole book at once: the
     # two figures that collide are usually in different chapters.
     problems += check_labels(sources)
@@ -310,10 +410,14 @@ def main():
         print(problem)
         if problem.fatal:
             errors += 1
+        elif problem.note:
+            notes += 1
         else:
             warnings += 1
 
     tally = f"{errors} error(s), {warnings} warning(s) in {len(sources)} file(s)"
+    if notes:
+        tally += f", {notes} note(s)"
     if errors or (warnings and args.strict):
         sys.exit(tally)
     print(f"  ok {tally}")

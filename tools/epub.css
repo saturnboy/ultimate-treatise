@@ -17,6 +17,26 @@
  * here has to satisfy r == g == b. The build checks it.
  */
 
+/* A link that stays inside the book: a section anchor, or a footnote reference.
+ * Pandoc's default sheet has no rule for either, so both land on the reader's own
+ * -- usually blue and underlined, which is a color in an edition that has none and
+ * an underline through the descenders of a line of prose.
+ *
+ * Two selectors because the book is split into a file per chapter: a footnote sits
+ * in the same file and keeps its bare `#fn1`, while a section anchor is rewritten
+ * to `ch005.xhtml#huck-or-not` on the way out. An external URL with a fragment in
+ * it matches neither, which is the point -- a link that leaves the book may as well
+ * look like one, and that is left to the reader.
+ *
+ * The gray mirrors what the achromatic PDF does with the same link: it takes the
+ * palette's `primary`, luma(20%) there, so a cross-reference reads as text and
+ * stays tappable. */
+a[href^="#"],
+a[href*=".xhtml#"] {
+  color: #333333;
+  text-decoration: none;
+}
+
 /* Pandoc marks up both the title and the subtitle as <h1>, and ships the rule
  * `h1.title { }` empty, so a subtitle inherits the full 2em bold heading weight
  * and competes with the title. Step it down on the three axes the print cover

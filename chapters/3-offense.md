@@ -8,44 +8,100 @@ If you start on offense, and never turn it over, you're guaranteed to win.  Thus
 
 Winning requires scoring goals. The mathematically correct offensive strategy is exactly that, at every decision point simply choose the option that maximizes goals. That's it. Not much of a cosmic insight to be fair.  But most importantly, realize that all other events like completing passes, turnovers, hucks, and blocks, must necessarily be secondary, only goals matter. 
 
-One familiar example of a maximize goals strategy, that counterintuitively increases turnovers, is the classic "punt and zone" strategy frequently used in super high wind games. The offense is intentionally and immediately hucking it downwind with a minimal (or zero) chance of success. The offense is choosing to turn the disc over on a huck, play defense, force a turnover, and re-take possession with much improved field position.  If that sequence of events leads to more goals being scored than their regular offense, then it is the _correct_ offensive strategy, efficiency be damned.
+One familiar example of a maximize goals strategy, that counterintuitively increases turnovers, is the classic "punt and zone" strategy frequently used in super high wind games. The offense is intentionally and immediately hucking it downwind with a minimal (or zero) chance of success. The offense is choosing to turn the disc over on a huck, play defense, force a turnover, and re-take possession with much improved field position.  If that sequence of events leads to more goals being scored than the any other offensive plan, then it is the _correct_ offensive strategy, completions and turnovers be damned.
 
 ## Fancy Math
 
-Real life never fits the model, that's why sports are so entertaining, and that's why we play the games. BUT, with some simple mathematical modeling, we can illuminate the wondrous complexity of offensive strategy, and the associated defensive counters.
+Real life never fits the model, that's why they play the games, and that's why sports are so entertaining. BUT, with some simple mathematical modeling, we can better understand some aspects of offensive strategy, and also the associated defensive counters.
 
 We'll use math to ask and answer questions like:
 
-- Huck it or work it? -> Huck more (usually)
-- Can efficiency win? -> The relative efficiency gap is what matters
-- When is a timely break? -> Break to win (duh!), but also to take half
-- Is calling "same" really better?  -> Yes!
-
-But fancy math...fixme
+- [Huck it or work it?](#huck-or-not) → Huck more (usually)
+- [What are good throws?](#feeling-the-good-throws) → More reps, and lots of rules
+- [Can efficiency win?](#efficiency-for-the-win) → The relative efficiency gap is what matters
+- [When is a timely break?](#the-timely-break) → Break to win (duh!), but also to take half
+- [Is calling "same" really better?](#the-flip) → Yes!
 
 ### Huck or not?
 
-Let's start with a simple example...
+Let's start with a simple example:
 
-You can advance the disc 10 yards with throws that are completed 95% of the time (only 1 in 20 is a turnover), and it takes 8 throws to score. Or you can huck it 80 yd with a single throw to score 66.6% of the time (2 out of 3 are goals, and 1 is a turnover). Should you huck it?
+::: tip-box
+You can advance the disc with _short_ throws that are completed 95% of the time (only 1 in 20 is a turnover). Or, you can huck it to score with a single throw 66.6% of the time (2 out of 3 are score, and 1 is a turnover). With those odds, should you huck it?
 
-8 throws to score needs .95^8 = 0.663, so 66.3%. Or 1 huck to score 66.6% of the time.  You huck it!
+7 _short_ throws scores $.95^7 = 66.8\%$ of the time → work it  
+8 _short_ throws scores $.95^8 = 66.3\%$ of the time → ***huck it!***
+:::
 
-Think of this as game theory optimal (GTO) ultimate. Before we get deeper into even more math there are a couple of things to note. 
+This is our model: You can huck it to score with probability $p_{\text{huck}}$. Or throw lots of _short_ throws with a much higher probability of $p_{\text{throw}}$.
 
-1. Humans are consistently shown to be overly conservative in games. After hundreds of years of chess, and chess theory, the last ~10 years of AI chess solvers strongly favor attacking and aggressive play. The same has happened in Go, an even more ancient and complex game.  Same in the StarCraft 2 video game bot developed by Google DeepMind. In Texas hold'em poker, even facing an early position raise, you are recommended to 3-bet middling suited connectors such as 10h 9h according to the solver. Again and again, the math recommends very aggressive play.
-2. Humans are systematically, even evolutionarily bad at making snap decisions that involve probability, even when they should know better. 
-3. Lastly, just marinate a bit on your initial reaction to the above example. To most of us, scoring a huck only 66% just feels bad. Even 75% (3 out of 4) might not feel all that great, especially when your coach and O-line captain get in your ear about chilly offense, making good decisions, etc.
+Assuming it takes *N* short throws to score, then immediately hucking it is better than working it if and only if:
 
-Let's take an even more extreme example, when does it make sense to huck it even if the odds of scoring are just 10%? Again, we can make a plot of the number of throws vs the per-throw success rate to see the decision line.
+$$
+p_{\text{huck}} \geqslant (p_{\text{throw}})^N
+$$
 
-.8^10 = 0.107 10.7%
+I'll say $\geqslant$, because on the mathematical edge where hucking it and working it are equal, you should _definitely_ huck it, because hucking is the milkshake that brings all the boys to the yard, +100 aura, and let 'em cook.
 
-But optimal play is more complicated, because every turnover by the offense is an opportunity for them to get a D and potentially a short field.
+Given the model, let's just plot some scenarios:
 
-#### Real data on hucking
+| Hucking vs _short_ throws |
+|:---:|
+| ![](images/p_huck_vs_p_throw.svg) |
+| Each line show the maximum "safe" number of throws $N$, before it's better to huck it, for the given the huck probability $p_{\text{huck}}$. |
 
-..fix me
+| Huck table |
+|:---:|
+| ![](images/p_huck_vs_p_throw_table.svg) |
+| The same data as above, but as a table.  In the upper left triangle, where $N \leqslant 5$, is the "zone of hucking". When the huck completion probability ($p_{\text{huck}}$) is high or if the per-throw completion probability ($p_{\text{throw}}$) is low → ***huck it!*** |
+
+Obviously, most throwers do not intentionally take low percentage _short_ throws.  But somewhat surprisingly, those same throwers do regularly throw self-acknowledged "bad" hucks.  Afterwards, they might say things like "I knew that was a 50/50 ball" or "That was a matchup huck" or "I saw T going, so I jacked it." The math here is arguing that many of those huck decisions are goal-maximizing good decisions. But to all the throwers out there: avoid the trap of re-judging a good decision based on a bad outcome.
+
+Hucking strategery:
+
+- Throw good hucks - If you see anything that looks $66\%$ or better, you pretty much _need_ to jack it.
+- Even bad hucks can be good - Even super bad $10\%$ hucks, can become good goal-maximizing decisions, especially when your short throw completion percentage is under extreme pressure (say high winds or lopsided matchups).
+- Push up hucking success - Do everything you can to push up your hucking success rate, such as trying to huck from power position, hucking with no mark, preferring backhand hucks, hucking to your best deep receiver, hucking to space for fast receivers, etc.
+
+### Feeling the good throws
+
+As a player, you need to develop your dynamic on-the-field feelings for throwing percentages.  You need to _feel_ $p_{\text{throw}}$ for the next throw, and do it in realtime as the disc moves around the field. This probability sense becomes a big gating factor for maximizing goals, improving as a player, and ultimately, your team's success.
+
+To this end, most players are taught _feeling_ in two ways:
+
+1. Reps - Ultimate is one of those easy to learn, impossible to master high-skill kinds of games. You just need your 10k hours to become an expert, period.[^gladwell-outliers]  No short cuts to level 100 are allowed.  That said, there are plenty of 10k-hour players that are dumb as rocks when it comes to making optimal throwing decisions. Be forever a student, practice your throws often, and you'll do fine.
+2. Rules - Lots of hueristics are often repeated to young players to help them avoid obvious "bad" throws.  Some of my favorites are "Never throw same third hucks" and "Don't jam it in the jam hole."  You need to understand the why, experiment with the edges, and then, break the rules as necessairy. 
+
+To level-set some of these probabilities, here are some of my estimates from watching thousands of hours of elite ultimate:
+
+- What's a 99% throw? - One good example is the first pass after catching the pull.  In elite ultimate, I'd guess that about 1 in 100 of those catch-to-hitch throws is a turnover. Sometime it's blocked, sometimes it's a Callahan goal, or sometimes just a throwaway, it doesn't matter.  In a tournament, one team might play 4 games a day, and if each game ends 15-10, that's 100 pulls.  Feels about right to say that once a day you witness a first pass that is a turnover.
+- What's a 95% throw? - Most dumps and swings are a turnover about 1 in 20 times.
+- What's a 90% throw? - Most force-side in cuts are a turnover about 1 in 10 times.
+
+Here's a table showing the median ($p_{50}$) number of throws you should expect to complete at the given $p_{\text{throw}}$ probability, and also the middle $50\%$ ($p_{25-75}$) of completions.
+
+| $p_{\text{throw}}$ | $p_{50}$ | $p_{25-75}$ | 
+|:-------------------|---------:|------------:|
+| 70%                |        1 |         0-3 |
+| 75%                |        2 |         0-4 |
+| 80%                |        3 |         1-6 |
+| 85%                |        4 |         1-8 |
+| 90%                |        6 |        2-13 |
+| 95%                |       13 |        5-27 |
+| 96%                |       16 |        7-33 |
+| 97%                |       22 |        9-45 |
+| 98%                |       34 |       14-68 |
+| 99%                |       68 |      28-137 |
+
+So, for example, when $p_{\text{throw}}=95\%$, the table says to expect to complete about $13$ throws in a row as the median (aka $p_{50}$), which means half the time, you'll complete _more_ than $13$ and half the time _less_ than $13$.  But, the $p_{25-75}$ range says that $25\%$ of the time you complete less than $5$ throws, and also $25\%$ of the time you complete a string of more than $27$ throws. Marinate on the bottom of the range for a bit, one quarter of the time you can't complete $5$ $95\%$ dumps?  That's a scary stat!
+
+Maybe dumps and swings are $96\%$, $97\%$, or higher? Maybe all math is bullshit! Or maybe a good offensive strategy is taking short "trivial" throws super seriously and practicing them at practice? Did you throw a hundred backhand, forehand, off-hand backhand dumps this week?
+
+[^gladwell-outliers]: Malcolm Gladwell, _Outliers_
+
+### Efficiency for the win
+
+..fixme
 
 
 ### The flip
@@ -54,7 +110,7 @@ But optimal play is more complicated, because every turnover by the offense is a
 >
 > --- Bart Simpson
 
-The most common way to decide who receives the pull to start the game is to simultaneously flip a pair of discs and call "same" or "different". It's easy to suspect that flipping a frisbee might not be entirely fair[^flip-skyd][^flip-reddit], since it is not nearly as symmetrical as a coin. Thankfully, some quick probability algebra reveals the correct strategy _even_ in the face of an unfairly flipping frisbee.
+The most common way to decide who receives the pull to start the game is to simultaneously flip a pair of discs and call ***same*** or ***different***. It's easy to suspect that flipping a frisbee might not be entirely fair[^flip-skyd][^flip-reddit], since a frisbee is not nearly as symmetrical as a coin. Thankfully, some quick probability algebra reveals the correct strategy _even in the face of an unfairly flipping frisbee_.
 
 [^flip-skyd]: <https://skydmagazine.com/2011/02/heads-tails/>
 
@@ -64,8 +120,8 @@ Given a bias of $\varepsilon$, arbitrarily applied to heads, the probability of 
 
 $$
 \begin{aligned}
-P_H &= 0.5 + \varepsilon \\
-P_T &= 0.5 - \varepsilon
+p_H &= 0.5 + \varepsilon \\
+p_T &= 0.5 - \varepsilon
 \end{aligned}
 $$
 
@@ -73,9 +129,9 @@ The probability of the flip landing _same_ is:
 
 $$
 \begin{aligned}
-P_{HH} &= P_H \times P_H = (0.5 + \varepsilon)^2 = 0.25 + \varepsilon + \varepsilon^2 \\
-P_{TT} &= P_T \times P_T = (0.5 - \varepsilon)^2 = 0.25 - \varepsilon + \varepsilon^2 \\
-P_{\text{same}} &= P_{HH} + P_{TT} = 0.5 + 2 \varepsilon^2
+p_{HH} &= p_H \times p_H = (0.5 + \varepsilon)^2 = 0.25 + \varepsilon + \varepsilon^2 \\
+p_{TT} &= p_T \times p_T = (0.5 - \varepsilon)^2 = 0.25 - \varepsilon + \varepsilon^2 \\
+p_{\text{same}} &= p_{HH} + p_{TT} = 0.5 + 2 \varepsilon^2
 \end{aligned}
 $$
 
@@ -83,44 +139,74 @@ The probability of the flip landing _different_ is:
 
 $$
 \begin{aligned}
-P_{HT} &= P_H \times P_T = (0.5 + \varepsilon) * (0.5 - \varepsilon) = 0.25 - \varepsilon^2 \\
-P_{TH} &= P_T \times P_H = (0.5 - \varepsilon) * (0.5 + \varepsilon) = 0.25 - \varepsilon^2 \\
-P_{\text{diff}} &= P_{HT} + P_{TH} = 0.5 - 2 \varepsilon^2
+p_{HT} &= p_H \times p_T = (0.5 + \varepsilon) * (0.5 - \varepsilon) = 0.25 - \varepsilon^2 \\
+p_{TH} &= p_T \times p_H = (0.5 - \varepsilon) * (0.5 + \varepsilon) = 0.25 - \varepsilon^2 \\
+p_{\text{diff}} &= p_{HT} + p_{TH} = 0.5 - 2 \varepsilon^2
 \end{aligned}
 $$
 
-Clearly, $P_{\text{same}} = 0.5 + 2 \varepsilon^2 > 50\%$, so always call _same_, but don't expect a noticeable bump since the benefit is a meager $2 \varepsilon^2$. Even a huge bias of 10% (so 60% heads / 40% tails) is only 52% same vs 48% different.
+Clearly, $p_{\text{same}} = 0.5 + 2 \varepsilon^2 > 50\%$, so always call ***same***, but don't expect a noticeable bump since the benefit is a meager $2 \varepsilon^2$. Even a huge bias of 10% (so 60% heads / 40% tails) is only 52% same vs 48% different.
 
-| Always call "same" |
+| Always call ***same*** |
 |:---:|
 | ![](images/p_same_vs_bias.svg) |
-| Calling "same" is always in your favor. When the bias is low (near zero), the advantage is quite small. |
+| Calling ***same*** is always in your favor, since the curve is $> 50\%$ for all values of bias, $\varepsilon$. When the bias is low (near zero), the advantage is quite small. |
 
 #### Fairing the flip
 
-If you demand the flipping object be fair, you should probably just use a coin. If you must use a frisbee, you can guarantee a fair flip using Von Neumann's fairing algorithm[^fairing-algo].
+If you demand the flipping object itself be fair, you should probably just use a coin. If you must use a frisbee, you can guarantee a fair flip using Von Neumann's fairing algorithm[^fairing-algo].
 
 [^fairing-algo]: <https://en.wikipedia.org/wiki/Fair_coin#Fair_results_from_a_biased_coin>
 
 1. Flip twice (importantly, separately track the _first_ flip and _second_ flip)
-2. If you get HH or TT, then ignore it and try again
-3. If you get HT (heads first, then tails second), then call it "heads". If you get TH, then call it "tails"
+2. If you get $HH$ or $TT$, then ignore it and try again
+3. If you get $HT$ (heads first, then tails second), then call it "heads". If you get $TH$, then call it "tails"
 
-Even with bias, $P_{HT} = P_{TH}$ is guaranteed. Deciding the pull is as simple as calling "heads" or "tails", then flipping pairs until you get a valid outcome. Notably, while fairness is assured, a quick result is not. You might flip and discard a few times.
+Even with bias, $p_{HT} = p_{TH}$ is guaranteed. Deciding the pull is as simple as calling "heads" or "tails", then flipping pairs until you get a valid outcome. Notably, while fairness is assured, a quick result is not. You might flip and discard a few times.
+
+### Game theory optimal ultimate
+
+I like to think of all of this math as game theory optimal (GTO) ultimate. Optimal math often bumps up against _typical_ human behavior, human assumptions, and human intuition.
+
+1. Humans are awful at making quick decisions about any non-linear math.[^kahneman-thinking]
+    1. For example: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?" → Your brain is probably screaming 10¢ at you, but that's wrong!
+2. Humans are consistently shown to be overly conservative in games. Again and again, the optimal math recommends very aggressive play.
+    1. After hundreds of years of chess, and chess theory, the last ~10 years of AI chess solvers strongly favor attacking and aggressive play.[^stockfish][^alpha-zero]
+    2. The same has happened in Go, an even more ancient and complex game.[^alpha-go]
+    3. Same in the StarCraft 2 video game bot developed by Google DeepMind.[^alpha-star]
+    4. In Texas hold'em poker, facing an early position raise, you are recommended to 3-bet middling suited connectors, such as Th 9h, from late position 20-30% of the time according to the solver.[^gto-wizard]
+
+Now, revisit your own reaction to the [Huck or not?](#huck-or-not) section. To most ultimate players, scoring a huck that is completed only 66% of the time just feels bad. And we've all looked off 75% (3 out of 4) hucks. Plus, it just gets worse when your coach and O-line teammates get in your ear about playing chilly offense, making good decisions, no turnovers, take the easy throw, blah blah blah.
+
+Have a coherent offensive strategy. Stay aggressive as a team. Shooters gotta shoot.
+
+[^kahneman-thinking]: See the concept of System 1 vs System 2 decision making. Daniel Kahneman, _Thinking, Fast and Slow_
+
+[^stockfish]: Stockfish <https://stockfishchess.org>
+
+[^alpha-zero]: AlphaZero <https://en.wikipedia.org/wiki/AlphaZero>
+
+[^alpha-go]: AlphaGo <https://deepmind.google/research/alphago/>
+
+[^alpha-star]: AlphaStar <https://deepmind.google/blog/alphastar-mastering-the-real-time-strategy-game-starcraft-ii/>
+
+[^gto-wizard]: GTO Wizard preflop morphology <https://blog.gtowizard.com/preflop-range-morphology/>
 
 ## Winning Patterns
 
-1. Way better - sometimes one team is just way better.  They score on offense easily. And they generate turnovers and score on defense.
-2. Way smarter - sometimes teams are pretty similar, but it feels like one team has all the answers. They are prepared for all your plays. Their sneaky zone wrecks every pull play.  They poach all your throwing lanes.  Their offense easily exploits every miscommunication and every bad matchup.  They make your junk defense look terrible.
+You win games in lots of ways, but here are some patterns.
+
+1. Way better - Sometimes one team is just way better.  They score on offense easily. They create turnovers and regularly score on defense.
+2. Way smarter - Sometimes teams are pretty similar physically, but it feels like one team has all the answers. They are prepared for all your plays. Their sneaky zone wrecks every cleaver pull play.  They poach all your throwing lanes.  Their offense easily exploits every miscommunication and every bad matchup.  They see through your defensive surprises. They make your junk defense look terrible.
 3. Unstoppable Offense - Defense seems equal, but one team is able to score exactly when they need it.
-4. Game management / Out Coached - you need a break, but your D line is too tired.  You need a score, but the O line just got broken after a long point and your best throwers and cutters are all tired and need subs. You score, but it was a multi-turnover point that took 15 min against their scrubs.  This one can be hard to recognize, and it often appears as one of the other patterns. 
+4. Game management / Out Coached - When you really need to break, your D line is too tired.  When you really need to score, your O line just got broken after a long point and your best throwers and cutters are all tired and need subs. You score, but it was a multi-turnover point that took 15 min against their scrubs. You've been out-coached...but this can be hard to recognize, and instead, appears as one of the other patterns. 
 5. Track meet - They actively run you into the ground. All of the offensive cutters are continuously cutting at top speed (a key sign is early, excessive, and gratuitous cutting, forcing you to chase early and often), and no amount of switching or bracketing helps. And on defense, they are running right with you, smiling the whole time. In the first half, you match their energy and it feels even. In the second half, they just pull away. You just can't keep up. Their cutters are more and more  open. Your handler defenders can only chase their handlers around. On defense, they hug your ass and smile even wider. 
 6. Endurance - Again, the game is neck and neck, then one team just pulls away at the end.  This is not actively caused by one team running hard from the start, like the track meet pattern, but the result is the same. Your team just gets more tired.
-7. Least mistakes - neck and neck, then one team starts turning it over left and right, drops get contagious, bad bladey forehands, or makes all the mistakes, or cracks under pressure. This is the mental side of the endurance loss pattern. Your team's minds just get tired.
-8. Big squeeze - one team exerts ever increasing active mental pressure until the other team cracks. Super common pattern across all of sport to snatch a come-from-behind victory. Easy to call this out as complacency, but you need to have a "no quit" mindset.
-9. Quitter - one team goes up a bit, then the other team folds completely and gives up. Maybe they are saving energy for the next game? Maybe they decide, explicitly or implicitly, to lose before the game is actually over.
-10. Bullshit Luck - sometimes luck happens. Their best receiver is wide open, but has an unlucky drop. Their best defender trips right before a bid.  A seemingly perfect huck is just an inch out of reach.
-11. Manufactured Luck - a bump on a cut turns into a drop, a few choice words get someone to lose their focus, good sideline chatter causes a help D, a silly trick play causes an easy block and score. These little things add up to a win.
+7. Least mistakes - You are neck and neck, then one team starts turning it over left and right, drops get contagious, bad bladey forehands, or makes all the mistakes, or cracks under pressure. This is the mental side of the endurance loss pattern. Your team's minds just get tired.
+8. Big squeeze - One team exerts ever increasing active mental pressure until the other team cracks. Super common pattern across all of sport to snatch a come-from-behind victory. Easy to call this out as complacency, but you need to have a "no quit" mindset.
+9. Quitter - One team goes up a bit, then the other team folds completely and gives up. Maybe they are saving energy for the next game? Maybe they decide, explicitly or implicitly, to lose before the game is actually over.
+10. Bullshit Luck - Sometimes luck happens. Their best receiver is wide open, but has an unlucky drop. Their best defender trips right before a bid.  A seemingly perfect huck is just an inch out of reach.
+11. Manufactured Luck - A bump on a cut turns into a drop.  A few choice words get someone to lose their focus.  Good sideline chatter causes a help D.  A silly D trick results an easy block and score. These little things add up to a win.
 
 Knowing the patterns, and then understanding pattern-to-pattern transitions, is the super fuel for continuous improvement. It helps individual players, it helps the team, and it helps everyone feel ownership of the result.
 

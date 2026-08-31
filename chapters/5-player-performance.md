@@ -11,17 +11,18 @@ If an ultimate player's _relevant_ physical abilities were reduced to a D&D char
 1. Speed - your top speed, think 40y dash
 2. Quickness - your acceleration/deceleration, think 3-cone drill
 3. Wingspan - fingertip to fingertip, with arms outstretched
-4. Standing Reach - fingertip to floor
+4. Standing Reach - measured from max raised fingertip to floor
 5. Hops - max vertical jump
 6. Hand Size - both hand length (measured fingertip to wrist crease) and hand span (measured pinky to thumb)
 7. "Intelligence" - both raw processing speed, but also decision making and impulse control
-8. Width - combo of shoulder width plus ass size plus mass plus attitude
+8. Endurance - your gas tank
+9. Width - combo of shoulder width plus ass size plus mass plus attitude
 
-The NFL Combine does a decent job of measuring most of these attributes for all incoming draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 tryouts, but it's very unlikely to be worth it.
+The NFL Combine does a decent job of measuring most of these attributes for all incoming NFL draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 tryouts.
 
-Critically, some attributes _can be improved_! You can, in fact, get faster despite what Al Davis said in the quote at the beginning of this section. You can get quicker. You can jump higher. In the end, the strength-to-weight physics dominate attributes like speed, quickness, and hops. Through months and years of hard work, you might learn that physics ultimately limits improvement.
+Critically, some attributes _can be improved_! You can, in fact, get faster despite what Al Davis said in the quote at the beginning of this section. You can get quicker. You can jump higher. In the end, your biomechanices and plain ole strength-to-weight physics will dominate things like speed, quickness, and hops. Olympic-level track athletes likely bump into those limitations, but you won't...so hit the weights.
 
-### Width Aside
+### Wide load
 
 Everyone has played against a player that is wide. Width is partly physical, partly you-can't-get-past-me attitude. Being wide is good for offense, as your defender can't get around you to make a block.  But it's also good for defense, as it forces the cutter off course.
 
@@ -83,6 +84,10 @@ A close corollary to mistake-sustaining confidence is intentionally being overly
 
 Every turnover, whether a block, drop, or throwaway, is a chance to get better. Don't miss that chance.
 
+Every easy win, every sweet huck, every time you sky someone and bust out the too-short celebration, is _still_ a chance to get better, or become more consistent.  Don't miss that chance.
+
+It is often said that losing is a better teacher than winning, but that's only true for overconfident weak-minded players. Be humble, or the game will humble you.  You can always learn something.
+
 ## Game Time
 
 Potential performance is nice, but what you do on the field is what matters.
@@ -91,142 +96,190 @@ Potential performance is nice, but what you do on the field is what matters.
 
 You must be well fueled and well hydrated *before* the game starts. During the game, especially if it's hot, you'll never catch up on hydration.
 
-#### Drugs
-
-There are many drugs in the world. Just say no to most of them during the season, especially recreational drugs like alcohol, marijuana, and psychedelics. Always a hard no to drugs of abuse. Always a hard no to performance enhancing drugs.
-
-Two important pre-game drugs worth mentioning:
-
-Caffeine
-: Having a morning coffee or two is good. If coffee is not your bag, you can have a soda or energy drink, say 30m to 1h before game time. A bit of pre-game caffeine always treated me well. Pro tip is to crack your Coke early, or even the night before, since you want caffeine not carbonation.
-
-Food
-: If a drug is a "chemical substance that changes how a living body or brain works," then food is definitely a drug. Treat everything you put in your body with respect. My favorite was pre-game orange, pro tip is to peel it yourself to get bonus sticky hands.
-
 ### Post-game
 
 fixme
 
+## Drugs
+
+There are many drugs in the world. Just say no to most of them during the season, especially recreational drugs like alcohol, marijuana, and psychedelics. Always a hard no to drugs of abuse. Always a hard no to performance enhancing drugs.
+
+Two important drugs worth mentioning:
+
+Caffeine
+: Having a morning coffee or two is good. If coffee is not your bag, you can have a soda or energy drink, say 30m to 1h before game time. A bit of pre-game caffeine always treated me well. Pro tip is to crack your Coke early, or even the night before, since you want caffeine not max carbonation.
+
+Food
+: If a drug is a "chemical substance that changes how a living body or brain works," then food is definitely a drug. Treat everything you put in your body with respect. My favorite was pre-game orange, pro tip is to peel it yourself to get bonus sticky hands. An on-the-field post-game sandwich was a great start to recovery.
+
 ## Workouts
 
-1. Track Sprint
-2. Weights Strength
-    1. Squats & hamstring curls
-    2. Deadlift day
-3. Throwing Power
-    1. 18 holes - all backhands
-    2. 18 holes - all forehands
-    3. Forearm and grip strength - Pinch & Lift a weight plate or heavy book with only your wrist while resting your forearm on a table/chair. Sets of 10, swapping between forehand and backhand
-4. Endurance - Typically not worth it during the offseason, better to rest up, heal up, and train strength.
-    1. 40 40m sprints
-    2. 800m repeats
-    3. Ladders: 50m, 100m, 200m, 400m
-    4. Norwegian 4x4 - 4min sustained near max effort, 3min rest, repeat for 4 sets. Great VO2 max training. Easy to do on a machine in the gym (treadmill, elliptical, erg, stair climber, assault bike)
-    5. Cross training: Biking, Hiking, Rucking (hiking with weight), trail running. Indoor - Elliptical, Treadmill, Stair climber
+A big part of your physical performance is your off-the-field workout regimine.
 
+1. Off-season - Always focus first on explosive movement and power, then on strength, then on technique, and avoid any endurance.
+2. In-season - Typically shrink the volume in the gym, but add in endurance work.
 
-### Off-season
-Strength Day - Deadlift Day
+A base off-season weekly program might be 1 day at gym with weights, 1 day on the track, 1 day throwing, 1 day rest, and then repeat. Given the lower-body focus of gym days and track days, you probably want to cap at 3 total lower-body docus workouts per week.
 
-* Box Jumps
+During the season, it would be amazing to keep 2 days in the gym, just shrink the volume, but 1 day strength is great. Same for track days, ok to go 1 day endurance focus, but keep the other explosive track day.
+
+Always start your workout program slowly! Do NOT over do it.
+
+### Deadlift Day
+
+* Power - Box Jumps
     * 2-footed box jump onto 20in, 24in, 30in
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
     * Jump as high as you can, try to land with straight legs.
-    * Jump for power, not endurance, you're never breathing hard
+    * Jump for power, not endurance, you're _never_ breathing hard
     * Don't do more sets or reps, just jump higher
-* Deadlift
+* Strength - Deadlift
     * 4 sets x 4 reps
-    * 80% 1RM
+    * 90% 1RM
     * 2 minutes rest between sets
     * Quick up (with perfect form), slow negative ~4s
-* Bulgarian split squats
+    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight a bit
+* Strength - Bulgarian split squats
     * 4 sets x (4 reps R + 4 reps L)
-    * Holding dumbbells
+    * Holding a dumbbell in each hand
     * 2 minutes rest between sets
     * Quick up (with perfect form), slow negative ~4s
-* Low Rows
+* Arms - Low Rows
     * 2 sets x 10 reps
     * 2 minutes rest between sets
     * Quick in, slow negative ~4s
     * Great for mimicking a big backhand
-    * Set weight to barely finish first set, and fail at last few reps of second set
-* Pushups
+    * Set weight to barely finish first set, and fail at last few reps of second set, if not go up
+* Arms - Pushups
     * 2 sets x 10 reps
     * 2 minutes rest between sets
-* Plank
+    * Raise feet to make it harder, raise arms (on a box) to make it easier
+* Core - Plank
     * 3 sets x 1 min
-    * On straight arms, be sure to squeeze your butt and tuck hips in
+    * Pushing with straight arms, back towards the ceiling.
+    * Be sure to squeeze your butt and tuck hips in
+    * Add time to make it harder
 
-Day B (Front Squat Day)
+### Squat Day
 
-* Box drop Broad jumps
-    * 2-footed box drop: not too high, only drop 12in-16in, land, min compression, then max explosive broad jump
+* Power - Box-drop broad jumps
+    * 2-footed box-drop: not too high, only drop 12in-16in, land, min compression, then max explosive broad jump
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
-    * Jump for power, not endurance, you're never breathing hard
+    * Jump for power, not endurance, you're _never_ breathing hard
     * But if distance decays, then just stop
-* Front squats
+* Strength - Front squats
     * 4 sets x 4 reps
-    * 70% 1RM
+    * 80% 1RM
     * 4 sec down, 2 sec pause at bottom, power up
-* Romanian deadlifts (RDL)
+    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight a bit
+* Strength - Romanian deadlifts (RDL)
     * Contra lateral, aka dumbbell in opposite hand
     * 2 sets x (10 reps R + 10 reps L)
     * 2 minutes rest between sets
-* Sled pushes & pulls
+* Core - Sled pushes & pulls
     * Heavy sled
         * 2 sets x (20m forwards push + 20m backwards pull)
-* Carries
-    * Heavy sack (50+ lbs)
+* Arms - Carries
+    * Heavy sack (50+ lbs), or heavy dumbbell
     * Hug the sack to your chest with both hands
     * 2 sets x (10m walking forwards + 10m walking backwards)
 
-Track Day A
+### Speed Day
 
-Warmup
+On the track...
 
-- light jog 5 min
-- Dynamic stretches: lunges, leg swings, toe walks, heel walks
+* Warmup
+    - light jog 4 min
+    - Dynamic stretches, like leg swings, toe walks, heel walks, lunges, etc
+* Power
+    - Skips for Height, 3 sets of 10
+    - Pogo Jumps, 3 sets of 20
+* Running technique
+    - A marches, 2 x 20m
+    - A skips, 2 x 20m
+    - B marches, 2 x 20m
+    - B skips, 2 x 20m
+* Running top speed
+    - Flying 30s
+        * 6, do them in pairs (down and back) with plenty of rest between each pair
+        * 20m buildup, 30m max speed, coast down
+        * Strong focus on max turnover to generate max speed
+* Running technique, part 23
+    - Strides
+        - 6 @ 75%, 20m buildup, 50m, coast
+        - Hips up, Chest up, head up, shoulders back, face relaxed
+        - Tilt your pelvis forward a bit, driving your knees up a bit higher than feels normal, and push the ground away hard while your foot is in contact with the ground. Should result in a slightly longer stride length than feels normal. But focus is on pushing hard!
 
-Pogo Jumps
+### Acceleration Day
 
-- 3 sets of 20
+* Warmup
+* Power
+    - Broad jumps
+        - level 1 is single jump and reset, level 2 is double jump (jump and jump), level 3 is standing triple jump (jump off two legs and land single leg, jump off that leg and land on the other single leg, jump off that leg and land both legs)
+        - 4 @ level 1, 4 @ level 2, 4 @ level 3
+* Technique
+    - Wall acceleration
+        - 10 each leg, levels are 1 (single), 3, 5
+        - hands at eye level, body at 45 deg tilt
+    - Falling starts
+        - 6, stay upright, raise onto toes, fall forward, accelerate hard for 3-5 steps, then coast
+* Application
+    - Fast starts
+        - 8 x 20m
+        - start fast, get to max speed fast, then coast
+        - stay low, big arms, then head up
+    - Pursuits
+        - The single greatest, most fun, most motivating workout you can do on the track
+        - you _need_ a partner
+        - you go first (in your lane), they immediately go (in their lane)
+        - 4 x 50m, but you do 2, they chase; then they do 2, you chase
+        - training acceleration, top speed, and reaction time
 
-Skips for Height
+### Throwing
 
-- 3 sets of 10
+Disc golf is an amazing throwing workout.
 
-Running drills
+You might try:
 
-- A marches 20m, A skips 2x 20m
-- B marches, B skips
+1. 18 holes - all backhands
+2. 18 holes - all forehands
+3. 18 holes - with your putter
+4. 18 holes - with a regular Discraft 175g frisbee
+5. 18 holes - with an overweight 180g+ disc
 
-Flying 30s
+Basically, just get on the course, and work on throwing with power and accuracy.
 
-* 6, do them in pairs (down and back) with plenty of rest between each pair
-* 20m buildup, 30m max speed, coast down
-* Strong focus on max turnover to generate max speed
+#### Forearm & Grip
 
-Strides
+Another key aspect of throwing workouts is to improve forearm and grip strength.  For this specifically, I like to pinch and lift a weight plate, or your heavy-ass Biology textbook, or whatever.  You can rest your forearm on a table or chair, and only lift with your wrist. Try sets of 10, swapping between forehand and backhand.  Fast up, slow negative.
 
-- 6 @ 75%, 20m buildup, 50m, coast
-- Hips up, Chest up, head up, shoulders back, face relaxed
-- Tilt your pelvis forward a bit, driving your knees up a bit higher than feels normal, and push the ground away hard while your foot is in contact with the ground. Should result in a slightly longer stride length than feels normal.
+### Endurance
 
-Track Day B
+Typically not worth it to train endurace much during the off-season, as it's better to rest up, heal up, and train explosion and strength.
 
-1. Warmup
-2. Power
-    1. Broad jumps - level 1 is single jump and reset, level 2 is double jump (jump and jump), level 3 is triple jump (jump and land single leg, jump off that leg and land other single leg, jump off that leg and land both legs) - 4 @ level 1, 4 @ level 2, 4 @ level 3
-3. Technique
-    1. Wall acceleration - 10 each leg, levels are 1 (single), 3, 5; hands at eye level, body at 45 deg tilt
-    2. Falling starts - 6, stay upright, raise onto toes, fall forward, 3-5 steps
-4. Apply
-    1. Fast starts - 8 x 20m, stay low, big arms
-    2. Pursuits - 40m, 2 then switch and do 2 more
+Some classic endurace work on the track:
+
+1. 40 40m sprints
+2. 800m repeats
+3. Sprint the straight (100m), slow jog the curve (100m), repeat
+4. Ladders, like 4 x 50m, 3 x 100m, 2 x 200m, 1 x 400m, and back down
+
+If you just want a great VO2 max endurance workout, a Norwegian 4x4 is awesome.  Just 4 minutes sustained near max effort, then 3 minutes rest, and repeat for 4 sets total. Easy to do on various machines in the gym (treadmill, elliptical, erg, stair climber, assault bike). Easy to do on the track or on the trail run (as a Fartlek run).
+
+### Cross-Training
+
+Especially in the off-season, sprinkle in some variety, like:
+
+- Hiking
+- Rucking (hiking with a weighted backpack or vest)
+- Trail Running
+- Biking
+- Step Class
+- CrossFit
 
 ## Misc
 

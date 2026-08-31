@@ -192,7 +192,7 @@
 // A path from anywhere else -- an external URL, or something outside
 // chapters/images/ -- passes through untouched, because there is no gray copy of
 // it to point at. And because `image` is now an ordinary function here, a set or
-// show rule has to name the element: `#set std.image(width: 70%)`, the way the
+// show rule has to name the element: `#set std.image(width: 90%)`, the way the
 // master does. Typst says so plainly if you forget ("only element functions can
 // be used in set rules").
 #let image-root = "/chapters/images/"

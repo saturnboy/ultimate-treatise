@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="449.55" height="260.03" version="1.1" viewBox="-10 -10 449.55 260.03" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <!--<rect x="0" y="0" width="496" height="268" fill="#eeeeff" />-->
+ <defs>
+  <pattern id="a" xlink:href="#b" patternTransform="rotate(45 -9.326 -70.314)"/>
+  <!-- 6-unit tile, the line through its middle so it meets across tile edges;
+       rotate(45) turns the horizontal into a top-left-to-bottom-right diagonal. -->
+  <pattern id="b" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+   <path d="m0 3h6" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width=".9"/>
+  </pattern>
+ </defs>
+ <!-- The hatch fill and the outline are the same geometry as two paths: the fill
+      first, so the outline draws over its ragged edge. Edit one, edit both. -->
+ <path d="m113.01 59.529c-8.2733-0.0046-14.988 6.6896-15.01 14.963l-0.29883 120.02c-0.0248 11.249 11.882 18.522 21.879 13.365l232.23-119.88c6.1466-3.1748 9.3251-10.141 7.6945-16.864-1.6306-6.7232-7.6474-11.459-14.566-11.466z" fill="url(#a)"/>
+ <path d="m113.01 59.529c-8.2733-0.0046-14.988 6.6896-15.01 14.963l-0.29883 120.02c-0.0248 11.249 11.882 18.522 21.879 13.365l232.23-119.88c6.1466-3.1748 9.3251-10.141 7.6945-16.864-1.6306-6.7232-7.6474-11.459-14.566-11.466z" fill="none" stroke="currentColor" stroke-linejoin="round"/>
+ <line x2="429.55" y1="56" y2="56" stroke="currentColor" stroke-width="1.9161"/>
+ <line x1="77.549" x2="77.549" y2="240" stroke="currentColor" stroke-width="2"/>
+ <text x="243.549" y="20" fill="currentColor" font-size="15px" text-anchor="middle"><tspan font-style="italic">p</tspan><tspan dy="4" font-size="11px">throw</tspan></text>
+ <text x="129.549" y="50" fill="currentColor" font-size="15px" text-anchor="end">75<tspan font-family="sans-serif" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="187.549" y="50" fill="currentColor" font-size="15px" text-anchor="end">80<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="245.549" y="50" fill="currentColor" font-size="15px" text-anchor="end">85<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="303.54901" y="50" fill="currentColor" font-size="15px" text-anchor="end">90<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="361.54901" y="50" fill="currentColor" font-size="15px" text-anchor="end">95<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="419.54901" y="50" fill="currentColor" font-size="15px" text-anchor="end">99<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text transform="rotate(-90)" x="-155.06282" y="19.831715" fill="currentColor" font-size="15px" text-anchor="middle"><tspan font-style="italic">p</tspan><tspan dy="4" font-size="11px">huck</tspan></text>
+ <text x="71.548996" y="80" fill="currentColor" font-size="15px" text-anchor="end">75<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="80" fill="currentColor" font-size="15px" text-anchor="end">1</text>
+ <text x="175.549" y="80" fill="currentColor" font-size="15px" text-anchor="end">1</text>
+ <text x="233.549" y="80" fill="currentColor" font-size="15px" text-anchor="end">1</text>
+ <text x="291.54901" y="80" fill="currentColor" font-size="15px" text-anchor="end">2</text>
+ <text x="349.54901" y="80" fill="currentColor" font-size="15px" text-anchor="end">5</text>
+ <text x="407.54901" y="80" fill="currentColor" font-size="15px" text-anchor="end">28</text>
+ <text x="71.548996" y="110" fill="currentColor" font-size="15px" text-anchor="end">66<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="110" fill="currentColor" font-size="15px" text-anchor="end">1</text>
+ <text x="175.549" y="110" fill="currentColor" font-size="15px" text-anchor="end">1</text>
+ <text x="233.549" y="110" fill="currentColor" font-size="15px" text-anchor="end">2</text>
+ <text x="291.54901" y="110" fill="currentColor" font-size="15px" text-anchor="end">3</text>
+ <text x="349.54901" y="110" fill="currentColor" font-size="15px" text-anchor="end">7</text>
+ <text x="407.54901" y="110" fill="currentColor" font-size="15px" text-anchor="end">40</text>
+ <text x="71.548996" y="140" fill="currentColor" font-size="15px" text-anchor="end">50<tspan font-family="sans-serif" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="140" fill="currentColor" font-size="15px" text-anchor="end">2</text>
+ <text x="175.549" y="140" fill="currentColor" font-size="15px" text-anchor="end">3</text>
+ <text x="233.549" y="140" fill="currentColor" font-size="15px" text-anchor="end">4</text>
+ <text x="291.54901" y="140" fill="currentColor" font-size="15px" text-anchor="end">6</text>
+ <text x="349.54901" y="140" fill="currentColor" font-size="15px" text-anchor="end">13</text>
+ <text x="407.54901" y="140" fill="currentColor" font-size="15px" text-anchor="end">68</text>
+ <text x="71.548996" y="170" fill="currentColor" font-size="15px" text-anchor="end">33<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="170" fill="currentColor" font-size="15px" text-anchor="end">3</text>
+ <text x="175.549" y="170" fill="currentColor" font-size="15px" text-anchor="end">4</text>
+ <text x="233.549" y="170" fill="currentColor" font-size="15px" text-anchor="end">6</text>
+ <text x="291.54901" y="170" fill="currentColor" font-size="15px" text-anchor="end">10</text>
+ <text x="349.54901" y="170" fill="currentColor" font-size="15px" text-anchor="end">21</text>
+ <text x="407.54901" y="170" fill="currentColor" font-size="15px" text-anchor="end">109</text>
+ <text x="71.548996" y="200" fill="currentColor" font-size="15px" text-anchor="end">25<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="200" fill="currentColor" font-size="15px" text-anchor="end">4</text>
+ <text x="175.549" y="200" fill="currentColor" font-size="15px" text-anchor="end">6</text>
+ <text x="233.549" y="200" fill="currentColor" font-size="15px" text-anchor="end">8</text>
+ <text x="291.54901" y="200" fill="currentColor" font-size="15px" text-anchor="end">13</text>
+ <text x="349.54901" y="200" fill="currentColor" font-size="15px" text-anchor="end">27</text>
+ <text x="407.54901" y="200" fill="currentColor" font-size="15px" text-anchor="end">137</text>
+ <text x="71.548996" y="230" fill="currentColor" font-size="15px" text-anchor="end">10<tspan font-family="Sans" font-size="12px" style="font-variant-caps:normal;font-variant-east-asian:normal;font-variant-ligatures:normal;font-variant-numeric:normal">%</tspan></text>
+ <text x="117.549" y="230" fill="currentColor" font-size="15px" text-anchor="end">8</text>
+ <text x="175.549" y="230" fill="currentColor" font-size="15px" text-anchor="end">10</text>
+ <text x="233.549" y="230" fill="currentColor" font-size="15px" text-anchor="end">14</text>
+ <text x="291.54901" y="230" fill="currentColor" font-size="15px" text-anchor="end">21</text>
+ <text x="349.54901" y="230" fill="currentColor" font-size="15px" text-anchor="end">44</text>
+ <text x="407.54901" y="230" fill="currentColor" font-size="15px" text-anchor="end">229</text>
+</svg>

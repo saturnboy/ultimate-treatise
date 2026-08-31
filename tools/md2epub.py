@@ -53,6 +53,7 @@ from common import (  # noqa: E402
     book_meta,
     cell_inlines,
     chapter_stem,
+    check_anchors,
     figure_parts,
     gray_copy,
     master_imports,
@@ -485,6 +486,13 @@ def build(out_path, iso_date="", cover=None):
             "\n\n".join(chapter_body(chapter) for chapter in chapters),
         )
     )
+    # Section links (`[Huck it or work it?](#huck-or-not)` -- see common.py) need no
+    # rewriting for this edition: every chapter is in one pandoc document, so the
+    # writer resolves an internal link to the right split file and anchor by itself,
+    # which is also why the scope here is the book rather than the chapter. What it
+    # will not do is complain about a target nothing answers to -- that ships as a
+    # dead href, and a tap on a dead link in a reader does nothing at all.
+    check_anchors(doc["blocks"], "the book")
     # Front matter first, in the order the print editions set it: praise, then
     # dedication, then the chapters.
     doc["blocks"] = (

@@ -13,10 +13,12 @@ written in.
 | **`inkcheck.py`** | reads a finished PDF and fails on any ink that is not gray. The release gate's last word. |
 | **`lint.py`** | checks the markdown for mistakes that are invisible in the source. Run on every build, advisory; `./build.sh lint` gates. |
 | **`fixquotes.py`** | folds curly quotes back to ASCII. Also the engine behind the `/fix-quotes` skill and one of lint's checks. |
+| **`fixsvg.py`** | scrubs the SVG figures with `scour`, and refuses any scrub that costs the book something. The `/fix-svg` skill. |
 | **`test.py`** | the tests: unit asserts, golden files, a Typst compile check, and the per-variant image mapping. `./build.sh test`. |
 
 Stdlib-only Python 3, so there is no venv, no lockfile, and nothing to install
-beyond `pandoc`, `typst` and `imagemagick` themselves.
+beyond `pandoc`, `typst` and `imagemagick` themselves — and `scour`, which only
+`fixsvg.py` shells out to and which no edition needs to build.
 
 ---
 
@@ -82,7 +84,7 @@ the last row as the caption:
 The header becomes the short caption bookly shows in the list of figures, and the
 remaining row the long caption under the figure. Ordinary one-column tables are
 left alone — the shape only counts as a figure when one of its rows holds nothing
-but an image. Width is 70% of the measure by default; override one figure with
+but an image. Width is 90% of the measure by default; override one figure with
 `{width=40%}` on its image.
 
 The label comes from a deliberate `{#fig:name}` if there is one, and otherwise from
@@ -130,11 +132,92 @@ markdown inside a raw block, so a `[^n]` there reaches Typst as literal text and
 definition is dropped as unused — and the EPUB, which has no use for raw Typst,
 loses the whole box.
 
-## Cross-reference labels
+## Section anchors
 
-Pandoc slugs every heading by default, which would collide across chapters, so the
-translator strips them. Labels containing a colon are kept as deliberate: write
-`## Zone defense {#sec:zone}` and reference it with `` `@sec:zone`{=typst} ``.
+A cross-reference from one part of the book to another is an ordinary markdown link
+to the target heading's slug:
+
+```markdown
+- [Huck it or work it?](#huck-or-not) -> Huck more (usually)
+
+### Huck or not?
+```
+
+Nothing else is needed, and nothing appears in the prose that a reader has to look
+past. It works in all four readings because each one already knows how to slug a
+heading: GitHub resolves `#huck-or-not` in the repo, pandoc slugs the heading the
+same way for the EPUB and resolves the link across the split files itself, and
+md2typst turns the pair into a Typst label and a `#link()` to it.
+
+The slug is the heading text, lower-cased, punctuation dropped, spaces hyphenated —
+`### Huck or not?` is `#huck-or-not`. Three things follow from the four readings
+having to agree, and each one is checked rather than trusted:
+
+- **An anchor may cross a chapter, and GitHub is the one reading that cannot follow
+  it.** Every chapter is `#include`d into one master document, so a Typst label is in
+  scope wherever it was written, and the EPUB is one pandoc document for the same
+  reason. GitHub's `#anchor` is page-local: from `3-offense.md` it looks for a heading
+  in `3-offense.md` and finds nothing. So a crossing link is a deliberate trade — it
+  works in all three PDFs and in the EPUB, and does nothing in the repo — and `lint`
+  reports it as a `cross-chapter` **note**, which no run fails on, not even
+  `--strict`. Keep them few, and prefer a local target when the prose allows one.
+- **A chapter's own title is not an anchor.** That heading is rebuilt from the front
+  matter, so use `label: ch:name` and an `@ch:name` reference in a raw Typst span.
+  This is true of another chapter's title as well: the survey below indexes level-2
+  and deeper only, so a link to a chapter title is dead wherever it is written.
+- **Keep a linked heading to plain words.** Pandoc's slug and GitHub's agree on
+  ordinary prose and part company over a `--`, a period or a leading digit. `lint`
+  checks GitHub's reading, the two builders check pandoc's, so a heading in that
+  divergent class fails one of the three loudly instead of linking in some editions
+  and not others.
+- **A slug two chapters answer to is ambiguous, and stops the build** — but only for a
+  link from outside both of them. Two chapters may each have a "Catching" section, and
+  each one's own prose reaches its own; it is the third chapter linking by slug alone
+  that md2typst refuses to guess at. Give one of them a `{#sec:name}` label.
+
+In the PDF the reference takes the palette's `primary`, the same as a URL — a `show
+link` rule in the master, because bookly's own colors a string destination and leaves
+a label alone. The EPUB does it in `epub.css`, in gray.
+
+### Surveying the book first
+
+A chapter cannot know on its own that another one points at one of its headings — and
+it has to know, because md2typst drops the slug of every heading nothing links to. So
+`md2typst.survey_book()` reads every chapter before translating any of them, and
+`common.book_anchors()` returns the three edges that follow from one link crossing a
+file boundary:
+
+| | |
+|:--|:--|
+| `owners` | `{slug: [path, ...]}` — every level-2+ heading in the book |
+| `inbound` | `{path: {slug}}` — slugs *another* chapter links to, so the labels this one has to keep though its own prose points at none of them |
+| `linkers` | `{path: {path}}` — the reverse edge, which is what makes a chapter stale when the chapter linking into it changes |
+
+That last one matters more than it looks: the label in `4-defense.typ` exists because
+of a line in `3-offense.md`, so editing the link has to rewrite the *target's* file.
+`linkers` is why `convert()` treats those chapters as dependencies alongside
+`md2typst.py`, `common.py` and `helpers.typ`.
+
+The survey reads the markdown as text rather than through pandoc. Nine pandoc passes
+to translate the one chapter that changed would cost more than the rest of the build,
+and `./build.sh watch` re-runs the whole thing every second. It is the same reading
+`lint` does, which is the point: `common.py` owns the regexes, GitHub's slug rule and
+the survey, so the checker and the translator cannot drift about what a heading is. A
+`skip: true` chapter is left out — the master includes an empty stub for one, so a
+heading in it is not in the book and an anchor into it is as dead as a typo.
+
+## Explicit labels
+
+Pandoc slugs every heading by default, and those slugs are global in Typst, so they
+collide across chapters (`<code>`, `<table>`) and the translator strips the ones
+nothing links to. A slug that *is* linked to is kept and namespaced with its chapter:
+`<3-offense:huck-or-not>`.
+
+Labels containing a colon are kept as deliberate, because that is something the
+author wrote: `## Zone defense {#sec:zone}`, referenced with `` `@sec:zone`{=typst} ``.
+Those are global on purpose — they are how a raw Typst span reaches a heading — and
+they do not mix with the anchor form, since the braces are literal text in the plain
+markdown reading.
 
 ## Escape hatch to raw Typst
 
@@ -166,7 +249,7 @@ Three things to know:
   works, or mark it print-only with a `// epub-drop-ok` comment inside the snippet.
 - **Set and show rules on images.** `helpers.typ` shadows `image` with a
   per-variant wrapper (see `grayimages.py` below), so a set or show rule has to name
-  the element itself: `#set std.image(width: 70%)`. Typst says so plainly if you
+  the element itself: `#set std.image(width: 90%)`. Typst says so plainly if you
   forget.
 
 ---
@@ -201,13 +284,22 @@ another in the EPUB, and a fact about the book that is stored twice.
 - **Front matter** — `parse_front_matter()`, which *both* builders must call.
 - **Images** — `grayscale_svg()`, `gray_raster()` and `gray_copy()`, because the
   `bw` PDF and the EPUB have to mean the same thing by "gray".
-- **Conventions** — `figure_parts()` and `split_attribution()`.
+- **Conventions** — `figure_parts()`, `split_attribution()`, and `anchor_map()` with
+  the `check_anchors()` both builders gate on.
 
 The conventions are split so that only *detection* is shared and construction stays
 with each builder: `figure_parts` finds the image and the captions, then the Typst
 side builds a `#figure(...)` and the EPUB side builds a pandoc `Figure`. Sharing the
 detection is what stops the two editions disagreeing about which tables are figures;
 sharing the construction would be nonsense.
+
+Section anchors are the one convention where a *check* is shared too, because the
+question is the same in both editions and the answer has to be: does this link point
+at a heading that exists? A dead `#target` is invisible in the markdown, ships as a
+dead href in the EPUB, and in the PDF it is a Typst label error a hundred lines from
+the prose that caused it. `check_anchors()` takes the scope it is resolving
+against — the chapter for print, the whole book for the EPUB, which pandoc assembles
+as one document — and fails the build with the near misses named.
 
 ---
 
@@ -293,13 +385,26 @@ plain JSON strings rather than `Str` nodes, so it is *structurally* unreachable 
 this rewrite. That safety is free; a text-level pass would have to earn it by
 parsing Typst.
 
-**2. Heading labels.**
+**2. Heading labels, and the section anchors that keep some of them.**
 
 Pandoc slugs every heading, so `## Code` becomes `<code>` and `## Tables` becomes
 `<table>`. Those are Typst labels, they are global, and they collide the moment two
 chapters both have a "Code" section — which then breaks or silently misdirects every
 `@ref`. So slugs are dropped, and an identifier containing `:` is kept, because that
 is something the author wrote deliberately.
+
+Which is also how a section anchor survives. `resolve_anchors()` runs as its own pass
+*before* `transform_ast`, over the same AST: it collects what the chapter links to,
+fails the build on a target no heading answers to, and namespaces the slugs that are
+left with the chapter they came from — `huck-or-not` becomes `3-offense:huck-or-not`,
+on the heading and in the link both. That cannot collide with another chapter's, it
+cannot collide with a deliberate `{#sec:foo}`, and because it now contains a colon it
+survives the rule above without that rule having to learn about anchors at all.
+
+It is a separate pass because it rewrites *identifiers*, not nodes: two strings per
+node and the tree's shape untouched, which is what `common.walk` is for.
+`transform_ast` rebuilds, because a `Str` can expand into several nodes and a callout
+`Div` into blocks around its content.
 
 **3. Image paths.**
 
@@ -399,6 +504,12 @@ What it fixes up in between:
   long one doubles as the image's alt text, which is what a screen reader announces.
 - **Quotations.** An attributed source becomes a `<div class="quote-source">` inside
   the `<blockquote>`, this edition's answer to Typst's `attribution:`.
+- **Section anchors.** Nothing to fix: every chapter is in one pandoc document, so the
+  writer resolves `#huck-or-not` to `ch005.xhtml#huck-or-not` by itself — across
+  chapters as readily as within one, which is why `common.check_anchors` is called with
+  the *book* as its scope here, and with the chapter plus md2typst's survey of the
+  others in print. What pandoc will not do is complain about a target nothing answers
+  to, and a tap on a dead link does nothing at all, so that fails the build.
 - **Color.** Images go through `common.gray_copy` on the way in and the stylesheet
   is grays only.
 - **Chapter order.** From the master's `#include` lines, so the EPUB and the PDF read
@@ -457,7 +568,7 @@ Nothing rewrites paths for this. `helpers.typ` shadows Typst's `image` with a
 wrapper that sends `/chapters/images/…` to `/build/images-bw/…` when the variant is
 `bw`, so **one translation of the markdown serves all three PDFs** and no generated
 file knows which edition it is in. The cost of the shadow is that a set or show rule
-has to name the element — `#set std.image(width: 70%)`, as the master does — and
+has to name the element — `#set std.image(width: 90%)`, as the master does — and
 that a bare `typst compile --input variant=bw` on a clean tree will not find the
 mirror. `test.py` asserts the mapping in Typst, for both variants.
 
@@ -531,6 +642,8 @@ allowed out the door.
 | `empty-item` | yes | A list marker with nothing after it, which renders as an empty bullet. |
 | `front-matter` | yes | A malformed line, or a key the translator does not act on. An unknown key is *silently ignored* by the build, so `numbred: false` quietly ships a numbered chapter. |
 | `missing-image` | yes | An image path with no file behind it. |
+| `bad-anchor` | yes | A `[text](#anchor)` section link no heading anywhere in the book answers to — a link that quietly does nothing when clicked. This is the one check written against *GitHub's* slug rule rather than pandoc's, because the plain-markdown reading is the one the builders cannot see; they check pandoc's from the other side. The message names the near misses. |
+| `cross-chapter` | note | A section link into another chapter. Both PDF and EPUB resolve it — one master document, one pandoc document — and GitHub cannot, because its `#anchor` is page-local. A note is outside the exit status altogether, `--strict` included: this is something the book does on purpose and pays a known price for, where a warning would either nag on every build or fail every release for as long as the prose is written that way. |
 | `odd-emphasis` | no | A paragraph with an odd number of `_`, usually a broken emphasis span. |
 | `dup-label` | no | Two figures that would land on the same Typst label, which makes any `@fig:` reference to it ambiguous. This is the one check that needs the whole book at once. |
 | `fixme` | no | `FIXME`/`TODO` markers, collapsed to one line per file — a draft is supposed to have them, and fifteen lines of them on every build is how a linter teaches you to ignore it. |
@@ -565,6 +678,67 @@ so the mapping lives in exactly one place.
 
 ---
 
+# `fixsvg.py`
+
+```sh
+tools/fixsvg.py                             # scrub chapters/images/*.svg
+tools/fixsvg.py --dry-run                   # report, write nothing (exit 1 if any)
+tools/fixsvg.py chapters/images/plot.svg
+tools/fixsvg.py --no-render-check           # skip the raster comparison
+```
+
+Runs `scour` over the figures and **refuses any scrub that costs the book something**,
+leaving that file exactly as it was with the reason named. The `/fix-svg` skill runs
+this; `brew install scour` is what it needs, and no edition needs it to build.
+
+The scrubbing is worth doing because a figure arrives with a lot the book has no use
+for — matplotlib writes an RDF block with a timestamp in it and an id on every group,
+Inkscape adds its own namespace, a `namedview`, and every paint twice, once as an
+attribute and again in `style`. Two editions ship the SVG itself, so that weight is in
+the download; the timestamp makes a re-export look like a change when it is not. The
+book's own four figures gave up 41%, 44%, 40% and 0.3% of their bytes.
+
+Scouring runs to a fixed point rather than once — shortening ids frees up shorter ids
+still — so one run leaves a file the next run reports as `already scrubbed`, instead of
+a figure that shows up in every diff.
+
+## What it refuses to write, and why each check exists
+
+The raster comparison is the general answer: rendered through Typst at the narrowest
+width the book gives a figure, same pixels means same figure. The rest are for what a
+render cannot show.
+
+| Guard | The change it catches |
+|:--|:--|
+| `currentColor` | The hand-authored figures paint in it deliberately, and it is the one paint `grayscale_svg` leaves alone — which is what makes them achromatic for free. Rewritten to `#000` it renders *identically*, so the count of literal colors going up is what gives it away. |
+| gray-able color | Every other paint must stay in a form `grayscale_svg` converts (`#rgb`, `#rrggbb`, `rgb(...)`). A named color or an `hsl()` would reach the `bw` PDF and the EPUB as ink — `inkcheck` catches that at release, this catches it at the edit. |
+| sizes | No text size or stroke width may be *rounded to a value the figure did not have*: 0.28 units to 0.3 moves no pixel and changes what a press lays down. A size that merely stops repeating is a folded duplicate or a dropped default, which is allowed and which the render speaks to. |
+| scale | The viewBox width may not move beyond scour's rounding of the fifth significant digit, since every size in the file is relative to it. |
+| geometry | Rendered before and after at 300ppi and compared. Coordinate rounding flips a little antialiasing, so the tolerance is 0.1% of pixels — measured, scour's default precision moves 0.01% and a lossy setting fifty times that. |
+
+The flag set is conservative, and `SCOUR_FLAGS` records what is left off and why:
+comment stripping (a commented-out `<rect>` is the author's note to themselves),
+`--remove-descriptive-elements` (`<title>`/`<desc>` are what a screen reader
+announces), `--enable-viewboxing` (both pipelines size figures themselves and read the
+ratio off the viewBox), `--set-precision` below the default of 5 (significant digits,
+not decimals: measured visibly lossy for 4% of the file), and one-line output (these
+files are hand-edited and reviewed).
+
+## The size report
+
+Every run prints what each figure's smallest text and thinnest rule come to once
+rendered at 240pt — an EPUB on a 320px phone, whose `max-width: 100%` column is the
+narrowest of the four editions now that the master sets `std.image` to 90% and the
+print measures are wider (316pt in the 7x10 trim, 389pt on Letter). Text under 6pt or a rule under 0.3pt gets a `!!` line.
+
+Those do not fail the run: the fix is a re-export with larger fonts or a wider figure,
+and both are the author's call. Text matplotlib drew as *outlines* is measured too —
+its glyph groups carry the em in a `scale(s -s)` transform, at 100 units per em, which
+the glyph advances in the file confirm — and a group without FreeType's `1/64` marker
+on its glyphs is left unmeasured rather than guessed at.
+
+---
+
 # `test.py`
 
 ```sh
@@ -577,12 +751,13 @@ Four layers, in increasing order of what they prove:
 
 1. **Units.** The pure helpers both builders share — `typography`, `is_elision`,
    `image_src`, `slug`, `split_attribution`, `lone_image`, the EPUB's attribution
-   handling, the gray-copy dispatch, the identifier, the master's include list, and
-   the ink check's two scanners — asserted directly, *including the cases that must
-   not match*: a paragraph that does not open with a dash, a bare dash, an
-   attribution with no quotation above it, an image with prose beside it, an include
-   named mid-sentence in a comment, a gray that rounding moved by less than one
-   channel step. There is also one assert per bug this pipeline has actually shipped.
+   handling, the gray-copy dispatch, the identifier, the master's include list, the
+   figure scrubber's guards, and the ink check's two scanners — asserted directly,
+   *including the cases that must not match*: a paragraph that does not open with a
+   dash, a bare dash, an attribution with no quotation above it, an image with prose
+   beside it, an include named mid-sentence in a comment, a gray that rounding moved
+   by less than one channel step. There is also one assert per bug this pipeline has
+   actually shipped.
 2. **Goldens.** Every `tests/cases/*.md` is translated and compared byte for byte
    with `tests/expected/*.typ`. This is the layer that catches a transform quietly
    changing its output — a stray newline inside a `#quote` body would show up as a
@@ -598,12 +773,21 @@ Four layers, in increasing order of what they prove:
    that one line is the whole of the black-and-white figure fix and a finished PDF is
    a slow way to ask.
 
-Cases cover typography, heading labels, image paths, figure tables (with and without
-a short caption, with an explicit label, and a one-column table that is *not* a
-figure), callout boxes, attributed quotes, front matter, `numbered: false`, `export:`
-with and without content, and the list/definition-list/math shapes.
+Cases cover typography, heading labels, section anchors, image paths, figure tables
+(with and without a short caption, with an explicit label, and a one-column table that
+is *not* a figure), callout boxes, attributed quotes, front matter, `numbered: false`,
+`export:` with and without content, and the list/definition-list/math shapes.
 `tests/cases/figures.md` deliberately points two figures at one image, so the
 auto-derived label collides — that is what surfaced lint's `dup-label` check.
+`tests/cases/anchors.md` is the one whose *compile* is the assertion: Typst rejects a
+`#link()` to a label that is not in the document, so a namespaced anchor that failed to
+land would fail layer 3 rather than merely differing in layer 2.
+
+The anchor convention gets one more assert than a golden can give it, because its whole
+point is that four readings of the same markdown agree: for every anchor the book
+actually uses, the target is checked against pandoc's identifiers *and* against
+GitHub's slug rule, over `chapters/*.md` as written. A heading reworded without its
+link, or written with a `--` or a leading digit in it, fails there.
 
 `--update` is the ergonomic half of golden files and the dangerous half: it makes any
 change look intentional. Read `git diff tools/tests/expected/` before believing it.

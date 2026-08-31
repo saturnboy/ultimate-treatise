@@ -28,6 +28,7 @@ Stdlib only, so it runs under the system python with no venv.
 """
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -38,7 +39,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import common  # noqa: E402
+import fixsvg  # noqa: E402
 import inkcheck  # noqa: E402
+import lint  # noqa: E402
 import md2epub  # noqa: E402
 import md2typst  # noqa: E402
 
@@ -141,6 +144,259 @@ def unit_tests():
     check(len(epub["c"]) == 2, "the EPUB keeps the source inside the blockquote")
 
     bug_tests()
+    anchor_tests()
+    svg_tests()
+
+
+def svg_tests():
+    """The figure scrubber's guards, which are all "is this change the same figure?".
+
+    Asserted on both sides, because a guard that never passes is a tool nobody runs:
+    the things scour legitimately does have to get through, and the things it must not
+    do have to be caught. Every "must pass" case here is a real one taken from the
+    book's own figures.
+    """
+    # -- What the achromatic editions can still desaturate ----------------------
+    for value in ('fill="#abc"', 'fill="#aabbcc"', 'fill="rgb(42, 120, 214)"',
+                  'fill="currentColor"', 'fill="none"', 'fill="url(#grad)"'):
+        check(fixsvg.ungrayable_paints("<rect " + value + "/>") == [],
+              f"{value} is a paint grayscale_svg can handle")
+    for value in ('fill="red"', 'stroke="hsl(200, 50%, 40%)"', 'fill="#aabbccdd"'):
+        check(fixsvg.ungrayable_paints("<rect " + value + "/>") != [],
+              f"{value} would reach the B&W editions in color")
+    # And the check is only as good as the code it is checking against.
+    check("#2a78d6" not in common.grayscale_svg('fill="#2a78d6"'), "the premise holds")
+    check(common.grayscale_svg('fill="red"') == 'fill="red"',
+          "a named color really does pass through grayscale_svg untouched")
+
+    # -- currentColor, counted asymmetrically ----------------------------------
+    inkscape = (
+        '<text fill="currentColor" style="fill:currentColor">x</text>'
+        '<line stroke="#2a78d6"/>'
+    )
+    folded = '<text fill="currentColor">x</text><line stroke="#2a78d6"/>'
+    substituted = '<text fill="#000">x</text><line stroke="#2a78d6"/>'
+    check(fixsvg.paints(inkscape) == (2, 1), f"both mentions counted: {fixsvg.paints(inkscape)}")
+    check(fixsvg.paints(folded) == (1, 1), "folding Inkscape's duplicate loses a mention")
+    check(fixsvg.paints(substituted) == (0, 2), "substituting one gains a literal")
+
+    # -- Sizes, in viewBox units ----------------------------------------------
+    text_units, stroke_units = fixsvg.sizes(
+        '<text font-size="15px">a</text><text font-size="15">b</text>'
+        '<text font-size="9pt">c</text><line stroke-width="0.6"/>'
+    )
+    check(text_units == {15.0: 2, 12.0: 1}, f"px and unitless agree, pt converts: {text_units}")
+    check(stroke_units == {0.6: 1}, f"stroke widths are collected: {stroke_units}")
+    # Outline text: matplotlib's glyph groups, whose em is in the scale transform.
+    outlines = '<path transform="scale(.015625)" d="M 0 0"/><g transform="scale(.15 -.15)">'
+    check(fixsvg.sizes(outlines)[0] == {15.0: 1},
+          f"a scale(.15) glyph group is a 15-unit em: {fixsvg.sizes(outlines)[0]}")
+    check(fixsvg.sizes('<g transform="scale(.15 -.15)">')[0] == {},
+          "without the FreeType marker, no size is claimed")
+
+    # A size guard that rounds its own inputs cannot see rounding, which is how this
+    # shipped once: `round(v, 4)` made 0.123456789 and scour's .12346 the same number.
+    # So the tolerance is relative, and these two cases are the whole point of it --
+    # only reachable today by lowering --set-precision, which is why they are asserted
+    # here rather than left to a figure to demonstrate.
+    check(fixsvg.size_changes({0.123456789: 1}, {0.12346: 1}) == [],
+          "five significant digits is the same hairline")
+    check(fixsvg.size_changes({0.28: 1}, {0.3: 1}) == [0.3],
+          "0.28 to 0.3 is a rule a fifth heavier, and is caught")
+    check(fixsvg.size_changes({15.0: 3}, {15.0: 1}) == [],
+          "a size that merely stops repeating is a folded duplicate, not a change")
+
+    # -- Scale, which scour rounds to five significant digits -------------------
+    check(fixsvg.same_scale(640.59125, 640.59), "rounding the fifth digit is the same figure")
+    check(not fixsvg.same_scale(640.59125, 496.0), "a rescale is not")
+    check(not fixsvg.same_scale(496.0, None), "a viewBox that vanished is not")
+    check(fixsvg.viewbox_width('<svg viewBox="0 0 496 268">') == 496.0, "the width is read")
+    check(fixsvg.viewbox_width("<svg>") is None, "a file with no viewBox says so")
+
+    # -- And the report the whole thing exists to print -------------------------
+    _scale, findings, summary = fixsvg.readability(
+        '<svg viewBox="0 0 496 268"><text font-size="11">x</text>'
+        '<line stroke-width="2"/></svg>'
+    )
+    # Computed from FIGURE_PT rather than written in: how wide the book renders a
+    # figure is the master's decision, it has changed once already, and a hard-coded
+    # size here would fail for that rather than for anything about this code.
+    expected = "%.1fpt" % (11 * fixsvg.FIGURE_PT / 496)
+    check(expected in summary,
+          f"11 units in a 496 viewBox is {expected} rendered: {summary}")
+    check(len(findings) == 1 and "under the 6pt floor" in findings[0],
+          f"and that is under the floor: {findings}")
+    check(fixsvg.readability('<svg viewBox="0 0 496 268"><line stroke-width="0"/></svg>')[1] == [],
+          "a zero stroke width is an absent rule, not a thin one")
+
+
+def header(level, ident, text):
+    return {"t": "Header", "c": [level, [ident, [], []], str_run(text)]}
+
+
+def anchor_link(target, text):
+    return {"t": "Link", "c": [["", [], []], str_run(text), [target, ""]]}
+
+
+def anchor_tests():
+    """The section-anchor convention, whose whole point is that four readings agree.
+
+    `[Huck it or work it?](#huck-or-not)` has to resolve in the repo's markdown, in
+    both PDFs and in the EPUB, and each of those resolves it against a slug computed
+    by something else: GitHub's rule, pandoc's, and pandoc's again with `smart` on.
+    The last block below is the one that proves it for the book as written; the rest
+    are the pieces that hold it up.
+    """
+    blocks = [
+        header(1, "chapter", "Chapter"),
+        para(anchor_link("#huck-or-not", "huck it"), anchor_link("#sec:zone", "zone")),
+        header(2, "huck-or-not", "Huck or not?"),
+    ]
+    targets, headings = common.anchor_map(blocks)
+    check(targets == ["huck-or-not", "sec:zone"], f"both link targets are found: {targets}")
+    check(headings == {"chapter": 1, "huck-or-not": 2}, f"so are the headings: {headings}")
+    check(common.anchor_map([para(*str_run("no links here"))]) == ([], {}),
+          "prose with no links and no headings yields nothing")
+
+    # A target nothing answers to has to stop the build. In the EPUB it would ship as
+    # a dead href; in the PDF it is a Typst label error a hundred lines from the prose
+    # that caused it, and in the markdown it is a link that silently does nothing.
+    def rejects(blocks, min_level, what):
+        try:
+            common.check_anchors(blocks, "this chapter", min_level=min_level)
+        except common.BuildError:
+            return
+        raise Failure(what)
+
+    check(common.check_anchors(blocks, "this chapter", min_level=2) == targets,
+          "a resolvable chapter-local anchor passes, deliberate label and all")
+    rejects([para(anchor_link("#nope", "x"))], 2, "a target with no heading is rejected")
+    check(common.check_anchors([para(anchor_link("#nope", "x"))], "this chapter",
+                               min_level=2, elsewhere={"nope"}) == ["nope"],
+          "unless another chapter answers to it, which is what `elsewhere` says")
+    # The EPUB is one document, so a chapter's own title is a real destination there;
+    # a generated .typ rebuilds that heading by hand from the front matter, so it is
+    # not one in print. Hence the level, and hence its own error message.
+    to_title = [header(1, "chapter", "Chapter"), para(anchor_link("#chapter", "the top"))]
+    rejects(to_title, 2, "the chapter's own title is not an anchor in print")
+    check(common.check_anchors(to_title, "the book") == ["chapter"],
+          "the same link does resolve for the EPUB, which is one document")
+
+    # And the slug rules themselves. common.anchor_id owns GitHub's, because it is the
+    # only reading pandoc cannot tell us about.
+    check(lint.anchor_id("Huck or not?") == "huck-or-not", "punctuation is dropped")
+    check(lint.anchor_id("The flip") == "the-flip", "a space becomes a hyphen")
+    check(lint.anchor_id('Is calling "same" really better?') == "is-calling-same-really-better",
+          "quotation marks are dropped, not hyphenated")
+    check(lint.anchor_id("Blades_for the win") == "blades_for-the-win",
+          "an underscore survives, because every reading keeps it")
+    check(lint.anchor_id("Zone defense {#sec:zone}") == "zone-defense",
+          "an explicit label is markup, not part of the slug")
+
+    # -- Across a chapter boundary --------------------------------------------
+    # One master document holds every chapter, so a label is in scope wherever it was
+    # written: what a chapter cannot know on its own is that another one points into
+    # it and it must keep the label. That is the survey's job, and these are the three
+    # edges it has to get right.
+    scratch = WORK / "anchors"
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    scratch.mkdir(parents=True)
+    (scratch / "3-offense.md").write_text(
+        "# Offense\n\nSee [the break](#the-timely-break) and [huck](#huck-or-not).\n"
+        "\n## Huck or not?\n\nLocal, as it always was.\n",
+        encoding="utf-8",
+    )
+    (scratch / "4-defense.md").write_text(
+        "# Defense\n\n## The timely break\n\nNothing here links to this heading.\n",
+        encoding="utf-8",
+    )
+    offense = scratch / "3-offense.md"
+    defense = scratch / "4-defense.md"
+    owners, inbound, linkers = common.book_anchors([offense, defense])
+    check(owners["the-timely-break"] == [defense], "the survey knows which file owns a slug")
+    check(inbound[defense] == {"the-timely-break"},
+          f"and that another chapter points into it: {inbound[defense]}")
+    check(inbound[offense] == set(),
+          "a chapter's link to its own heading is not inbound anything")
+    check(linkers[defense] == {offense}, "the reverse edge is what makes the target stale")
+
+    saved = (md2typst.SRC_DIR, md2typst.OUT_DIR)
+    md2typst.SRC_DIR, md2typst.OUT_DIR = scratch, scratch / "out"
+    try:
+        book = md2typst.survey_book()
+        for src in (offense, defense):
+            md2typst.convert(src, force=True, book=book)
+        out_offense = (scratch / "out" / "3-offense.typ").read_text(encoding="utf-8")
+        out_defense = (scratch / "out" / "4-defense.typ").read_text(encoding="utf-8")
+        check("#link(<4-defense:the-timely-break>)" in out_offense,
+              "a link into another chapter is namespaced with the chapter that owns it")
+        check("#link(<3-offense:huck-or-not>)" in out_offense,
+              "and a local one is still namespaced with its own")
+        check("<4-defense:the-timely-break>" in out_defense,
+              "the target chapter keeps the label its own prose does not justify")
+
+        # Ambiguity is the one case the build refuses to guess at: two chapters with
+        # the same section name, and a third linking to it by slug alone.
+        (scratch / "5-both.md").write_text(
+            "# Both\n\n## The timely break\n\nSame heading as chapter 4.\n",
+            encoding="utf-8",
+        )
+        clash = common.book_anchors([offense, defense, scratch / "5-both.md"])[0]
+        try:
+            md2typst.cross_targets(offense, offense.read_text(encoding="utf-8"), clash)
+            raise Failure("an ambiguous cross-chapter slug is rejected")
+        except common.BuildError as exc:
+            check("ambiguous" in str(exc), f"and says so: {str(exc).splitlines()[0]}")
+    finally:
+        md2typst.SRC_DIR, md2typst.OUT_DIR = saved
+
+    # The book itself: every anchor it actually uses, resolved the way each edition
+    # resolves it. This is what would fail if a heading were reworded and the link
+    # left behind, or written with a `--` or a leading digit in it, where GitHub's
+    # slug and pandoc's part company.
+    #
+    # Book-wide now, because an anchor may cross a chapter boundary. GitHub is the one
+    # reading that cannot follow such a link -- its `#anchor` is page-local whatever
+    # the build does -- so a crossing target is asserted against lint's note instead
+    # of against GitHub's slugs, and a local one against both as before.
+    chapters = sorted((ROOT / "chapters").glob("*.md"))
+    pandoc_headings, github_headings, used = {}, {}, {}
+    for path in chapters:
+        text = path.read_text(encoding="utf-8")
+        doc = json.loads(
+            common.pandoc(
+                [f"--from={md2typst.READER_FORMAT}", "--to=json"],
+                common.parse_front_matter(text)[1],
+            )
+        )
+        targets, headings = common.anchor_map(doc["blocks"])
+        pandoc_headings[path] = headings
+        github_headings[path] = {lint.anchor_id(m.group(2)) for m in
+                                 (lint.HEADING.match(line)
+                                  for _n, line in lint.prose_lines(text)) if m}
+        used[path] = [target for target in targets if ":" not in target]
+
+    book_owners = common.book_anchors(chapters)[0]
+    for path in chapters:
+        text = path.read_text(encoding="utf-8")
+        notes = {p.line for p in lint.check_anchors(path, text, book_owners)
+                 if p.code == "cross-chapter"}
+        for target in used[path]:
+            if target in pandoc_headings[path]:
+                check(target in github_headings[path],
+                      f"{path.name}: the plain markdown resolves #{target}")
+                continue
+            owning = book_owners.get(target, [])
+            check(len(owning) == 1,
+                  f"{path.name}: exactly one chapter answers to #{target}: "
+                  f"{[p.name for p in owning]}")
+            check(target in pandoc_headings[owning[0]],
+                  f"{path.name}: pandoc resolves #{target} in {owning[0].name} too")
+            check(notes, f"{path.name}: lint notes that #{target} crosses a chapter")
+        check(not [p for p in lint.check_anchors(path, text, book_owners) if p.fatal],
+              f"{path.name}: lint agrees about every anchor in it")
+
 
 
 def bug_tests():

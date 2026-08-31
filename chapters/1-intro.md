@@ -20,10 +20,12 @@ I wrote this book, every word and every typo are mine. I had AI help with the te
 
 ## Feedback
 
-I love feedback. Happy to get emails at `FIXME@example.com`. If you email me, you get bonus points if you highlight _only one_ section to improve.  I love emails like "You're SO fucking stupid! X is wrong! Y is what matters! Blah blah blah!"  Thank you for your love of ultimate, and your willingness to share. 
+I love feedback. Happy to get emails at `justin@saturnboy.com`. If you email me, you get bonus points if you highlight _only one_ section to improve. I love emails like "You're SO fucking stupid! X is wrong. It is Y that really matters. Blah blah blah."  Thank you for your love of ultimate, and your willingness to share. 
 
-## Free & Copyright
+## Free & Copyright & License
 
-The book is free, so please download, print, share, and email your friends. The book generation code is MIT licensed[^mit-license], so if you wanted to generate your own Typst book, then please copy the generation code and use it to make your own book. The book _content_, these words and pictures and diagrams, is still a copyrighted work (© 2026 Justin Shacklette). Of course, any "fair use" of this copyrighted content is great!
+The book is free, so please download, print, share, and email it to all your ultimate-playing friends.
 
-[^mit-license]: <https://example.com/FIXME>
+The book _content_, all these words and pictures and diagrams, is copyright by me (© 2026 Justin Shacklette) and strictly All Right Reserved. Of course, any "fair use" of this content is great!
+
+The book generation code is also copyright by me, but made available under the MIT license. So, if you wanted to generate your own Markdown-to-Typst book, then it's ok to copy the code and use it as you wish. 

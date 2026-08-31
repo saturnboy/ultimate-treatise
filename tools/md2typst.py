@@ -55,14 +55,18 @@ from common import (  # noqa: E402
     HELPERS,
     ROOT,
     BuildError,
+    book_anchors,
     cell_inlines,
+    check_anchors,
     figure_parts,
+    markdown_anchor_map,
     pandoc,
     parse_front_matter,
     show,
     slug,
     split_attribution,
     str_node,
+    walk,
 )
 
 SRC_DIR = ROOT / "chapters"
@@ -327,6 +331,127 @@ def quote_from_blockquote(blocks, srcdir):
     return [{"t": "Para", "c": head}, *transform_ast(body, srcdir), raw_block("]")]
 
 
+# -- Section anchors ----------------------------------------------------------
+# `[Huck it or work it?](#huck-or-not)` -- the cross-reference convention, which
+# common.py introduces at length. Pandoc has already done both halves of the work
+# by the time this runs: it slugged the heading to `huck-or-not` and wrote the link
+# as `#link(<huck-or-not>)`. What is left is the reason the slugs are dropped in the
+# first place, which is that they are global in Typst and collide the moment two
+# chapters both have a "Code" section.
+#
+# So a slug that is actually linked to is kept, and namespaced with the chapter it
+# came from: `<3-offense:huck-or-not>`. That does three things at once -- it cannot
+# collide with another chapter's, it cannot collide with a deliberate `{#sec:foo}`,
+# and because it now contains a colon it survives transform_ast's rule below
+# without that rule having to learn about anchors at all.
+#
+# Unlinked slugs are still dropped, as they always were: a label nothing references
+# is clutter in a generated file, and dropping it keeps the rule above true of every
+# heading the prose does not point at.
+#
+# A link may also reach into *another* chapter. Every chapter is `#include`d into one
+# master document, so the label is in scope wherever it was written -- what a chapter
+# cannot do is know, on its own, that some other chapter points at one of its
+# headings and it must therefore keep that label. Hence the survey below: the whole
+# book is read for headings and link targets before any chapter is translated, so
+# each one is told what points into it (`inbound`) and where its own outward links
+# land (`cross`).
+
+
+def chapter_namespace(src):
+    """The label namespace one chapter's anchors live under.
+
+    The chapter's name as the master spells it, slugged so that a chapter in a
+    subfolder still yields a legal Typst label: chapters/part/1-intro.md gives
+    `<part-1-intro:zone-look>`.
+    """
+    return slug(src.relative_to(SRC_DIR).with_suffix("").as_posix())
+
+
+def survey_book():
+    """What every chapter has to know about the others before any is translated.
+
+    `skip: true` chapters are left out: the master includes an empty stub for one, so
+    a heading in it is not in the book and an anchor into it is as dead as a typo --
+    which is how it is reported, by the check that reports every other dead anchor.
+    """
+    live = []
+    for path in sorted(SRC_DIR.rglob("*.md")):
+        meta, _body = parse_front_matter(path.read_text(encoding="utf-8"))
+        if meta.get("skip") is not True:
+            live.append(path)
+    owners, inbound, linkers = book_anchors(live)
+    return {"owners": owners, "inbound": inbound, "linkers": linkers}
+
+
+def cross_targets(src, body, owners):
+    """{slug: namespace} for the anchors this chapter reaches into another file.
+
+    Only the ones that leave the chapter: a target this file answers to itself is
+    resolved locally, exactly as it was before there was any such thing as a
+    cross-chapter reference, and never consults the book at all.
+
+    A slug two other chapters both answer to raises, rather than picking one. Two
+    chapters may well both have a "Catching" section, and a reference that silently
+    lands in whichever was surveyed first is worse than one that stops the build.
+    """
+    targets, headings, _title = markdown_anchor_map(body)
+    cross = {}
+    for ident, line in targets:
+        if ":" in ident or ident in headings or ident in cross:
+            continue
+        elsewhere = [owner for owner in owners.get(ident, ()) if owner != src]
+        if not elsewhere:
+            continue  # dead, or this chapter's own title: check_anchors says which
+        if len(elsewhere) > 1:
+            named = ", ".join(show(owner) for owner in elsewhere)
+            raise BuildError(
+                f"line {line}: [...](#{ident}) is ambiguous -- {named} both have a "
+                f"heading that answers to it\n"
+                "       give one of them an explicit {#sec:name} label and reference "
+                "that with `@sec:name` in a raw Typst span"
+            )
+        cross[ident] = chapter_namespace(elsewhere[0])
+    return cross
+
+
+def resolve_anchors(blocks, namespace, cross=None, inbound=()):
+    """Namespace the heading slugs the book links to, and repoint this chapter's links.
+
+    Mutates in place, because the whole of it is two identifiers per node and the
+    tree's shape is untouched -- see common.walk.
+    """
+    cross = cross or {}
+    # The chapter's own title is not a destination here (the front matter's `label:`
+    # is), so min_level=2: this is where a link to it is turned down. `cross` is what
+    # keeps a link into another chapter from being read as a dead one.
+    targets = check_anchors(blocks, "this chapter", min_level=2, elsewhere=set(cross))
+    local = {target for target in targets if ":" not in target and target not in cross}
+    # Labels this chapter has to carry: the ones its own prose points at, and the ones
+    # another chapter points at, which nothing in this file would otherwise justify.
+    keep = local | set(inbound)
+    if not keep and not cross:
+        return
+
+    def rewrite(node):
+        kind = node.get("t")
+        if kind == "Link":
+            target = node["c"][2][0]
+            if not target.startswith("#"):
+                return
+            ident = target[1:]
+            if ident in cross:
+                node["c"][2][0] = f"#{cross[ident]}:{ident}"
+            elif ident in local:
+                node["c"][2][0] = f"#{namespace}:{ident}"
+        elif kind == "Header":
+            ident = node["c"][1][0]
+            if ident in keep:
+                node["c"][1][0] = f"{namespace}:{ident}"
+
+    walk(blocks, rewrite)
+
+
 def transform_ast(node, srcdir):
     """Recursively rewrite pandoc's AST.
 
@@ -360,7 +485,8 @@ def transform_ast(node, srcdir):
         ident, _classes, _kvs = attr
         # Pandoc slugs every heading, and those slugs collide across chapters
         # (<code>, <table>, ...). An identifier containing ":" is one the author
-        # wrote deliberately as {#sec:foo}, so keep only those.
+        # wrote deliberately as {#sec:foo}, or a slug resolve_anchors kept and
+        # namespaced because something links to it, so keep only those.
         if ":" not in ident:
             ident = ""
         return {
@@ -400,9 +526,13 @@ def transform_ast(node, srcdir):
 # =============================================================================
 
 
-def markdown_to_typst(markdown, srcdir):
+def markdown_to_typst(markdown, srcdir, namespace, cross=None, inbound=()):
     """markdown -> JSON AST -> transformed AST -> typst."""
     doc = json.loads(pandoc([f"--from={READER_FORMAT}", "--to=json"], markdown))
+    # Anchors first, and separately: this pass rewrites identifiers rather than
+    # nodes, and it is what leaves transform_ast's "an identifier with a colon in it
+    # was deliberate" rule true of a namespaced slug too.
+    resolve_anchors(doc["blocks"], namespace, cross, inbound)
     doc["blocks"] = transform_ast(doc["blocks"], srcdir)
     return pandoc(
         # --wrap=preserve keeps the author's line breaks so generated files diff
@@ -432,12 +562,16 @@ def split_heading(typst):
     return None, typst
 
 
-def convert(src, force=False, include_skipped=False):
+def convert(src, force=False, include_skipped=False, book=None):
     """Translate one markdown file.
 
     Returns (output path, whether anything was written); the path is None when the
     chapter was skipped. The second half is what `--quiet` needs: the watch loop
     re-runs this every second and should say nothing until a file really changes.
+
+    `book` is survey_book()'s view of the other chapters, which is what makes a
+    cross-chapter anchor resolvable. Without it every anchor is chapter-local, which
+    is what a single-file run gets.
     """
     if not src.is_file():
         raise BuildError("no such file")
@@ -470,13 +604,31 @@ def convert(src, force=False, include_skipped=False):
     # generated chapter is read from it any more -- bookly's version moved to
     # helpers.typ -- and its element styles apply where a chapter is included, not
     # where it is translated.
-    for dep in (Path(__file__).resolve(), Path(__file__).resolve().parent / "common.py", HELPERS):
+    #
+    # A chapter that links *into* this one is a dependency too, and one nothing else
+    # would catch: the label this file has to carry is justified by that other file's
+    # prose, so adding or removing the link there has to rewrite this one.
+    linkers = sorted(book["linkers"].get(src, ())) if book else []
+    deps = linkers + [
+        Path(__file__).resolve(),
+        Path(__file__).resolve().parent / "common.py",
+        HELPERS,
+    ]
+    for dep in deps:
         if out.exists() and dep.exists() and out.stat().st_mtime < dep.stat().st_mtime:
             stale = True
     if not stale:
         return out, False
 
-    typst = markdown_to_typst(body, src.parent)
+    owners = book["owners"] if book else {}
+    inbound = book["inbound"].get(src, ()) if book else ()
+    typst = markdown_to_typst(
+        body,
+        src.parent,
+        chapter_namespace(src),
+        cross_targets(src, body, owners),
+        inbound,
+    )
     title, rest = split_heading(typst)
     title = meta.get("title") or title
 
@@ -545,10 +697,14 @@ def main():
         sys.exit(f"no markdown found under {show(SRC_DIR)}")
 
     failures = 0
+    # Read every chapter for headings and link targets before translating any, so a
+    # chapter can be told what the others point at inside it. Text-level and cheap:
+    # a pandoc pass per chapter here would cost more than the rest of the build.
+    book = survey_book()
     for src in sources:
         try:
             out, wrote = convert(
-                src, force=args.force, include_skipped=args.include_skipped
+                src, force=args.force, include_skipped=args.include_skipped, book=book
             )
         except BuildError as exc:
             print(f"FAIL {show(src)}: {exc}", file=sys.stderr)

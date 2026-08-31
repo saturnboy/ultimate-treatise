@@ -21,6 +21,7 @@ about which tables are figures; sharing the construction would be nonsense.
 Stdlib only, so it runs under the system python with no venv.
 """
 
+import difflib
 import re
 import shutil
 import subprocess
@@ -240,6 +241,23 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def walk(node, visit):
+    """Call visit() on every dict in a pandoc AST, depth first.
+
+    For the passes that inspect or amend a handful of node types wherever they
+    occur and leave the tree's shape alone. A transform that *replaces* nodes wants
+    the rebuild in md2typst.transform_ast instead, which can splice one node into
+    several; this cannot.
+    """
+    if isinstance(node, list):
+        for item in node:
+            walk(item, visit)
+    elif isinstance(node, dict):
+        visit(node)
+        if "c" in node:
+            walk(node["c"], visit)
+
+
 def table_rows(table):
     """(colspecs, header rows, body rows) of a pandoc Table, as cell block-lists."""
     _attr, _caption, colspecs, thead, tbodies, tfoot = table
@@ -334,6 +352,241 @@ def figure_parts(table):
         long_blocks = short_blocks + long_blocks
         short_blocks = []
     return image, short_blocks, long_blocks
+
+
+# =============================================================================
+#  Section anchors
+# =============================================================================
+# A cross-reference from one part of the book to another is written as an ordinary
+# markdown link to the target heading's slug:
+#
+#   - [Huck it or work it?](#huck-or-not) -> Huck more (usually)
+#
+#   ### Huck or not?
+#
+# That form is the one both builders and the plain-markdown reading can all follow.
+# GitHub slugs every heading and resolves `#huck-or-not` natively, so the source
+# needs no markup a reader has to look past; pandoc slugs headings the same way,
+# which is what the EPUB's links resolve against; and md2typst turns the pair into a
+# Typst label and a `#link()` to it. `{#sec:foo}`-style labels stay available for
+# raw-Typst `@sec:foo` references, and a target that names one is left alone here.
+#
+# What is shared is the detection and the one question both builders have to answer
+# the same way: does this link point at anything? A dead `#target` is invisible in
+# the markdown, ships as a dead href in the EPUB, and in the PDF it is a Typst
+# label error a hundred lines from the prose that caused it. So it stops the build,
+# here, with the near misses named -- a dead anchor is nearly always a heading that
+# was reworded and left its link behind.
+#
+# The link may also cross a chapter. Both builders resolve that: the EPUB is one
+# pandoc document, and every generated chapter is `#include`d into one master, so a
+# Typst label is in scope wherever it was written. GitHub is the reading that cannot
+# -- `#anchor` is page-local there -- so a crossing link is a deliberate trade rather
+# than a defect, and lint reports it as a note that fails no run. What the print side
+# needs in exchange is book_anchors() below: a chapter has to be told which of its own
+# headings some *other* chapter points at, because md2typst drops the label of every
+# heading nothing links to.
+
+
+def anchor_map(blocks):
+    """([anchor targets, in order], {heading identifier: level}) of one AST.
+
+    Both halves of the convention as pandoc leaves them: what the prose links to,
+    and what there is to link to. Which of those headings *count* is the caller's
+    to say -- the two editions differ, see check_anchors.
+    """
+    targets, headings = [], {}
+
+    def survey(node):
+        kind = node.get("t")
+        if kind == "Link":
+            # Link = [attr, inlines, [target, title]]
+            target = node["c"][2][0]
+            if target.startswith("#") and len(target) > 1 and target[1:] not in targets:
+                targets.append(target[1:])
+        elif kind == "Header":
+            level, (ident, _classes, _kvs), _inlines = node["c"]
+            if ident:
+                headings[ident] = level
+
+    walk(blocks, survey)
+    return targets, headings
+
+
+def anchor_hint(target, available):
+    """The tail of a dead-anchor message, phrased once for all three checkers.
+
+    A dead anchor is nearly always a reworded heading or a typo, so the near misses
+    are the answer and the whole list is noise -- the EPUB resolves against every
+    heading in the book, and printing eighty of them buries the one that was meant.
+    """
+    near = difflib.get_close_matches(target, sorted(available), n=3)
+    if near:
+        return "did you mean " + ", ".join("#" + ident for ident in near) + "?"
+    shown = sorted(available)[:8]
+    listed = ", ".join("#" + ident for ident in shown) or "(none)"
+    return "available: " + listed + (", ..." if len(available) > len(shown) else "")
+
+
+def check_anchors(blocks, scope, min_level=1, elsewhere=()):
+    """Fail the build on a section link nothing answers to; return the targets.
+
+    `scope` and `min_level` are where the two editions differ, and they differ
+    because of how each one is assembled. The EPUB is one pandoc document, so every
+    heading in the book is a destination and `#anchor` reaches across chapters. A
+    generated .typ is `#include`d on its own and carries only the labels md2typst
+    put in it, so there the scope is the chapter -- and its own level-1 heading is
+    rebuilt by hand from the front matter, so that one is not an anchor but the
+    `label:` key.
+
+    `elsewhere` is how a chapter-scoped caller widens that: the slugs md2typst has
+    found in *another* chapter and will label there, which resolve in the assembled
+    book even though this chapter carries nothing for them. Empty for the EPUB,
+    which needs no such help.
+
+    A target containing a colon is a deliberate `{#sec:foo}` label rather than a
+    slug. Those are global, they may well point into another chapter, and Typst
+    checks them itself at compile time, so they pass through unexamined.
+    """
+    targets, headings = anchor_map(blocks)
+    available = sorted(
+        ident for ident, level in headings.items() if level >= min_level and ":" not in ident
+    )
+    for target in targets:
+        if ":" in target or target in available or target in elsewhere:
+            continue
+        # A heading that exists but sits above the scope: in print, the chapter's own
+        # title, which is the one heading a generated .typ does not carry a slug for.
+        level = headings.get(target)
+        if level is not None and level < min_level:
+            raise BuildError(
+                f"[...](#{target}) points at the chapter's own title, which is not "
+                "an anchor: the heading is rebuilt from the front matter\n"
+                "       give the chapter `label: ch:name` and reference it with "
+                "`@ch:name` in a raw Typst span"
+            )
+        raise BuildError(
+            f"nothing in {scope} answers to the section link [...](#{target})\n"
+            f"       {anchor_hint(target, set(available) | set(elsewhere))}"
+        )
+    return targets
+
+
+# -- The plain-markdown reading -----------------------------------------------
+# Everything above reads pandoc's AST. What follows reads the markdown text, which
+# two callers need and for different reasons: lint, because GitHub's slug is the one
+# reading pandoc cannot tell us about, and md2typst, because a cross-chapter anchor
+# means knowing what every *other* chapter has to offer before translating this one,
+# and surveying nine chapters through pandoc to translate the one that changed would
+# cost more than the whole build does now.
+#
+# Same convention, two rules for slugging it, checked against each other rather than
+# assumed equal -- that is the point of `keep a linked heading to plain words`.
+
+FENCE = re.compile(r"^\s*(```+|~~~+)")
+# The section-anchor convention: `[Huck it or work it?](#huck-or-not)` against
+# `### Huck or not?`. An ATX heading, and its optional closing run of #.
+ANCHOR_LINK = re.compile(r"\]\(#([^)\s]+)\)")
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+# What a heading carries that is markup rather than words: an explicit {#sec:foo}
+# label, and the emphasis and code marks a renderer removes before it slugs. `_` is
+# left in place deliberately -- every one of the four readings keeps it inside a
+# word, so `Blades_for` anchors as `blades_for` everywhere.
+HEADING_MARKUP = re.compile(r"\{[^}]*\}|[`*]")
+
+
+def prose_lines(text):
+    """Yield (line number, line) for lines outside fenced code."""
+    fence = None
+    for number, line in enumerate(text.split("\n"), start=1):
+        marker = FENCE.match(line)
+        if fence is not None:
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                fence = None
+            continue
+        if marker:
+            fence = marker.group(1)
+            continue
+        yield number, line
+
+
+def anchor_id(text):
+    """A heading's anchor the way the plain-markdown reading forms it.
+
+    GitHub's rule: lower-case, drop punctuation, spaces to hyphens. The builders
+    resolve an anchor against pandoc's real identifiers (check_anchors above); this
+    is the reading neither of them can see, so a heading whose two slugs part company
+    fails one of the three loudly rather than linking in some editions and not others.
+    """
+    kept = re.sub(r"[^\w\- ]", "", HEADING_MARKUP.sub("", text).lower())
+    return kept.strip().replace(" ", "-")
+
+
+def markdown_anchor_map(text):
+    """([(target, line)], {slug: (level, line)}, title slug) of one chapter's markdown.
+
+    The text-level twin of anchor_map. A heading inside a fenced code block is not a
+    heading, and a link inside a heading is still a link, which is why both are read
+    off the same line rather than one loop each.
+    """
+    targets, headings, title = [], {}, None
+    for number, line in prose_lines(text):
+        match = HEADING.match(line)
+        if match:
+            ident = anchor_id(match.group(2))
+            if len(match.group(1)) == 1:
+                title = title or ident
+            else:
+                headings.setdefault(ident, (len(match.group(1)), number))
+        for target in ANCHOR_LINK.findall(line):
+            targets.append((target, number))
+    return targets, headings, title
+
+
+def book_anchors(paths):
+    """Who owns each section anchor, and which chapters reach across a file to one.
+
+    Three maps, all of them about the same edge -- a link in one chapter pointing at
+    a heading in another:
+
+        owners   {slug: [path, ...]}  every level-2+ heading in the book
+        inbound  {path: {slug}}       slugs *another* chapter links to, so the labels
+                                      a generated chapter has to keep even though its
+                                      own prose points at none of them
+        linkers  {path: {path}}       the reverse edge: who links into this file, which
+                                      is what makes it stale when one of them changes
+
+    A slug can have more than one owner -- two chapters may both have a "Catching"
+    section -- and that is not an error here. It is only ambiguous for a link from
+    *outside* both, and md2typst raises it there; a chapter linking to its own
+    heading resolves locally and never consults this map at all.
+    """
+    headings, targets = {}, {}
+    for path in paths:
+        body = parse_front_matter(path.read_text(encoding="utf-8"))[1]
+        found_targets, found_headings, _title = markdown_anchor_map(body)
+        headings[path] = {
+            ident for ident, (level, _line) in found_headings.items() if level >= 2
+        }
+        targets[path] = {ident for ident, _line in found_targets if ":" not in ident}
+
+    owners = {}
+    for path in paths:
+        for ident in sorted(headings[path]):
+            owners.setdefault(ident, []).append(path)
+
+    inbound = {path: set() for path in paths}
+    linkers = {path: set() for path in paths}
+    for path in paths:
+        for ident in sorted(targets[path]):
+            if ident in headings[path]:
+                continue  # chapter-local, as every anchor used to be
+            for owner in owners.get(ident, ()):
+                if owner != path:
+                    inbound[owner].add(ident)
+                    linkers[owner].add(path)
+    return owners, inbound, linkers
+
 
 
 # =============================================================================

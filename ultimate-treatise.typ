@@ -58,7 +58,7 @@
 // =============================================================================
 // Figures are authored as one-column markdown tables (see tools/README.md), so
 // the width cannot ride along in the markdown without leaking brace syntax into
-// the plain-text reading. 70% of the measure is the house size; override a single
+// the plain-text reading. 90% of the measure is the house size; override a single
 // figure with `{width=40%}` on its image. A `set` rule rather than a `show` rule,
 // because bookly already has several `show figure` rules and stacking another on
 // top of them risks undoing its caption and numbering work.
@@ -67,7 +67,7 @@
 // path wrapper that sends the achromatic build to the desaturated mirror, and a
 // set rule needs the element function itself. The rule still reaches every image
 // the wrapper builds.
-#set std.image(width: 70%)
+#set std.image(width: 90%)
 
 // bookly styles headings, lists and tables but has no rule for `quote`, so a
 // markdown blockquote lands on Typst's default: a symmetric indent that, next to
@@ -98,6 +98,22 @@
     ]
   }
 ]
+
+// A cross-reference inside the book: `[Huck it or work it?](#huck-or-not)` in the
+// markdown, which md2typst.py turns into a Typst label on the heading and a
+// `#link(<3-offense:huck-or-not>)` to it (tools/README.md, "Section anchors").
+//
+// bookly's theme colors a link only when `it.dest` is a string, so a URL gets the
+// palette and a *label* destination falls through untouched -- an internal
+// reference would print as body text and give a reader nothing to aim at. This
+// gives it the same treatment a URL gets, from the same palette, which is also what
+// keeps it out of the achromatic build's way: `primary` is luma(20%) there, so the
+// reference reads as ordinary text on paper and stays clickable on a screen.
+#show link: it => if type(it.dest) == label {
+  text(fill: palette.primary, it)
+} else {
+  it
+}
 
 // =============================================================================
 //  Front matter

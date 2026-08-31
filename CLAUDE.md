@@ -29,6 +29,9 @@ convenience.
 | `imagemagick` | desaturating photographs for the achromatic editions |
 | `python3` | everything in `tools/` |
 
+`scour` (`brew install scour`) is the one optional tool: `tools/fixsvg.py`, the
+`/fix-svg` skill, shells out to it to scrub the SVG figures. No edition needs it.
+
 `packages.typst.org` must be reachable on the first build, to fetch the
 [bookly](https://github.com/maucejo/bookly) template. Cached after that.
 
@@ -93,6 +96,8 @@ Things that will quietly produce a wrong book if broken.
 - **Figures reach the book by hand.** The notebook projects export SVGs; someone
   edits and places the result under `chapters/images/`. A plot straight out of
   matplotlib is a draft of a figure, not a published one. Do not automate this.
+  `/fix-svg` scrubs a figure that has already been placed — it never chooses or
+  places one — and reports what its labels come to at print size.
 - **Achromatic means achromatic.** `bw` and `epub` read a desaturated mirror of
   the images, not the images. `tools/inkcheck.py` reads the finished PDF at
   release time and fails on any non-gray ink or any image in a color space.
@@ -110,8 +115,17 @@ of this belong.
 - **Callout boxes** — `::: info-box` / `tip-box` / `warning-box` fenced divs.
   Prefer these to raw `#info-box[…]`, which loses footnotes and the whole EPUB box.
 - **Attributed quotes** — a blockquote whose last paragraph is `--- Name`.
-- **Cross-references** — labels with a colon survive (`{#sec:zone}`); pandoc's
-  auto-slugs are stripped, since they collide across chapters.
+- **Section anchors** — a cross-reference is a plain markdown link to the target
+  heading's slug: `[Huck it or work it?](#huck-or-not)` against `### Huck or not?`.
+  All four readings resolve it on their own; a chapter's own title is not one (that is
+  `label:`), and all three checkers fail on a target no heading answers to. An anchor
+  may point into another chapter, which the PDFs and the EPUB resolve and GitHub
+  cannot — `lint` says so as a `cross-chapter` note that fails nothing. md2typst
+  surveys every chapter before translating any, since the label a chapter has to keep
+  can be justified by another chapter's prose.
+- **Cross-references** — labels with a colon survive (`{#sec:zone}`), for a raw Typst
+  `@sec:zone`; pandoc's auto-slugs are stripped unless something links to them, in
+  which case they are namespaced per chapter, since they collide across chapters.
 - **Raw Typst** — ` ```{=typst} ` fences. Chapters are `#include`d and evaluated in
   their own scope, so anything a chapter calls must be in `helpers.typ`. Raw Typst
   *fails* the EPUB build rather than vanishing from it: map it in `TYPST_TEXT`

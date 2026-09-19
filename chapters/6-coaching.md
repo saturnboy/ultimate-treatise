@@ -4,6 +4,8 @@ Coaching is mostly two things: preparation and tactics.
 
 ## Preparation
 
+fixme
+
 ## Tactics
 
 Tactics, and tactical adjustments, are the coaching you do during the game. Tactics is just a simple two-part algorithm you run again and again as a coach:
@@ -27,15 +29,24 @@ Listen
 : The players see and hear things on the field that you just can't from the sidelines. Listen to what they say.
 
 ### Player vs Player
+
 Part of tactics is winning the player vs player tactical matchup, so getting the right players on the field (sub calling), and adjusting the O line and D line player mixtures. For example, maybe the other team is playing a bit of "small ball" on offense and the defense would benefit from having an extra handler defender out there. Or maybe you go the other way, and intentionally use a worse handler defender on defense, so that you have room for an extra tall downfield cutter on D.
 
 ## Game Management
 
+fixme
+
 ### Roster construction
+
+fixme
 
 ### Choosing lines
 
+fixme
+
 ### Calling subs
+
+fixme
 
 ## Team Management
 

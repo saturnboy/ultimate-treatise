@@ -6,6 +6,6 @@
 
 #figure(
   image("/tools/tests/cases/images/dot.svg"),
-  caption: [#ls-caption([Its numbering comes from chapter-nonum.], [A figure inside an unnumbered chapter])],
+  caption: [#fig-caption([Its numbering comes from chapter-nonum.], [A figure inside an unnumbered chapter])],
 ) <fig:dot>
 ]

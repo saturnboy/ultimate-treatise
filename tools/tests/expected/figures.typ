@@ -5,7 +5,7 @@
 
 #figure(
   image("/tools/tests/cases/images/dot.svg"),
-  caption: [#ls-caption([Calling "same" is always in your favor.], [Always call "same"])],
+  caption: [#fig-caption([Calling "same" is always in your favor.], [Always call "same"])],
 ) <fig:dot>
 
 #figure(

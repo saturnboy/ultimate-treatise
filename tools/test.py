@@ -138,7 +138,7 @@ def unit_tests():
     if work.exists():
         shutil.rmtree(work)
     blockquote = {"t": "BlockQuote", "c": [quote, para(common.str_node("—"), {"t": "Space"}, *str_run("A. Person"))]}
-    epub = md2epub.transform(blockquote, work)
+    epub = md2epub.transform(blockquote, work, "color")
     classes = [b["c"][0][1] for b in epub["c"] if b.get("t") == "Div"]
     check(["quote-source"] in classes, "the EPUB puts an attribution in a quote-source div")
     check(len(epub["c"]) == 2, "the EPUB keeps the source inside the blockquote")
@@ -443,27 +443,66 @@ def bug_tests():
     saved_src, md2epub.SRC_DIR = md2epub.SRC_DIR, scratch
     md2epub.PREPARED.clear()
     try:
-        first = md2epub.prepare_image("images/a/same.svg", scratch / "media")
-        second = md2epub.prepare_image("images/b/same.svg", scratch / "media")
+        first = md2epub.prepare_image("images/a/same.svg", scratch / "media", "color")
+        second = md2epub.prepare_image("images/b/same.svg", scratch / "media", "color")
         check(first != second, "same-named images in different folders get different files")
         check(first.is_file() and second.is_file(), "both images survive the copy")
     finally:
         md2epub.SRC_DIR = saved_src
         md2epub.PREPARED.clear()
 
+    # The two EPUB editions differ in exactly one place: whether prepare_image
+    # desaturates. `color` has to copy the original through byte for byte --
+    # not just visually the same -- since that is the whole point of a color
+    # edition; `bw` has to actually gray it, the same promise gray_copy makes
+    # to the achromatic PDF. A real color, not dot.svg's already-gray fill:
+    # grayscale_svg is a no-op on a gray that is already gray, which would pass
+    # this check whether or not `variant` was even read.
+    blue = '<svg xmlns="http://www.w3.org/2000/svg"><path fill="#2a78d6"/></svg>'
+    (scratch / "images" / "blue.svg").write_text(blue, encoding="utf-8")
+    saved_src, md2epub.SRC_DIR = md2epub.SRC_DIR, scratch
+    md2epub.PREPARED.clear()
+    try:
+        color_dest = md2epub.prepare_image("images/blue.svg", scratch / "media-color", "color")
+        check(color_dest.read_text() == blue, "the color edition copies an image through untouched")
+        md2epub.PREPARED.clear()
+        bw_dest = md2epub.prepare_image("images/blue.svg", scratch / "media-bw", "bw")
+        check("#2a78d6" not in bw_dest.read_text(), "the bw edition desaturates rather than copying")
+    finally:
+        md2epub.SRC_DIR = saved_src
+        md2epub.PREPARED.clear()
+
+    # An inlined SVG puts currentColor in the page's own DOM instead of an
+    # isolated <img> document, so it can track whatever color scheme the reader
+    # applies -- but only if the splice is well-formed: an XML declaration and a
+    # comment ahead of the root element (both real, in dot.svg) are illegal once
+    # they land in the middle of a chapter's XHTML, and have to be dropped, not
+    # kept.
+    node = md2epub.image_node(first, [common.str_node("A dot")], "", ["", [], []])
+    check(node["t"] == "RawInline" and node["c"][0] == "html",
+          "an SVG is inlined as raw HTML, not referenced with <img>")
+    svg = node["c"][1]
+    check(svg.startswith("<svg"), "the XML declaration and comment ahead of <svg> are dropped")
+    check('role="img"' in svg, 'the inlined SVG carries role="img"')
+    check('aria-label="A dot"' in svg, "the caption becomes the SVG's aria-label")
+
+    raster = md2epub.image_node(Path("photo.jpg"), [], "", ["", [], []])
+    check(raster == {"t": "Image", "c": [["", [], []], [], ["photo.jpg", ""]]},
+          "a raster image keeps the ordinary <img> path")
+
     # Raw Typst with no EPUB equivalent has to stop the build, not warn: a warning
-    # in a four-target build scrolls past and the content is gone.
+    # in a five-target build scrolls past and the content is gone.
     raw = {"t": "RawBlock", "c": ["typst", "#pagebreak()"]}
     try:
-        md2epub.transform(raw, scratch / "media")
+        md2epub.transform(raw, scratch / "media", "color")
         raise Failure("raw Typst with no stand-in must fail the EPUB build")
     except common.BuildError:
         pass
     allowed = {"t": "RawBlock", "c": ["typst", "// epub-drop-ok\n#pagebreak()"]}
-    check(md2epub.transform(allowed, scratch / "media") is allowed,
+    check(md2epub.transform(allowed, scratch / "media", "color") is allowed,
           "a snippet marked epub-drop-ok is dropped without failing")
     inline = {"t": "RawInline", "c": ["typst", "#latex"]}
-    check(md2epub.transform(inline, scratch / "media") == {"t": "Str", "c": "LaTeX"},
+    check(md2epub.transform(inline, scratch / "media", "color") == {"t": "Str", "c": "LaTeX"},
           "a mapped snippet still becomes its plain-text stand-in")
 
     # One date for every edition in a run.
@@ -479,7 +518,6 @@ def bug_tests():
         "title": "Ultimate Treatise",
         "subtitle": "s",
         "author": "Justin “Juice” Shacklette",
-        "dedication": "d",
         "version": "0.1",
     }
     check(
@@ -494,12 +532,50 @@ def bug_tests():
         f'identifier: "{md2epub.book_id(book)}"' in md2epub.metadata_yaml(book, ""),
         "the identifier reaches pandoc's metadata",
     )
+    # A reader's library keys off this field, so the bw edition needs its own --
+    # otherwise it looks like an update to the color one, and the library keeps
+    # only whichever it saw last.
+    check(
+        f'identifier: "{md2epub.book_id(book)}-bw"' in md2epub.metadata_yaml(book, "", "bw"),
+        "the bw edition's identifier is not the color edition's",
+    )
+    check(
+        md2epub.metadata_yaml(book, "") != md2epub.metadata_yaml(book, "", "bw"),
+        "the two variants' metadata actually differ",
+    )
 
     gray_tests(scratch)
+    epub_css_tests()
     ink_tests()
     usage_tests()
     include_tests(scratch)
     metadata_tests(scratch)
+
+
+def epub_css_tests():
+    """tools/epub.css claims to be grays only; tools/epub-color.css is the escape.
+
+    Nothing else in the build reads inside a stylesheet the way inkcheck.py
+    reads a finished PDF, so this is the one check standing behind that claim --
+    without it, a color pasted into the wrong file would only ever be caught by
+    someone looking at a `bw` EPUB on a screen.
+    """
+    css = (ROOT / "tools" / "epub.css").read_text(encoding="utf-8")
+    hexes = re.findall(r"#([0-9a-fA-F]{6})\b", css)
+    check(len(hexes) >= 5, "the grays-only check actually found colors to check")
+    for value in hexes:
+        r, g, b = (int(value[i : i + 2], 16) for i in (0, 2, 4))
+        check(r == g == b, f"tools/epub.css is grays only, found a color: #{value}")
+
+    color_css = (ROOT / "tools" / "epub-color.css").read_text(encoding="utf-8")
+    color_hexes = re.findall(r"#([0-9a-fA-F]{6})\b", color_css)
+    check(
+        any(
+            len({int(v[i : i + 2], 16) for i in (0, 2, 4)}) > 1
+            for v in color_hexes
+        ),
+        "epub-color.css carries an actual hue, not more grays",
+    )
 
 
 def gray_tests(scratch):
@@ -532,6 +608,23 @@ def gray_tests(scratch):
         check(converted is False, "without ImageMagick the raster is reported as color")
     else:
         check(converted is True, "with ImageMagick the raster is desaturated")
+
+    # A vector figure can carry a raster *inside* itself too: matrix_win_pct.svg
+    # is the book's own example, a matplotlib heatmap baked in as a base64 PNG
+    # rather than drawn as paths, which grayscale_svg's fill/stroke regex never
+    # sees at all -- see gray_embedded_rasters. Same contract as the plain
+    # raster above: a file either way, honest gray only when magick answers.
+    heatmap = ROOT / "chapters" / "images" / "matrix_win_pct.svg"
+    embedded, embedded_ok = common.gray_embedded_rasters(heatmap.read_text(encoding="utf-8"))
+    check('base64,' in embedded, "the embedded image is still there either way")
+    if shutil.which("magick") is None:
+        check(embedded_ok is False, "without ImageMagick an embedded raster is reported as color")
+    else:
+        check(embedded_ok is True, "with ImageMagick the embedded raster is desaturated")
+        check(
+            common.gray_copy(heatmap, scratch / "gray" / "matrix_win_pct.svg") is True,
+            "gray_copy's own return value tracks an embedded raster too",
+        )
 
 
 def ink_tests():
@@ -576,11 +669,32 @@ def ink_tests():
     check(inkcheck.image_spaces(b"5 0 obj\n<</Length 3>>\nendobj\n") == [],
           "an object that is not an image is not inspected")
 
+    # A color emoji reaches a PDF as a Type3 font's glyph: font -> Resources ->
+    # Form -> Resources -> Image, exactly how Typst wraps Apple Color Emoji.
+    # That chain is the one thing this check exempts -- a figure the same color,
+    # the same size, is never reachable by walking a font's own resources.
+    type3_pdf = (
+        b"10 0 obj\n<</Subtype /Type3 /Resources 11 0 R>>\nendobj\n"
+        b"11 0 obj\n<</XObject <</x0 12 0 R>>>>\nendobj\n"
+        b"12 0 obj\n<</Subtype /Form /Resources 13 0 R>>\nendobj\n"
+        b"13 0 obj\n<</XObject <</x0 14 0 R>>>>\nendobj\n"
+        b"14 0 obj\n<</Subtype /Image /ColorSpace /DeviceRGB>>\nendobj\n"
+    )
+    check(inkcheck.glyph_images(inkcheck.objects(type3_pdf)) == {14},
+          "the image at the end of a Type3 font's Form chain is found")
+    check(inkcheck.image_spaces(type3_pdf) == [],
+          "a color-emoji glyph does not reach the image colorspace check at all")
+    # The same image, minus the font wrapping it, is exactly `direct` above --
+    # still color, still caught. Being reachable from a Type3 font is what
+    # changes the verdict, not the image's own colorspace.
+    check(inkcheck.glyph_images(inkcheck.objects(direct)) == set(),
+          "an ordinary image is never mistaken for a glyph")
+
     # And the artifact itself, when there is one: the check that would have caught
     # the blue figure this pipeline shipped before the mirror existed.
     bw = common.OUT_DIR / f"{common.SLUG}-bw.pdf"
     if bw.is_file():
-        complaints, images = inkcheck.inspect(bw)
+        complaints, images, _exempt = inkcheck.inspect(bw)
         check(not complaints, f"{common.show(bw)} is achromatic: {complaints}")
         check(images >= 1, "the achromatic PDF's images were actually inspected")
     else:
@@ -673,6 +787,8 @@ def metadata_tests(scratch):
     check(common.BOOK_FILE.name == f"{common.SLUG}.toml", "the TOML is named from SLUG")
     check(common.MASTER.name == f"{common.SLUG}.typ", "the master is named from SLUG")
     check(common.EPUB_OUT.name == f"{common.SLUG}.epub", "the EPUB is named from SLUG")
+    check(common.EPUB_BW_OUT.name == f"{common.SLUG}-bw.epub",
+          "the bw EPUB is named from SLUG, suffixed like the bw PDF")
     check(md2epub.OUT == common.EPUB_OUT, "the EPUB builder takes its default from common")
     check(common.BOOK_FILE.is_file() and common.MASTER.is_file(),
           "SLUG names files that are actually there")
@@ -701,7 +817,7 @@ def metadata_tests(scratch):
     # The one copy of the stem that cannot be derived: `toml()` needs a literal.
     check(f'toml("{common.BOOK_FILE.name}")' in helpers,
           f"helpers.typ reads {common.BOOK_FILE.name}")
-    for key in ("title", "subtitle", "author", "dedication"):
+    for key in ("title", "subtitle", "author"):
         check(f"#let book-{key} = book.{key}" in helpers,
               f"helpers.typ takes {key} from the TOML")
         # A literal string assignment is the drift coming back: the value would
@@ -713,6 +829,21 @@ def metadata_tests(scratch):
             )
     for name, text in typst_files.items():
         check("version.txt" not in text, f"the old version file is gone from {name}")
+    check("dedication" not in common.BOOK_KEYS,
+          "the dedication is prose, not a TOML string -- see chapters/dedication.md")
+
+    # The dedication is a chapter in every way but layout: markdown, translated by
+    # md2typst.py, bound to a name with `export:` and placed by the master --
+    # exactly how chapters/book-praise.md reaches its own front-matter page. That
+    # is what buys it more than one line, which a flat TOML string never could.
+    dedication_md = (ROOT / "chapters" / "dedication.md").read_text(encoding="utf-8")
+    check("export: book-dedication" in dedication_md,
+          "dedication.md binds its content for the master to place")
+    check('#import "build/chapters/dedication.typ": book-dedication'
+          in typst_files[common.MASTER.name],
+          "the master imports the dedication rather than reading it from the TOML")
+    check("book.dedication" not in typst_files[common.MASTER.name] + helpers,
+          "the dedication is not also read from the TOML")
 
     # The cover is rendered twice -- as the master's title page, and on its own for
     # the EPUB's cover image -- from one definition, in the file that can do both.
@@ -720,8 +851,11 @@ def metadata_tests(scratch):
           "cover.typ defines the cover")
     check('#import "cover.typ": cover-page' in typst_files[common.MASTER.name],
           "the master imports the cover rather than restating it")
-    check("book-fonts" in typst_files["cover.typ"] and "book-fonts" in helpers,
-          "the cover sets the book's own type, or its ems are the wrong size")
+    # cover/cover.py draws the artwork; cover.typ only places it, one file per
+    # variant, so it has to pick the file by the same `variant` helpers.typ reads
+    # rather than hardcoding a single trim.
+    check('cover-" + variant' in typst_files["cover.typ"],
+          "cover.typ selects its art by variant rather than hardcoding one")
 
     # The reader is strict on purpose: a line it cannot parse, or a key the build
     # does not act on, is the silent-misread bug that front matter already had.

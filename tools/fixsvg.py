@@ -4,8 +4,10 @@
 A figure reaches this book by hand: a notebook exports an SVG, someone edits it and
 places it under chapters/images/. What comes out of matplotlib carries a lot that the
 book has no use for -- an RDF metadata block with a timestamp in it, an id on every
-group, six decimals of coordinate precision -- and it is the same file three of the
-four editions embed. So it is worth scrubbing, and scour does that well.
+group, six decimals of coordinate precision -- and it is the same file every edition
+embeds, one way or another: as-is for the color PDF, the print `book` trim and the
+color EPUB, and through the achromatic mirror (common.gray_copy) for the `bw` PDF and
+the `bw` EPUB. So it is worth scrubbing, and scour does that well.
 
 What scour cannot know is what this book needs kept, which is the whole reason this
 wrapper exists rather than a line in a Makefile:
@@ -15,11 +17,11 @@ wrapper exists rather than a line in a Makefile:
                   what makes those figures achromatic for free -- so losing it would
                   be both a color change and a silent one.
   gray-able color Every other paint has to stay in a form grayscale_svg can convert,
-                  or the `bw` PDF and the EPUB get color ink from a figure. inkcheck
-                  catches that at release; this catches it at the point the file
-                  changes.
+                  or the `bw` PDF and the `bw` EPUB get color ink from a figure.
+                  inkcheck catches that at release; this catches it at the point the
+                  file changes.
   sizes           Text and rules are authored in viewBox units, and the book renders
-                  a figure at 90% of its measure. The narrowest of the four editions
+                  a figure at 90% of its measure. The narrowest of the five editions
                   is the EPUB, at 240pt on a phone. A stroke or a label rounded down
                   here is a hairline that breaks up on press or a label nobody can
                   read on a phone, so no size may change, and what the sizes come to
@@ -98,10 +100,10 @@ SCOUR_FLAGS = (
 # The narrowest the book ever renders a figure. With `#set std.image(width: 90%)` in
 # the master the print editions are the wide ones -- 316pt in the 7x10 trim, 389pt on
 # Letter -- and the EPUB becomes the worst case, because `figure img` there is
-# max-width: 100% of whatever column the reader gives it: a 320px phone is 240pt. So
-# one number still covers all four editions, it is just no longer the 7x10 that sets
-# it. Raising the master's width does not move this floor; only re-exporting a plot
-# with larger fonts does.
+# max-width: 100% of whatever column the reader gives it: a 320px phone is 240pt, in
+# either of its own two variants. So one number still covers all five editions, it is
+# just no longer the 7x10 that sets it. Raising the master's width does not move this
+# floor; only re-exporting a plot with larger fonts does.
 FIGURE_PT = 240.0
 
 # Below these, rendered, a figure stops carrying its own information: 6pt is the
@@ -516,7 +518,7 @@ def process(src, dry_run=False, render_check=True):
         result["findings"].append(
             "paint the achromatic editions cannot desaturate: %s -- grayscale_svg "
             "rewrites #rgb, #rrggbb and rgb(...) and nothing else, so this reaches the "
-            "bw PDF and the EPUB in color" % ", ".join(stubborn)
+            "bw PDF and the bw EPUB in color" % ", ".join(stubborn)
         )
     return result
 

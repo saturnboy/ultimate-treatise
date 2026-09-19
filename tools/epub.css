@@ -13,8 +13,11 @@
  *   - Passing this file to `pandoc --css` on its own would drop the default
  *     sheet entirely, which is the bug this arrangement exists to avoid.
  *
- * Grays only: the EPUB edition is black and white by definition, so every color
- * here has to satisfy r == g == b. The build checks it.
+ * Grays only: this is the one stylesheet the `bw` edition ships, so every
+ * color here has to satisfy r == g == b. The build checks it. The color
+ * edition ships this file too, plus tools/epub-color.css appended after it --
+ * the few rules that carry the book's actual hue, restated there rather than
+ * here so this file alone still means what it says.
  */
 
 /* A link that stays inside the book: a section anchor, or a footnote reference.
@@ -88,11 +91,16 @@ figure img {
   height: auto;
 }
 
+/* The image above stays centered (figure's own text-align); the caption is
+ * prose -- the PDF sets it left-aligned too (ultimate-treatise.typ, the
+ * `show figure.caption` rule) -- and pandoc's Figure writer keeps only the
+ * long caption for EPUB (see figure_from_table in md2epub.py), so this is the
+ * one caption text an EPUB reader ever sees. */
 figcaption {
   margin-top: 0.5em;
   font-size: 0.9em;
   color: #404040;
-  text-align: center;
+  text-align: left;
 }
 
 /* Mirrors the PDF's dedication page: italic, gray, and set apart from the body.

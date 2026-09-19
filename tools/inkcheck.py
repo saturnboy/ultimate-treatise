@@ -11,10 +11,21 @@ that is the point. It catches what the source-level machinery cannot:
 
   * a color a desaturator does not know how to fold -- `fill="blue"` or `hsl(...)`
     in a hand-edited SVG, which grayscale_svg passes through untouched
-  * a raster that never reached ImageMagick, or reached it and failed
+  * a raster that never reached ImageMagick, or reached it and failed -- including
+    one baked into an SVG, which gray_embedded_rasters (common.py) folds in
   * a figure added to a raw Typst block with a path outside chapters/images/
   * bookly, or a Typst update, drawing its own chrome in a color the palette was
     never asked about
+
+One thing it deliberately does not catch: a color emoji. A codepoint the prose's
+own font has no outline for -- an emoji, almost always -- falls back to a system
+color font, and Typst embeds that glyph as a Type3 font whose CharProcs place a
+raster (see glyph_images). That is font substitution happening at compile time,
+invisible to every source-level check: chapters/*.md looks the same whether the
+character is "x" or an emoji, and no desaturator can be pointed at a font. This
+check exempts exactly that shape -- an image reachable only through a Type3
+font's glyphs -- and nothing else, so a genuine color figure the same size still
+fails.
 
 Two things are inspected, because color reaches a PDF two ways:
 
@@ -58,9 +69,20 @@ CMYK_OP = re.compile(rb"([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) (k|K)")
 STREAM = re.compile(rb"stream\r?\n(.*?)endstream", re.S)
 OBJECT = re.compile(rb"(?<![0-9])(\d+)\s+0\s+obj\b(.*?)(?:endobj|stream)", re.S)
 IMAGE_DICT = re.compile(rb"/Subtype\s*/Image")
+TYPE3_DICT = re.compile(rb"/Subtype\s*/Type3")
 COLORSPACE = re.compile(rb"/ColorSpace\s*(/[A-Za-z0-9]+|\[[^\]]*\]|\d+\s+0\s+R)")
 ICC_COMPONENTS = re.compile(rb"/N\s*(\d+)")
 INDIRECT = re.compile(rb"^(\d+)\s+0\s+R$")
+
+# A Type3 font's glyphs are drawn by a content stream (its CharProcs), which reaches
+# a raster the same way any content stream does: name a resource, `Do` it. Chasing
+# an emoji glyph down to its image is that lookup, walked backwards -- the font's
+# own /Resources, then every /XObject it names, recursing through any that turn out
+# to be a Form (another resources dict, another round of names) rather than the
+# Image glyph_images is actually looking for.
+RESOURCES_REF = re.compile(rb"/Resources\s+(\d+\s+0\s+R|<<.*?>>)", re.S)
+XOBJECT_DICT = re.compile(rb"/XObject\s*(\d+\s+0\s+R|<<.*?>>)", re.S)
+XOBJECT_ENTRY = re.compile(rb"/[A-Za-z0-9]+\s+(\d+)\s+0\s+R")
 
 GRAY_SPACES = (b"/DeviceGray", b"/CalGray", b"/G")
 COLOR_SPACES = (b"/DeviceRGB", b"/DeviceCMYK", b"/CalRGB", b"/Lab", b"/RGB", b"/CMYK")
@@ -112,12 +134,66 @@ def resolve(value, objs, depth=2):
     return value
 
 
-def image_spaces(data):
-    """(label, is_gray) for every image XObject whose colorspace can be read."""
-    objs = objects(data)
-    spaces = []
+def glyph_images(objs):
+    """Object numbers of every image reachable only through a Type3 font's glyphs.
+
+    Typst wraps a color glyph -- Apple Color Emoji, Noto Color Emoji, whatever a
+    system font substitutes for a codepoint the book's own font has no outline
+    for -- as a Type3 font whose CharProcs place a Form XObject, which in turn
+    places the actual Image. That chain (font -> Resources -> Form -> Resources
+    -> Image) is exactly what distinguishes a glyph from a figure: a hand-placed
+    photo or diagram is never reached by walking a font's own resources, so
+    nothing this walk finds is anything but a character.
+    """
+    found = set()
+
+    def xobjects_named_in(resources):
+        match = XOBJECT_DICT.search(resources)
+        if match is None:
+            return []
+        value = resolve(match.group(1), objs)
+        return [int(n) for n in XOBJECT_ENTRY.findall(value)]
+
+    def walk(num, seen):
+        if num in seen or num not in objs:
+            return
+        seen.add(num)
+        body = objs[num]
+        if IMAGE_DICT.search(body):
+            found.add(num)
+            return
+        # Not an image: if it has its own /Resources -- a Form XObject does --
+        # keep following the same lookup one level deeper.
+        match = RESOURCES_REF.search(body)
+        if match is None:
+            return
+        for child in xobjects_named_in(resolve(match.group(1), objs)):
+            walk(child, seen)
+
     for body in objs.values():
-        if not IMAGE_DICT.search(body):
+        if not TYPE3_DICT.search(body):
+            continue
+        match = RESOURCES_REF.search(body)
+        if match is None:
+            continue
+        for child in xobjects_named_in(resolve(match.group(1), objs)):
+            walk(child, set())
+
+    return found
+
+
+def image_spaces(data):
+    """(label, is_gray) for every image XObject whose colorspace can be read.
+
+    A raster that is really a Type3 font's color glyph is skipped, not counted
+    as gray: glyph_images says why. Skipped rather than forced gray, so the
+    count of images this function reports stays the count of actual figures.
+    """
+    objs = objects(data)
+    exempt = glyph_images(objs)
+    spaces = []
+    for num, body in objs.items():
+        if num in exempt or not IMAGE_DICT.search(body):
             continue
         match = COLORSPACE.search(body)
         if match is None:
@@ -167,14 +243,16 @@ def inspect(path):
 
     # If the file has images but none could be read, this check is looking at a PDF
     # it does not understand -- objects inside an /ObjStm, most likely -- and saying
-    # nothing would be worse than saying so.
+    # nothing would be worse than saying so. A Type3 glyph counts as "read" even
+    # though image_spaces skips it, since glyph_images is exactly what read it.
+    exempt = len(glyph_images(objects(data)))
     declared = len(IMAGE_DICT.findall(data))
-    if declared and not spaces:
+    if declared and not spaces and not exempt:
         complaints.append(
             f"{declared} image(s) present but no colorspace could be read; this "
             "check cannot see inside this PDF's object structure and needs updating"
         )
-    return complaints, len(spaces)
+    return complaints, len(spaces), exempt
 
 
 def main():
@@ -197,13 +275,14 @@ def main():
             # by the same code, but its figures stay SVG text rather than becoming
             # PDF ink, so this check has nothing to read. See tools/README.md.
             sys.exit(f"{show(path)} is not a PDF; this check reads PDF ink only")
-        complaints, images = inspect(path)
+        complaints, images, exempt = inspect(path)
         for complaint in complaints:
             print(f"error {show(path)}: {complaint}", file=sys.stderr)
         if complaints:
             failures += 1
         else:
-            print(f"  ok {show(path)} is achromatic ({images} image(s) checked)")
+            note = f", {exempt} color-emoji glyph(s) exempted" if exempt else ""
+            print(f"  ok {show(path)} is achromatic ({images} image(s) checked{note})")
 
     if failures:
         sys.exit(f"{failures} file(s) carry color")

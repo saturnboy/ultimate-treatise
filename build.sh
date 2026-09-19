@@ -9,8 +9,9 @@
 #             figures included -- they are desaturated first
 #   book      the print edition: 7x10 textbook trim,           out/<book>-book.pdf
 #             double-sided, chapters opening on a recto
-#   epub      reflowable, achromatic, with the print cover     out/<book>.epub
-#   all       all four, sharing one build date
+#   epub      reflowable, with the print cover, two editions: out/<book>.epub
+#             color and achromatic, the same split as the PDFs -- out/<book>-bw.epub
+#   all       all five, sharing one build date
 #   release   `all` from a wiped tree, and gated: strict lint, the tests, and the
 #             achromatic PDF read back for any ink that is not gray
 #   watch     rebuild the color PDF while you write, prose included
@@ -27,7 +28,7 @@
 # to tools/test.py for `test` (e.g. `--update`, or a case-name filter). `release`
 # takes none: what it runs is the point of it.
 #
-# Needs typst, pandoc, imagemagick and python3 -- see README.md. The EPUB goes
+# Needs typst, pandoc, imagemagick, uv and python3 -- see README.md. The EPUB goes
 # through Typst only for its cover; everything else about it is pandoc's.
 
 set -euo pipefail
@@ -93,13 +94,48 @@ translate() {
   python3 tools/md2typst.py "$@"
 }
 
-# The canonical color edition keeps the bare filename; others are suffixed.
-pdf_for() {
+# The canonical color edition keeps the bare filename; others are suffixed --
+# the PDFs and the EPUB both name themselves this way.
+out_for() {
   if [ "$1" = "color" ]; then
-    echo "$OUT_DIR/$BASENAME.pdf"
+    echo "$OUT_DIR/$BASENAME.$2"
   else
-    echo "$OUT_DIR/${BASENAME}-$1.pdf"
+    echo "$OUT_DIR/${BASENAME}-$1.$2"
   fi
+}
+pdf_for() { out_for "$1" pdf; }
+epub_for() { out_for "$1" epub; }
+
+# The cover artwork -- title, subtitle, byline, the circle -- is drawn by
+# cover/cover.py as an SVG, one file per trim/palette combination; cover.typ only
+# places that file on a page sized to match (see cover.typ). cover/ is its own uv
+# project (like the notebook projects under */), so this shells out rather than
+# importing anything -- tools/ stays stdlib-only regardless of what draws the cover.
+COVER_DIR="$BUILD_DIR/cover"
+
+render_cover() {
+  local variant="$1" svg args
+  svg="$COVER_DIR/cover-$variant.svg"
+  case "$variant" in
+    color) args=(--pdf) ;;
+    bw)    args=(--pdf --bw) ;;
+    book)  args=() ;;
+  esac
+  mkdir -p "$COVER_DIR"
+  echo "==> rendering cover art ($variant) -> $svg"
+  # `${args[@]+"${args[@]}"}` rather than a bare `"${args[@]}"`: bash 3.2 (macOS's
+  # /bin/bash) treats an empty array as unset under `set -u` and this script's
+  # `set -euo pipefail` would abort on the "book" variant, whose args is empty.
+  #
+  # Split across three lines rather than one `(cd cover && ...)`: a single line
+  # here that starts with two spaces and ends with a bare `)` reads exactly like
+  # a `case` arm to tools/test.py's usage_tests(), which greps build.sh for
+  # `^  (.+)\)$` to find them. That false match cost nothing to catch here and
+  # would have taken a while to explain from the failure message alone.
+  (
+    cd cover
+    uv run cover.py ${args[@]+"${args[@]}"} --output "$OLDPWD/$svg"
+  )
 }
 
 compile_variant() {
@@ -113,6 +149,7 @@ compile_variant() {
     echo "==> desaturating images"
     python3 tools/grayimages.py
   fi
+  render_cover "$name"
   echo "==> compiling $name -> $pdf"
   typst compile --root . --input "variant=$name" --input "date=$BOOK_DATE" "$MASTER" "$pdf"
 }
@@ -121,31 +158,32 @@ compile_variant() {
 # the book directly, so it needs neither the translate nor the mirror step. The
 # cover is the exception. A reflowable book has no title page, and a reader shows a
 # cover image on the shelf, so the print cover is rendered to PNG and handed to
-# pandoc -- one cover design, typeset once, in both editions.
+# pandoc -- the same variant's cover as the edition being built, one PNG each.
 #
 # cover.typ, not the master: the cover lives in its own file precisely so that this
 # render needs no chapters. Rendering from the master would have dragged the whole
 # print pipeline into the one edition that has no use for it, and would fail on a
 # half-written chapter that pandoc could read perfectly well.
 #
-# 300 ppi so the tile is sharp on a retina shelf and still fits in ~100 KB. If the
-# book ever gets a cover *drawn* for it rather than typeset -- an SVG, most likely
-# -- point --cover at that file and drop this render.
+# 300 ppi so the tile is sharp on a retina shelf and still fits in ~100 KB.
 COVER_SRC="cover.typ"
-COVER="$BUILD_DIR/cover.png"
 
 compile_epub() {
-  echo "==> rendering cover -> $COVER"
-  mkdir -p "$(dirname "$COVER")"
+  local variant="$1" cover out
+  cover="$COVER_DIR/epub-cover-$variant.png"
+  out="$(epub_for "$variant")"
+  render_cover "$variant"
+  echo "==> rendering cover ($variant) -> $cover"
   typst compile --root . \
-    --input "variant=color" --input "date=$BOOK_DATE" \
+    --input "variant=$variant" --input "date=$BOOK_DATE" \
     --pages 1 --format png --ppi 300 \
-    "$COVER_SRC" "$COVER"
-  echo "==> compiling epub -> $OUT_DIR/$BASENAME.epub"
+    "$COVER_SRC" "$cover"
+  echo "==> compiling epub ($variant) -> $out"
   python3 tools/md2epub.py \
     --date "$BOOK_DATE" \
-    --cover "$COVER" \
-    --output "$OUT_DIR/$BASENAME.epub"
+    --cover "$cover" \
+    --variant "$variant" \
+    --output "$out"
 }
 
 case "$TARGET" in
@@ -156,13 +194,13 @@ case "$TARGET" in
     ;;
   epub)
     lint_report
-    compile_epub
+    for v in color bw; do compile_epub "$v"; done
     ;;
   all)
     lint_report
     translate "$@"
     for v in color bw book; do compile_variant "$v"; done
-    compile_epub
+    for v in color bw; do compile_epub "$v"; done
     ;;
   release)
     # What `all` does, plus everything a release should not take on trust.
@@ -174,7 +212,7 @@ case "$TARGET" in
     # palette can account for -- the one check that reads the artifact instead of the
     # sources, which is what makes it worth running (tools/inkcheck.py).
     #
-    # Order is fail-fast: the two cheap checks come before four builds.
+    # Order is fail-fast: the two cheap checks come before five builds.
     version="$(python3 -c 'import sys; sys.path.insert(0, "tools"); from common import book_meta; print(book_meta()["version"])')"
     echo "==> release v$version"
 
@@ -189,7 +227,7 @@ case "$TARGET" in
     empty_dir "$OUT_DIR"
     translate --force
     for v in color bw book; do compile_variant "$v"; done
-    compile_epub
+    for v in color bw; do compile_epub "$v"; done
 
     echo "==> checking the achromatic edition for color"
     python3 tools/inkcheck.py "$(pdf_for bw)"
@@ -199,6 +237,7 @@ case "$TARGET" in
   watch)
     lint_report
     translate "$@"
+    render_cover color
     # Two watchers: typst's own for the .typ tree, and a poll loop for the
     # markdown, because the thing an author edits all day is the prose. A loop
     # rather than fswatch or entr, neither of which is installed: the translator is

@@ -7,7 +7,7 @@ Welcome to my book on ultimate. There is a _lot_ of math in here, but the offens
 While I'm confident any non-casual player will find many worthy nuggets of ultimate wisdom, the content here is naturally tilted towards elite ultimate, especially elite men's college ultimate, since that's my personal experience. The math-backed strategies use math that is mostly at the level of late high school / early college algebra, probability, and statistics.
 
 ::: info-box
-After Mamabird lost to Carleton in semis of College Nationals in Boise in 2000, I started writing this book in June 2000. Yep, that was 25+ years ago. At the time, it was really hard to refocus on grad school (and life) that summer after the college season ended.  Coaching and playing ultimate were the absolute best things I had going at the time, and I was missing them. So, the book idea was born. Plus playing with `#latex`{=typst} was fun.
+After Mamabird lost in semis of College Nationals in Boise in 2000, I started writing this book immediately afterwards in June 2000. Yep, that was 25+ years ago. At the time, it was really hard to refocus on grad school (and life) that summer after the college season ended.  Coaching and playing ultimate were the absolute best things I had going at the time, and I was missing them badly. So, the book idea was born. Plus playing with `#latex`{=typst} was fun.
 
 Fast forward to winter 2025, and I again started thinking seriously about writing a book on elite ultimate. And this time, I wanted to lean way more into sports analytics, and the math of ultimate. Then, amazingly, looking for inspiration in some old ultimate files and photos, I rediscovered an old printout of what I had written way back then.[^first-book]
 

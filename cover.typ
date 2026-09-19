@@ -17,43 +17,31 @@
 //  cover would otherwise have dragged the whole print pipeline into the one
 //  edition that has no use for it -- and would have failed on a half-written
 //  chapter that pandoc could have read perfectly well.
+//
+//  The artwork itself -- title, subtitle, byline, the circle -- is drawn by
+//  cover/cover.py, one SVG per trim/palette combination, which build.sh renders
+//  before Typst ever sees this file (`render_cover` in build.sh). This file's
+//  only job is to place that art on a page sized to match: `geometry`, from
+//  helpers.typ, already carries the right width and height for `variant`,
+//  because cover.py was told to draw at that same size.
 // =============================================================================
 
-// The variant (for the trim), the palette, and the book's identity, all from the
+// The variant (for the trim and the file name) and the page geometry, from the
 // one place both this file and the master read them.
 #import "helpers.typ": *
 
-// bookly's own default-title-page hardcodes A4, which would leave one stray A4
-// sheet in an otherwise US Letter book, so we supply our own. bookly has no
-// subtitle *style* hook either -- its book-title-page just sets sizes inline
-// (title 3em, subtitle 1.75em, author 1.5em) -- so the hierarchy is ours to set.
-// Title, subtitle and byline are separated on four axes at once (size, weight,
-// color, and the rule) so none of them reads as the same kind of thing.
+#let cover-art = "/build/cover/cover-" + variant + ".svg"
+
 #let cover-page = {
   set page(
-    ..geometry,
+    width: geometry.width,
+    height: geometry.height,
+    margin: 0pt,
     header: none,
     footer: none,
     numbering: none,
   )
-  // The book's face and body size, so a cover rendered from this file on its own
-  // matches the one bookly sets from the same values. Every size below is an em,
-  // which is exactly why the base font cannot be left to the default.
-  set text(font: book-fonts.body, size: book-fonts.size)
-  set align(center + horizon)
-  block(width: 100%)[
-    #text(size: 3em, fill: palette.primary, weight: "bold")[#book-title]
-    #v(0.75em)
-    #line(length: 38%, stroke: 0.8pt + palette.primary)
-    #v(0.75em)
-    #text(size: 1.75em, fill: luma(20%))[#book-subtitle]
-    #v(3.2em)
-    #text(size: 1.2em, fill: luma(35%), tracking: 0.05em)[#book-author]
-    #v(0.55em)
-    #text(size: 0.9em, fill: luma(55%))[
-      v#book-version #h(0.4em) · #h(0.4em) #book-date
-    ]
-  ]
+  std.image(cover-art, width: 100%, height: 100%)
 }
 
 // Rendered only when this file is compiled on its own; discarded on import.

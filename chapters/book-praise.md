@@ -2,10 +2,10 @@
 export: book-praise
 ---
 
-> "I learned so much."
+> "I ❤️ Math. A must read."
 >
-> --- Alice, Champion
+> --- Justin
 
-> "A must read!"
+> "Your praise here!"
 >
-> --- Bob, Coach
+> --- Your Name

@@ -10,8 +10,9 @@ places it under `chapters/images/` (`CLAUDE.md`, "Figures reach the book by hand
 What arrives carries a lot the book has no use for: matplotlib writes an RDF metadata
 block with a timestamp in it and an id on every group, Inkscape adds its own namespace,
 a `sodipodi:namedview`, and every paint twice -- once as an attribute and again inside
-`style`. Two of the four editions ship the SVG itself, so that weight is in the EPUB a
-reader downloads, and the timestamp makes a re-export look like a change when it is not.
+`style`. It is the same file every edition embeds, one way or another, so that weight
+is in both EPUBs a reader downloads, and the timestamp makes a re-export look like a
+change when it is not.
 
 `scour` does the scrubbing well. What it cannot know is what this book needs kept,
 which is why there is a wrapper.
@@ -47,7 +48,7 @@ are there for what a render cannot show.
   so no render would catch it; what catches it is the literal-color count going up.
 - **Gray-able color.** Every other paint has to stay in a form `grayscale_svg` can
   convert -- `#rgb`, `#rrggbb`, `rgb(...)`. A named color or an `hsl()` would reach the
-  `bw` PDF and the EPUB as ink. `inkcheck` catches that at release; this catches it
+  `bw` PDF and the `bw` EPUB as ink. `inkcheck` catches that at release; this catches it
   when the file changes.
 - **Sizes.** No text size or stroke width may be *rounded to a value the figure did not
   have*. A rule that goes from 0.28 to 0.3 units moves no pixel and changes what a
@@ -56,7 +57,7 @@ are there for what a render cannot show.
 - **Scale.** The viewBox width may not change beyond scour's rounding of the fifth
   significant digit, since every size in the file is relative to it.
 - **Geometry.** The figure is rendered before and after through Typst -- the renderer
-  three of the four editions use -- at the narrowest width the book gives a figure, and
+  three of the five editions use -- at the narrowest width the book gives a figure, and
   compared pixel for pixel. Coordinate rounding flips a little antialiasing, so the
   tolerance is 0.1% of pixels; a visibly lossy setting moves fifty times that.
 
@@ -69,8 +70,8 @@ the file), and one-line output (these files are hand-edited and reviewed).
 ## The size findings
 
 Every run also reports, per figure, what its smallest text and thinnest rule come to
-once rendered at 246pt -- 70% of the 7x10 trim's measure, the narrowest of the four
-editions, and near enough to an EPUB on a phone. A `!!` line is text under 6pt or a
+once rendered at 246pt -- 70% of the 7x10 trim's measure, the narrowest of the five
+editions, and near enough to either EPUB on a phone. A `!!` line is text under 6pt or a
 rule under 0.3pt.
 
 These are **not** failures and do not change the exit status: the fix is to re-export

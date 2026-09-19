@@ -13,7 +13,7 @@
 #
 # The Python side is deliberately not a TOML parser -- flat `key = "value"` only,
 # because the system python is 3.9 and has no tomllib, and a book's identity is
-# five strings. A line it cannot read, or a key it does not know, is an error
+# four strings. A line it cannot read, or a key it does not know, is an error
 # rather than a silent misread.
 # =============================================================================
 
@@ -21,10 +21,6 @@ title = "Ultimate Treatise"
 subtitle = "Tips and Tactics for Ultimate Frisbee"
 author = "Justin “Juice” Shacklette"
 
-# No heading, no page number, italic, set in the upper third: see the front
-# matter in ultimate-treatise.typ.
-dedication = "for Andrew “Stitches” Graham and James “The Burb” Burfisher"
-
 # A release is a one-line edit here followed by ./build.sh all. Printed on the
 # cover and in the EPUB's rights and version metadata.
-version = "0.1"
+version = "0.2"

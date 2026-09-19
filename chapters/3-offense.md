@@ -29,8 +29,8 @@ Let's start with a simple example:
 ::: tip-box
 You can advance the disc with _short_ throws that are completed 95% of the time (only 1 in 20 is a turnover). Or, you can huck it to score with a single throw 66.6% of the time (2 out of 3 are score, and 1 is a turnover). With those odds, should you huck it?
 
-7 _short_ throws scores $.95^7 = 66.8\%$ of the time → work it  
-8 _short_ throws scores $.95^8 = 66.3\%$ of the time → ***huck it!***
+7 _short_ throws scores $(.95)^7 = 66.8\%$ of the time → work it  
+8 _short_ throws scores $(.95)^8 = 66.3\%$ of the time → ***huck it!***
 :::
 
 This is our model: You can huck it to score with probability $p_{\text{huck}}$. Or throw lots of _short_ throws with a much higher probability of $p_{\text{throw}}$.
@@ -46,12 +46,12 @@ I'll say $\geqslant$, because on the mathematical edge where hucking it and work
 Given the model, let's just plot some scenarios:
 
 | Hucking vs _short_ throws |
-|:---:|
+|:---|
 | ![](images/p_huck_vs_p_throw.svg) |
 | Each line show the maximum "safe" number of throws $N$, before it's better to huck it, for the given the huck probability $p_{\text{huck}}$. |
 
 | Huck table |
-|:---:|
+|:---|
 | ![](images/p_huck_vs_p_throw_table.svg) |
 | The same data as above, but as a table.  In the upper left triangle, where $N \leqslant 5$, is the "zone of hucking". When the huck completion probability ($p_{\text{huck}}$) is high or if the per-throw completion probability ($p_{\text{throw}}$) is low → ***huck it!*** |
 
@@ -61,16 +61,19 @@ Hucking strategery:
 
 - Throw good hucks - If you see anything that looks $66\%$ or better, you pretty much _need_ to jack it.
 - Even bad hucks can be good - Even super bad $10\%$ hucks, can become good goal-maximizing decisions, especially when your short throw completion percentage is under extreme pressure (say high winds or lopsided matchups).
-- Push up hucking success - Do everything you can to push up your hucking success rate, such as trying to huck from power position, hucking with no mark, preferring backhand hucks, hucking to your best deep receiver, hucking to space for fast receivers, etc.
+- Push up hucking success - Do everything you can to push up your hucking success rate, such as trying to huck from power position, hucking with no mark, preferring backhand hucks, preferring hucks to your best deep receiver, always hucking to space for fast receivers, etc.
+- Huck at practice - If you want to huck more in games, you need to huck more at practices. So, do hucking drills, play games with a 2-pt line with sprints for point differential, add a bonus 8th in-the-endzone defender 
 
 ### Feeling the good throws
 
-As a player, you need to develop your dynamic on-the-field feelings for throwing percentages.  You need to _feel_ $p_{\text{throw}}$ for the next throw, and do it in realtime as the disc moves around the field. This probability sense becomes a big gating factor for maximizing goals, improving as a player, and ultimately, your team's success.
+As a player, you need to develop a dynamic on-the-field _feel_ for throwing percentages. What is $p_{\text{throw}}$ for the next throw? Can you _feel_ it in realtime as the disc moves around the field? In the end, your _throw probability sense_ becomes a big gating factor your improvement as a player, because good, talented players that throw bad throws kinda suck.
 
 To this end, most players are taught _feeling_ in two ways:
 
-1. Reps - Ultimate is one of those easy to learn, impossible to master high-skill kinds of games. You just need your 10k hours to become an expert, period.[^gladwell-outliers]  No short cuts to level 100 are allowed.  That said, there are plenty of 10k-hour players that are dumb as rocks when it comes to making optimal throwing decisions. Be forever a student, practice your throws often, and you'll do fine.
-2. Rules - Lots of hueristics are often repeated to young players to help them avoid obvious "bad" throws.  Some of my favorites are "Never throw same third hucks" and "Don't jam it in the jam hole."  You need to understand the why, experiment with the edges, and then, break the rules as necessairy. 
+1. **Reps** - Ultimate is one of those easy to learn, impossible to master high-skill kinds of games. You really just need your 10k hours to become an expert, period.[^gladwell-outliers]  No short cuts to level 100 are allowed.  That said, there are plenty of 10k-hour players that are dumb as rocks when it comes to making optimal throwing decisions. Be forever a student, practice your throws often, and you'll do fine.
+2. **Rules** - Lots of hueristics are often repeated to young players to help them avoid obvious bad throws.  Some of my favorites are "Never throw same third hucks" and "Don't jam it in the jam hole."  You need to understand the why, experiment with the edges, and then, break the rules as necessairy. 
+
+[^gladwell-outliers]: Malcolm Gladwell, _Outliers_
 
 To level-set some of these probabilities, here are some of my estimates from watching thousands of hours of elite ultimate:
 
@@ -78,7 +81,7 @@ To level-set some of these probabilities, here are some of my estimates from wat
 - What's a 95% throw? - Most dumps and swings are a turnover about 1 in 20 times.
 - What's a 90% throw? - Most force-side in cuts are a turnover about 1 in 10 times.
 
-Here's a table showing the median ($p_{50}$) number of throws you should expect to complete at the given $p_{\text{throw}}$ probability, and also the middle $50\%$ ($p_{25-75}$) of completions.
+But probability is a bit weird. A $90\%$ throw does _not_ mean 9 completions and then a turnover.  Here's a table showing the median ($p_{50}$) number of throws you should expect to complete at the given $p_{\text{throw}}$ probability, and also the middle $50\%$ ($p_{25-75}$) of completions. Study this!
 
 | $p_{\text{throw}}$ | $p_{50}$ | $p_{25-75}$ | 
 |:-------------------|---------:|------------:|
@@ -97,12 +100,77 @@ So, for example, when $p_{\text{throw}}=95\%$, the table says to expect to compl
 
 Maybe dumps and swings are $96\%$, $97\%$, or higher? Maybe all math is bullshit! Or maybe a good offensive strategy is taking short "trivial" throws super seriously and practicing them at practice? Did you throw a hundred backhand, forehand, off-hand backhand dumps this week?
 
-[^gladwell-outliers]: Malcolm Gladwell, _Outliers_
-
 ### Efficiency for the win
 
-..fixme
+To think about offensive efficiency, let's stop using the per-throw model from the [Huck or not?](#huck-or-not) section, and instead use a per-possession model. Each team will either score or turn it over with a given probability. Team A will either score or turn it over with probability, $p_{\text{A}}$, and Team B with probability, $p_{\text{B}}$. 
 
+#### Per Point
+
+Before we look at complete game models, let's first understand what happens within a single point using the per-possession model.  Happily, it has an exact, but _recursive_, solution within a single point of the game.  Assume, Team A _eventually_ scores when they have possession with probability, $V_{\text{A|O}}$, and they _eventually_ score without possession (aka a break) with probability, $V_{\text{A|D}}$. Then we can write:
+
+$$
+\begin{aligned}
+V_{\text{A|O}} &= p_{\text{A}} + (1-p_{\text{A}}) V_{\text{A|D}} \\
+V_{\text{A|D}} &= (1-p_{\text{B}}) V_{\text{A|O}}
+\end{aligned}
+$$
+
+So, $V_{\text{A|O}}$, the probability of _eventually_ scoring with possession is just the sum of immediately scoring, $p_{\text{A}}$, plus turning it over, $1-p_{\text{A}}$, times eventually scoring without possession.  Similarly, $V_{\text{A|D}}$, the probability _eventually_ scoring without possession is the probability that the *other* team turns it over, $1-p_{\text{B}}$, times eventually scoring with possession. The probabilities depend on each other, because turnovers keep swapping possession forever until someone scores. This kind of infinite recursive decision problem is known as a Bellman equation.[^bellman-eq]
+
+[^bellman-eq]: See Bellman equation <https://en.wikipedia.org/wiki/Bellman_equation>
+
+We can combine to write an exact solution given $p_{\text{A}}$ and $p_{\text{B}}$:
+
+$$
+\begin{aligned}
+V_{\text{A|O}} &= p_{\text{A}} + (1-p_{\text{A}}) (1-p_{\text{B}}) V_{\text{A|O}} \\
+V_{\text{A|O}} &= \frac{p_{\text{A}}}{1 - (1-p_{\text{A}}) (1-p_{\text{B}})}
+\end{aligned}
+$$
+
+Let's plug in some numbers. Suppose Team A scores a possession at $90\%$ and Team B scores a possession at $80\%$.
+
+$$
+\begin{aligned}
+V_{\text{A|O}} &= \frac{0.9}{1 - (1-0.9) (1-0.8)} \\
+V_{\text{A|O}} &= 91.837\% \\
+\\
+V_{\text{A|D}} &= (1-0.8) 0.91837 \\
+V_{\text{A|D}} &= 18.367\%
+\end{aligned}
+$$
+
+As you'd expect, the odds of Team A _eventually_ scoring with possession ($91.837\%$) are a bit higher then just immediately scoring ($90\%$).  And the odds of Team A _eventually_ breaking ($18.367\%$) are lower then just the odds that Team B turns it over ($20\%$).
+
+| Hold table |
+|:---|
+| ![](images/eventual-score.svg) |
+| The odds of an offensive hold. As teams become less efficient, especially if the defends can't score, hold probability goes way up. |
+
+| Break table |
+|:---|
+| ![](images/eventual-break.svg) |
+| The odds of a defensive break. |
+
+#### Complete game efficiency
+
+The per-point solution makes it easy to extend to complete game models.
+
+Given the standard game rules of:
+
+- Game to 15, halftime at 8
+- Flip to decide who starts on offense, loser starts on offense after half
+- Turnover swaps possession
+- Points continue until one team scores, scorer starts the next point on defense
+
+We can simulate millions of games to map out a matrix of game outcomes.
+
+| Win matrix |
+|:---|
+| ![](images/matrix_win_pct.svg) |
+| When per-possession scoring efficiency is identical, along the diagonal, the odds of winning are equal.  As $p_{\text{A}} > p_{\text{B}}$, the odds tilt dramatically in favor of Team A. |
+
+fixme
 
 ### The flip
 
@@ -148,7 +216,7 @@ $$
 Clearly, $p_{\text{same}} = 0.5 + 2 \varepsilon^2 > 50\%$, so always call ***same***, but don't expect a noticeable bump since the benefit is a meager $2 \varepsilon^2$. Even a huge bias of 10% (so 60% heads / 40% tails) is only 52% same vs 48% different.
 
 | Always call ***same*** |
-|:---:|
+|:---|
 | ![](images/p_same_vs_bias.svg) |
 | Calling ***same*** is always in your favor, since the curve is $> 50\%$ for all values of bias, $\varepsilon$. When the bias is low (near zero), the advantage is quite small. |
 

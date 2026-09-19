@@ -1,0 +1,54 @@
+/* Color-only overrides. Appended after epub.css, and only for the color EPUB --
+ * see COLOR_STYLESHEET in md2epub.py. epub.css alone is what has to stay
+ * achromatic-safe, because it is the only stylesheet the `bw` edition ships;
+ * this file exists so the color edition is not gray by omission.
+ *
+ * Three things carry the book's actual hue in the Typst pipeline -- a
+ * cross-reference link, a blockquote's rule, and a callout box -- everywhere
+ * else (a subtitle, a dedication, a quote's source line) is a muted gray in
+ * *both* the color and the bw PDF, so epub.css's grays for those are left
+ * alone here rather than restated.
+ *
+ * The values are not chosen independently: `#1d6fb8` is helpers.typ's
+ * `color-palette.primary`, and the box colors and their lightened fills are
+ * bookly's own (obook-custom-box in the bookly package) -- `color` for
+ * info/tip/warning is rgb(29,144,208)/rgb(0,166,81)/orange, and the fill is
+ * that color mixed 85% toward white (`color.lighten(85%)`, which CSS has no
+ * equivalent for, so it is computed once here rather than at build time).
+ */
+
+a[href^="#"],
+a[href*=".xhtml#"] {
+  color: #1d6fb8;
+}
+
+blockquote {
+  border-left-color: #1d6fb8;
+}
+
+.info-box {
+  background-color: #ddeef8;
+  border-left-color: #1d90d0;
+}
+
+.tip-box {
+  background-color: #d9f2e5;
+  border-left-color: #00a651;
+}
+
+.warning-box {
+  background-color: #ffeddd;
+  border-left-color: #ff851b;
+}
+
+.info-box::before {
+  color: #1d90d0;
+}
+
+.tip-box::before {
+  color: #00a651;
+}
+
+.warning-box::before {
+  color: #ff851b;
+}

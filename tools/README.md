@@ -8,7 +8,7 @@ written in.
 |:--|:--|
 | **`common.py`** | what both builders need: pandoc, the book's metadata, front matter, image desaturation, the master's chapter list, and the conventions the two editions must agree about. |
 | **`md2typst.py`** | the Markdown → Typst translator, the only thing standing between `chapters/*.md` and a compiled book. `build.sh` calls it as its first step. |
-| **`md2epub.py`** | the Markdown → EPUB builder. Same sources, no Typst. |
+| **`md2epub.py`** | the Markdown → EPUB builder. Same sources, no Typst; `--variant color` or `bw`, same split as the PDFs. |
 | **`grayimages.py`** | mirrors `chapters/images/` into `build/images-bw/`, desaturated, for the achromatic PDF. |
 | **`inkcheck.py`** | reads a finished PDF and fails on any ink that is not gray. The release gate's last word. |
 | **`lint.py`** | checks the markdown for mistakes that are invisible in the source. Run on every build, advisory; `./build.sh lint` gates. |
@@ -76,16 +76,24 @@ the last row as the caption:
 
 ```markdown
 | Always call "same"                                |
-|:-------------------------------------------------:|
+|:---------------------------------------------------|
 | ![](images/p_same_vs_bias.svg)                    |
 | Calling "same" is always in your favor. ...       |
 ```
 
-The header becomes the short caption bookly shows in the list of figures, and the
-remaining row the long caption under the figure. Ordinary one-column tables are
-left alone — the shape only counts as a figure when one of its rows holds nothing
-but an image. Width is 90% of the measure by default; override one figure with
-`{width=40%}` on its image.
+Left-aligned (`:---`), not centered, matching the built editions' own caption
+alignment — but only as a courtesy to a plain-markdown reader (GitHub, an
+editor preview): the column's alignment marker is parsed and then never read
+again. `figure_parts` (common.py) counts columns, not their alignment, so both
+builders lay the figure out themselves regardless of what the source table says.
+
+The header becomes the short caption: a bold title above the long caption under
+the figure, and the title alone in `#listoffigures` (`fig-caption`, helpers.typ
+— bookly's own `ls-caption` shows only the long one under the figure, which
+this book's figures do not use for exactly that reason). Ordinary one-column
+tables are left alone — the shape only counts as a figure when one of its rows
+holds nothing but an image. Width is 90% of the measure by default; override
+one figure with `{width=40%}` on its image.
 
 The label comes from a deliberate `{#fig:name}` if there is one, and otherwise from
 the image's file stem, which is why two figures built from one image file collide
@@ -221,14 +229,15 @@ markdown reading.
 
 ## Escape hatch to raw Typst
 
-Anything bookly can do is reachable from a fenced block, which is how you get short
-captions, subfigures and sidenotes:
+Anything bookly can do is reachable from a fenced block, which is how you get
+subfigures and sidenotes -- or a figure's two captions, the same way the
+one-column-table convention itself does it (`fig-caption`, helpers.typ):
 
 ````markdown
 ```{=typst}
 #figure(
   image("/chapters/images/field.svg", width: 70%),
-  caption: [#ls-caption([The long caption.], [Short one for the figure list.])],
+  caption: [#fig-caption([The long caption.], [Short one for the figure list.])],
 ) <fig:field>
 ```
 ````
@@ -282,8 +291,9 @@ another in the EPUB, and a fact about the book that is stored twice.
   `#part(...)`, and an anchored pattern used to drop those chapters out of the EPUB
   with nothing said.
 - **Front matter** — `parse_front_matter()`, which *both* builders must call.
-- **Images** — `grayscale_svg()`, `gray_raster()` and `gray_copy()`, because the
-  `bw` PDF and the EPUB have to mean the same thing by "gray".
+- **Images** — `grayscale_svg()`, `gray_embedded_rasters()`, `gray_raster()` and
+  `gray_copy()`, because the `bw` PDF and the `bw` EPUB have to mean the same
+  thing by "gray".
 - **Conventions** — `figure_parts()`, `split_attribution()`, and `anchor_map()` with
   the `check_anchors()` both builders gate on.
 
@@ -492,7 +502,8 @@ chapters and writes EPUB directly.
 
 ```sh
 tools/md2epub.py                                   # -> out/ultimate-treatise.epub
-tools/md2epub.py --date 2026-08-19 --cover build/cover.png --output /tmp/x.epub
+tools/md2epub.py --variant bw                       # -> out/ultimate-treatise-bw.epub
+tools/md2epub.py --date 2026-08-19 --cover build/cover/epub-cover-color.png --output /tmp/x.epub
 ```
 
 What it fixes up in between:
@@ -500,8 +511,11 @@ What it fixes up in between:
 - **Figures.** The one-column table convention has to come out as a real
   `<figure>`/`<figcaption>`, not an HTML table. Detection is `common.figure_parts`,
   shared with the Typst path, so the two editions cannot disagree about which tables
-  are figures. The short caption has nowhere to go in an EPUB and is dropped; the
-  long one doubles as the image's alt text, which is what a screen reader announces.
+  are figures. The short caption reaches its own slot on the Figure node, where
+  pandoc's EPUB writer has no template for it and drops it silently -- so it is
+  folded into the visible caption too, bold above the long one, same as the Typst
+  side's `fig-caption` fixes the same gap in bookly's own caption. The long one
+  doubles as the image's alt text, which is what a screen reader announces.
 - **Quotations.** An attributed source becomes a `<div class="quote-source">` inside
   the `<blockquote>`, this edition's answer to Typst's `attribution:`.
 - **Section anchors.** Nothing to fix: every chapter is in one pandoc document, so the
@@ -510,32 +524,42 @@ What it fixes up in between:
   the *book* as its scope here, and with the chapter plus md2typst's survey of the
   others in print. What pandoc will not do is complain about a target nothing answers
   to, and a tap on a dead link does nothing at all, so that fails the build.
-- **Color.** Images go through `common.gray_copy` on the way in and the stylesheet
-  is grays only.
+- **Color.** Two editions, `--variant color` (the default) and `--variant bw`, the
+  same split as the PDFs. `bw` runs every image through `common.gray_copy` and ships
+  `epub.css` alone, which is grays only; `color` copies images through untouched and
+  appends `epub-color.css`, which restates the handful of rules that need the book's
+  actual hue instead of a gray. `variant` is threaded through `transform()`,
+  `figure_from_table()` and `prepare_image()` rather than read from a global, so a
+  test can call either path directly.
 - **Chapter order.** From the master's `#include` lines, so the EPUB and the PDF read
   in the same sequence even when file names sort differently. A chapter the master
   never includes *or imports* stops the build: it is written and not published, and
   neither edition would otherwise have said so. `skip: true` is the way to say that
   is deliberate, and it leaves the chapter out here rather than stubbing it.
-- **Front matter.** The advance-praise page from `chapters/book-praise.md` — the same
-  file the print editions set that page from — and the dedication from the TOML. Each
-  gets a level-1 header so `--split-level=1` gives it its own file; the praise page's
-  header carries real text, the dedication's is empty and hidden by the stylesheet.
+- **Front matter.** The advance-praise page from `chapters/book-praise.md` and the
+  dedication from `chapters/dedication.md` — the same two files the print editions
+  set those pages from. Each gets a level-1 header so `--split-level=1` gives it
+  its own file; the praise page's header carries real text, the dedication's is
+  empty and hidden by the stylesheet.
 - **Identity.** `dc:identifier` is `book_id()`: kebab-case title and author, with a
   quoted nickname dropped, and no version in it. Left to itself pandoc invents a
   fresh `urn:uuid` per build, which makes every rebuild a *different book* to
   anything that reads that field — a reader will not replace v0.1 with v0.2, and a
-  library shelves both.
+  library shelves both. The `bw` edition's identifier gets its own `-bw` suffix on
+  top of `book_id()`, for the same reason in the other direction: without it, a
+  reader's library would treat the two variants as the same book and keep only one.
 - **Cover.** `--cover` is passed through as `--epub-cover-image`. `build.sh` renders
-  `cover.typ` at 300 ppi and hands it over, so the shelf tile is the book's own
-  cover — the same file the print master imports as its title page, which is why the
-  render needs no chapters and cannot be broken by a half-written one. A path that
-  was given and is not there is an error; a coverless EPUB is a blank tile, which is
-  exactly the thing nobody notices.
+  `cover.typ` at 300 ppi, once per variant, and hands over the matching one, so the
+  shelf tile for `--variant bw` is the same art the `bw` PDF's title page uses. A
+  path that was given and is not there is an error; a coverless EPUB is a blank
+  tile, which is exactly the thing nobody notices.
 - **Styling.** `epub.css` holds this edition's rules and is **appended to** pandoc's
   default `epub.css`, not passed as a replacement: `--css` on its own would drop the
   baseline typography for lists, code, tables and headings. Only differences from the
-  default belong in that file.
+  default belong in that file, and only grays — `epub-color.css` is appended after it,
+  last of all, for `--variant color` alone; see that file for the few rules it
+  restates and why. `tools/test.py` checks both files' colors, so a color pasted into
+  the wrong one fails the build rather than a screen.
 - **Typography.** The one deliberate difference between the pipelines: pandoc's
   `smart` extension is **on** here, because there is no render stage to curl quotes.
 - **Media names.** A copied image mirrors its path under `chapters/` rather than
@@ -591,7 +615,14 @@ downstream. It catches what the source-level machinery structurally cannot —
 
 - a color `grayscale_svg` does not know how to fold: `fill="blue"`, `hsl(…)`, a
   named color in a hand-edited SVG
-- a raster that never reached ImageMagick, or reached it and failed
+- a raster that never reached ImageMagick, or reached it and failed — including
+  one baked *into* an SVG, the way matplotlib rasterizes a `pcolormesh` heatmap
+  as a base64 PNG rather than drawing it as paths; `gray_embedded_rasters` folds
+  that case in, but the fallback (magick missing) is exactly this check's job
+- a color emoji or other color glyph sitting in the prose itself. Nothing before
+  this check reads a font's outlines, so `chapters/*.md` looks the same whether
+  the glyph is `❤` or `x` — it is Typst, shaping the page, that decides a color
+  font demands a raster, and only the finished PDF shows it
 - a figure placed by a raw Typst block from outside `chapters/images/`, which the
   `image` wrapper has no gray copy for
 - bookly, or a Typst release, drawing its own chrome in a color the palette was
@@ -612,8 +643,10 @@ colorspaces can be read, that is reported as a failure rather than passed over: 
 means the file stores its objects in a way this check cannot follow, and the check
 needs updating rather than trusting.
 
-There is no EPUB equivalent. Its images go through the same `gray_copy`, but its
-figures stay SVG *text* rather than becoming ink, so there is nothing here to read.
+There is no EPUB equivalent, for either variant. The `bw` EPUB's images go
+through the same `gray_copy`, but its figures stay SVG *text* rather than
+becoming ink, so there is nothing here to read; the color EPUB is not
+achromatic to begin with, so the question does not apply.
 
 ---
 
@@ -711,7 +744,7 @@ render cannot show.
 | Guard | The change it catches |
 |:--|:--|
 | `currentColor` | The hand-authored figures paint in it deliberately, and it is the one paint `grayscale_svg` leaves alone — which is what makes them achromatic for free. Rewritten to `#000` it renders *identically*, so the count of literal colors going up is what gives it away. |
-| gray-able color | Every other paint must stay in a form `grayscale_svg` converts (`#rgb`, `#rrggbb`, `rgb(...)`). A named color or an `hsl()` would reach the `bw` PDF and the EPUB as ink — `inkcheck` catches that at release, this catches it at the edit. |
+| gray-able color | Every other paint must stay in a form `grayscale_svg` converts (`#rgb`, `#rrggbb`, `rgb(...)`). A named color or an `hsl()` would reach the `bw` PDF and the `bw` EPUB as ink — `inkcheck` catches that at release, this catches it at the edit. |
 | sizes | No text size or stroke width may be *rounded to a value the figure did not have*: 0.28 units to 0.3 moves no pixel and changes what a press lays down. A size that merely stops repeating is a folded duplicate or a dropped default, which is allowed and which the render speaks to. |
 | scale | The viewBox width may not move beyond scour's rounding of the fifth significant digit, since every size in the file is relative to it. |
 | geometry | Rendered before and after at 300ppi and compared. Coordinate rounding flips a little antialiasing, so the tolerance is 0.1% of pixels — measured, scour's default precision moves 0.01% and a lossy setting fifty times that. |

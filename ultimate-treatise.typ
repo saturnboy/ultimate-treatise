@@ -69,6 +69,17 @@
 // the wrapper builds.
 #set std.image(width: 90%)
 
+// A figure is authored with two captions -- a short one from the table's header
+// row, a long one from its last (tools/README.md, "Figures") -- and
+// `fig-caption` (helpers.typ) shows both here, title bold above description,
+// and saves the short one alone for #listoffigures. Neither bookly nor Typst's
+// own figure sets an alignment for it, so it falls back to the figure's own
+// centering, the same rule that centers the image above it. A caption reads as
+// body prose, not a piece of art, so it keeps the book's ordinary ragged-right
+// setting instead -- centered suits one short line and looks accidental once
+// the description runs to two or three.
+#show figure.caption: it => align(left, it)
+
 // bookly styles headings, lists and tables but has no rule for `quote`, so a
 // markdown blockquote lands on Typst's default: a symmetric indent that, next to
 // an already-indented text block, reads as a stray paragraph instead of a
@@ -130,6 +141,13 @@
 // The EPUB reads the same markdown, so the two editions cannot drift.
 #import "build/chapters/book-praise.typ": book-praise
 
+// The dedication, for the same reason and by the same mechanism: prose lives
+// with the prose. chapters/dedication.md is plain markdown rather than a flat
+// TOML string precisely so it can run to more than one line -- a hard break
+// (trailing `\`) or a blank line between paragraphs both survive the trip
+// through pandoc and Typst, which a TOML string cannot represent at all.
+#import "build/chapters/dedication.typ": book-dedication
+
 // The blurbs are left-aligned on a narrow measure with the source flush right
 // under each one, which is the convention -- centering six ragged quotes turns
 // the page into a diamond. Everything is luma(), so the achromatic build gets
@@ -181,7 +199,10 @@
 // sitting in the upper third rather than dead center -- optical centering, the
 // same reason the book trim gives the bottom margin more room than the top. It
 // gets a page to itself, so the table of contents is pushed past it.
-#[
+//
+// Guarded on the content being empty, same as the praise page above: deleting
+// chapters/dedication.md's body costs nothing, not even a stray blank page.
+#if book-dedication != [] [
   #set page(header: none, footer: none, numbering: none)
   #set align(center)
   #v(28%)

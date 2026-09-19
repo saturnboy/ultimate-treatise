@@ -20,7 +20,21 @@ If an ultimate player's _relevant_ physical abilities were reduced to a D&D char
 
 The NFL Combine does a decent job of measuring most of these attributes for all incoming NFL draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 tryouts.
 
+### Speed, Quickness, and Hops
+
 Critically, some attributes _can be improved_! You can, in fact, get faster despite what Al Davis said in the quote at the beginning of this section. You can get quicker. You can jump higher. In the end, your biomechanices and plain ole strength-to-weight physics will dominate things like speed, quickness, and hops. Olympic-level track athletes likely bump into those limitations, but you won't...so hit the weights.
+
+### Wingspan, Standing Reach, and Hand Size
+
+Be thankful for what you have, you can't really improve any of these raw measurables.  But, it's on you to compensate.  You know you best.
+
+### "Intelligence"
+
+fixme
+
+### Endurance
+
+Endurance is really the measure of your ability
 
 ### Wide load
 

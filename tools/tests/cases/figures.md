@@ -1,7 +1,7 @@
 # Figures
 
 | Always call "same" |
-|:---:|
+|:---|
 | ![](images/dot.svg) |
 | Calling "same" is always in your favor. |
 

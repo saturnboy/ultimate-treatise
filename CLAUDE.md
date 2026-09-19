@@ -3,30 +3,32 @@
 How this book gets built. The book itself is `README.md`; the translator's manual,
 in full, is `tools/README.md`.
 
-`chapters/*.md` is the prose. Everything else turns those files into four editions
+`chapters/*.md` is the prose. Everything else turns those files into five editions
 of the same book, down two pipelines that share their sources and their metadata:
 
 ```
 chapters/*.md ──pandoc──▶ AST ──transform──▶ typst ──▶ 3 PDFs
-              └─pandoc────────────────────────────────▶ EPUB
+              └─pandoc────────────────────────────────▶ 2 EPUBs
 ```
 
 ## Dependencies
 
 ```sh
-brew install typst pandoc imagemagick
+brew install typst pandoc imagemagick uv
 ```
 
 Python is stdlib-only on the system `python3` (3.9 — no `tomllib`, no f-string
 `=`, no `match`). There is no venv, no lockfile, nothing to pip install. Keep it
 that way: a new third-party import is a change to how the book is built, not a
-convenience.
+convenience. `cover/` is the one exception — its own `uv` project, shelled out to
+rather than imported, the same way `pandoc` and `typst` are.
 
 | Tool | What needs it |
 |:--|:--|
-| `typst` | the three PDFs, and the EPUB's cover render |
+| `typst` | the three PDFs, and each EPUB's cover render |
 | `pandoc` | every edition — it reads the markdown for both pipelines |
 | `imagemagick` | desaturating photographs for the achromatic editions |
+| `uv` | drawing the cover art (`cover/cover.py`), for every edition |
 | `python3` | everything in `tools/` |
 
 `scour` (`brew install scour`) is the one optional tool: `tools/fixsvg.py`, the
@@ -41,9 +43,9 @@ convenience.
 ./build.sh          # color PDF -- the default
 ./build.sh bw       # achromatic PDF
 ./build.sh book     # 7x10 print trim
-./build.sh epub     # reflowable EPUB
-./build.sh all      # all four, sharing one build date
-./build.sh release  # all four, gated: strict lint, tests, clean tree, ink check
+./build.sh epub     # reflowable EPUB, color and bw -- out/<book>.epub, out/<book>-bw.epub
+./build.sh all      # all five, sharing one build date
+./build.sh release  # all five, gated: strict lint, tests, clean tree, ink check
 ./build.sh watch    # live rebuild while writing, prose included
 ./build.sh lint     # gating lint; takes --strict
 ./build.sh test     # golden files, unit asserts, Typst compile checks
@@ -64,6 +66,7 @@ cannot drift. Run `test` after touching anything in `tools/`, and read
 ultimate-treatise.typ     book master: styles, front matter, one #include per chapter
 ultimate-treatise.toml    identity: title, subtitle, author, dedication, version
 cover.typ                 the cover -- print title page and EPUB cover image both
+cover/                    the cover *art* -- cover.py draws it, one SVG per trim/palette
 helpers.typ               variant, geometry, palette, identity; shared with chapters
 chapters/*.md             the prose
 chapters/images/          figures referenced from the markdown
@@ -87,7 +90,7 @@ Things that will quietly produce a wrong book if broken.
   A new chapter needs its `#include` added or it is written but not published —
   a lint warning, and a hard error for the EPUB. `skip: true` says it is on purpose.
 - **The book's file-name stem is `SLUG` in `tools/common.py`.** Master, TOML and
-  all four outputs derive from it. `helpers.typ` holds the one copy that cannot be
+  all five outputs derive from it. `helpers.typ` holds the one copy that cannot be
   derived, since Typst's `toml()` needs a literal path, and a test checks them
   against each other.
 - **Both editions must agree.** Anything the two pipelines have to share belongs
@@ -97,10 +100,17 @@ Things that will quietly produce a wrong book if broken.
   edits and places the result under `chapters/images/`. A plot straight out of
   matplotlib is a draft of a figure, not a published one. Do not automate this.
   `/fix-svg` scrubs a figure that has already been placed — it never chooses or
-  places one — and reports what its labels come to at print size.
-- **Achromatic means achromatic.** `bw` and `epub` read a desaturated mirror of
-  the images, not the images. `tools/inkcheck.py` reads the finished PDF at
-  release time and fails on any non-gray ink or any image in a color space.
+  places one — and reports what its labels come to at print size. The cover is the
+  one exception: `cover/cover.py` draws it and `build.sh` (`render_cover`) runs it
+  fresh for every edition, because the cover has no hand-tuned content to disturb —
+  only the trim and palette change, and both come from the variant being built.
+- **Achromatic means achromatic.** `bw` and `bw` EPUB read a desaturated mirror of
+  the images, not the images; `color` and the color EPUB read the images
+  untouched, plus `tools/epub-color.css` for the handful of rules that carry the
+  book's actual hue. `tools/inkcheck.py` reads the finished PDF at release time
+  and fails on any non-gray ink or any image in a color space; `tools/test.py`
+  reads `tools/epub.css` itself the same way, since a PDF-reading check has
+  nothing to read there.
 
 ## Conventions the translator implements
 
@@ -117,9 +127,9 @@ of this belong.
 - **Attributed quotes** — a blockquote whose last paragraph is `--- Name`.
 - **Section anchors** — a cross-reference is a plain markdown link to the target
   heading's slug: `[Huck it or work it?](#huck-or-not)` against `### Huck or not?`.
-  All four readings resolve it on their own; a chapter's own title is not one (that is
+  All five readings resolve it on their own; a chapter's own title is not one (that is
   `label:`), and all three checkers fail on a target no heading answers to. An anchor
-  may point into another chapter, which the PDFs and the EPUB resolve and GitHub
+  may point into another chapter, which the PDFs and the EPUBs resolve and GitHub
   cannot — `lint` says so as a `cross-chapter` note that fails nothing. md2typst
   surveys every chapter before translating any, since the label a chapter has to keep
   can be justified by another chapter's prose.

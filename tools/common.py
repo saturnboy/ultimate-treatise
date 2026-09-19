@@ -21,6 +21,7 @@ about which tables are figures; sharing the construction would be nonsense.
 Stdlib only, so it runs under the system python with no venv.
 """
 
+import base64
 import difflib
 import re
 import shutil
@@ -51,7 +52,10 @@ OUT_DIR = ROOT / "out"
 MASTER = ROOT / f"{SLUG}.typ"
 HELPERS = ROOT / "helpers.typ"
 BOOK_FILE = ROOT / f"{SLUG}.toml"
+# The canonical color edition keeps the bare name, same convention as the PDFs
+# (pdf_for in build.sh) -- the achromatic edition is the one that says so.
 EPUB_OUT = OUT_DIR / f"{SLUG}.epub"
+EPUB_BW_OUT = OUT_DIR / f"{SLUG}-bw.epub"
 
 
 class BuildError(Exception):
@@ -96,7 +100,7 @@ def pandoc(args, stdin=None):
 # 3.9 and has no tomllib, and the alternative -- a dependency, a venv, a lockfile
 # -- costs more than this file is worth. Same bargain parse_front_matter makes
 # about YAML. Anything it cannot read is an error, never a silent default.
-BOOK_KEYS = ("title", "subtitle", "author", "dedication", "version")
+BOOK_KEYS = ("title", "subtitle", "author", "version")
 
 BOOK_LINE = re.compile(r'^([A-Za-z][A-Za-z0-9_-]*)\s*=\s*"(.*)"$')
 
@@ -304,9 +308,13 @@ def cell_inlines(blocks):
 # and the last row as the caption.
 #
 #   | Always call "same"                                |
-#   |:-------------------------------------------------:|
+#   |:---------------------------------------------------|
 #   | ![](images/p_same_vs_bias.svg)                    |
 #   | Calling "same" is always in your favor. ...       |
+#
+# Left-aligned there only as a courtesy to a plain-markdown reader: `len(colspecs)`
+# below is the only thing read off the column, never its alignment, so a table
+# written `:---:` is still a figure and still comes out laid out the same.
 #
 # The header becomes the short caption bookly shows in the figure list, and the
 # remaining row the long caption under the figure. Ordinary one-column tables are
@@ -635,24 +643,38 @@ def split_attribution(blocks):
 # =============================================================================
 #  Images
 # =============================================================================
-# Two editions of this book are black and white -- the `bw` PDF and the EPUB --
-# and a figure is the one thing on the page the palette cannot reach. A
+# Two editions of this book are black and white -- the `bw` PDF and the `bw`
+# EPUB -- and a figure is the one thing on the page the palette cannot reach. A
 # matplotlib plot comes out in matplotlib's blues, and a blue line in an
 # otherwise achromatic PDF puts a color plate back on the press for one figure.
 #
 # So the images are desaturated on the way in, by whichever route the edition
 # takes: tools/grayimages.py mirrors chapters/images/ into build/images-bw/ for
-# the `bw` PDF, and md2epub.py desaturates into its own media tree. Both call
-# gray_copy below, so the two editions cannot disagree about what gray means.
+# the `bw` PDF, and md2epub.py desaturates into its own media tree for the `bw`
+# EPUB (its color counterpart copies the originals through untouched -- see
+# `variant` in md2epub.py). Both call gray_copy below, so the two editions
+# cannot disagree about what gray means.
 #
 # Vectors are rewritten here: an SVG is text, and relative luminance is four
 # lines of arithmetic. A raster is not, so `magick -colorspace Gray` does it --
 # ImageMagick is a documented dependency (README, "Installing"). When it is not
 # installed the file is copied through and the build says so once, rather than a
 # color photograph reaching a black-and-white book in silence.
+#
+# A figure can carry a raster *inside* the vector, too: matplotlib rasterizes
+# some artists straight into the SVG as a base64 PNG -- a `pcolormesh` heatmap,
+# say -- rather than drawing them as paths, because a few thousand tiny colored
+# cells as vector paths would bloat the file for nothing a reader could see.
+# grayscale_svg's regex is over `fill`/`stroke` attributes and never sees that
+# color at all: it is pixels, not markup. gray_embedded_rasters below is the
+# same `-colorspace Gray` gray_raster uses, piped through stdin/stdout instead
+# of a temp file, so it can run once per embedded image without touching disk.
 
 HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 RGB = re.compile(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+DATA_URI = re.compile(
+    r'((?:xlink:href|href)=")data:image/(png|jpe?g);base64,([A-Za-z0-9+/=\s]+)(")'
+)
 
 VECTOR = ".svg"
 
@@ -682,6 +704,62 @@ def grayscale_svg(text):
     return RGB.sub(rgb_sub, HEX.sub(hex_sub, text))
 
 
+def _warn_no_magick(what):
+    global _warned_no_magick
+    if not _warned_no_magick:
+        _warned_no_magick = True
+        print(
+            f"  warning: magick not found, so rasters stay in color: {what}\n"
+            "           install it with `brew install imagemagick`",
+            file=sys.stderr,
+        )
+
+
+def gray_bytes(data, fmt):
+    """Desaturate one in-memory raster with ImageMagick; None if it cannot be.
+
+    `fmt:-` on both ends tells magick the format without a file extension to
+    read it from, which is the point: the caller has bytes already decoded out
+    of a data URI, not a path.
+    """
+    if shutil.which("magick") is None:
+        _warn_no_magick("an embedded raster")
+        return None
+    proc = subprocess.run(
+        ["magick", f"{fmt}:-", "-colorspace", "Gray", f"{fmt}:-"],
+        input=data,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise BuildError(
+            f"magick failed on an embedded {fmt} image:\n"
+            f"{proc.stderr.decode(errors='replace').strip()}"
+        )
+    return proc.stdout
+
+
+def gray_embedded_rasters(text):
+    """Desaturate every base64 raster embedded in an SVG.
+
+    Returns (text, ok): ok is False when a raster was found but ImageMagick is
+    missing, matching gray_raster's contract, so the caller can report an image
+    that reached the build in color rather than say so and be wrong.
+    """
+    ok = True
+
+    def sub(match):
+        nonlocal ok
+        prefix, fmt, b64, suffix = match.groups()
+        grayed = gray_bytes(base64.b64decode(b64), fmt)
+        if grayed is None:
+            ok = False
+            return match.group(0)
+        encoded = base64.b64encode(grayed).decode("ascii")
+        return f"{prefix}data:image/{fmt};base64,{encoded}{suffix}"
+
+    return DATA_URI.sub(sub, text), ok
+
+
 def gray_raster(src, dest):
     """Desaturate a raster with ImageMagick. False if it is not installed.
 
@@ -689,16 +767,8 @@ def gray_raster(src, dest):
     result is gray to anything that reads it -- Typst embedding the JPEG, or an
     EPUB reader on a screen that has never heard of a color plate.
     """
-    global _warned_no_magick
     if shutil.which("magick") is None:
-        if not _warned_no_magick:
-            _warned_no_magick = True
-            print(
-                f"  warning: magick not found, so rasters stay in color: "
-                f"{show(src)}\n"
-                "           install it with `brew install imagemagick`",
-                file=sys.stderr,
-            )
+        _warn_no_magick(show(src))
         return False
     proc = subprocess.run(
         ["magick", str(src), "-colorspace", "Gray", str(dest)],
@@ -719,8 +789,9 @@ def gray_copy(src, dest):
     """
     dest.parent.mkdir(parents=True, exist_ok=True)
     if src.suffix.lower() == VECTOR:
-        dest.write_text(grayscale_svg(src.read_text(encoding="utf-8")), encoding="utf-8")
-        return True
+        text, ok = gray_embedded_rasters(grayscale_svg(src.read_text(encoding="utf-8")))
+        dest.write_text(text, encoding="utf-8")
+        return ok
     if gray_raster(src, dest):
         return True
     shutil.copy2(src, dest)

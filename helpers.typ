@@ -28,26 +28,27 @@
 // =============================================================================
 //  The book's identity
 // =============================================================================
-// Title, subtitle, author, dedication and version live in ultimate-treatise.toml,
-// which tools/md2epub.py reads too -- one file, two languages, no drift. They sit
-// here rather than in the master because the master is not the only Typst file
-// that needs them: cover.typ sets the cover from them, and a chapter could
-// reasonably reach for the title in a `{=typst}` block. `toml` resolves relative
-// to this file.
+// Title, subtitle, author and version live in ultimate-treatise.toml, which
+// tools/md2epub.py reads too -- one file, two languages, no drift. They sit here
+// rather than in the master because the master is not the only Typst file that
+// needs them: cover.typ sets the cover from them, and a chapter could reasonably
+// reach for the title in a `{=typst}` block. `toml` resolves relative to this
+// file. The dedication is not among them: it is prose, long enough to want
+// multiple lines, so it lives in chapters/dedication.md like a chapter does and
+// reaches the master the same way book-praise.md does, by `#import`.
 //
 // The file name below is the one copy of the book's stem that cannot be derived:
 // Typst's `toml()` loads at compile time and needs a literal path, so it cannot
 // ask tools/common.py, where SLUG lives and where every other name comes from.
 // tools/test.py checks the two against each other.
 //
-// The curly quotes in the author and the dedication are written out literally in
-// the TOML: these are strings, not markup, so Typst's smartquotes never fire on
-// them and what is there is what prints.
+// The curly quotes in the author are written out literally in the TOML: this is
+// a string, not markup, so Typst's smartquotes never fire on it and what is
+// there is what prints.
 #let book = toml("ultimate-treatise.toml")
 #let book-title = book.title
 #let book-subtitle = book.subtitle
 #let book-author = book.author
-#let book-dedication = book.dedication
 #let book-version = book.version
 
 // The build date, as "August 9, 2026". build.sh passes the day in as
@@ -207,6 +208,22 @@
 }
 
 #let image(path, ..args) = std.image(image-path(path), ..args)
+
+// A figure's title (the markdown table's header row, tools/README.md "Figures")
+// never reaches a reader next to the image on its own: bookly's `ls-caption`
+// exists so the *same* caption call answers two questions differently --
+// `states.in-outline.get()` is true only while #listoffigures is generating an
+// entry, so a figure's caption can show its short title there and something
+// longer under the image itself. bookly's own answer for "under the image" is
+// the long description alone; this book wants the title too, bold and on its
+// own line above it, so this replaces `ls-caption` rather than wrapping it --
+// the outline branch is copied here unchanged, not delegated, since `ls-caption`
+// has no hook for changing only the other one.
+#let fig-caption(long, short) = context if states.in-outline.get() {
+  short
+} else {
+  [#strong[#short]#linebreak()#long]
+}
 
 // Argument sink for bookly's callout boxes, spread into the call as
 // `#info-box(..box-color)[...]` by the `::: info-box` transform in md2typst.py.

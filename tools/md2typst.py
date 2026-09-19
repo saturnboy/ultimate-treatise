@@ -248,7 +248,7 @@ def figure_from_table(table, srcdir):
 
     if long_run and short_run:
         inlines = (
-            [raw_node(head + "  caption: [#ls-caption([")]
+            [raw_node(head + "  caption: [#fig-caption([")]
             + long_run
             + [raw_node("], [")]
             + short_run

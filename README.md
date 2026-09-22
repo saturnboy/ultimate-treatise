@@ -28,7 +28,8 @@ Read the raw book markdown content:
 
 Also:
 - [Dedication](chapters/dedication.md)
-- [Book Praise](chapters/book-praise.md)
+- [Praise](chapters/book-praise.md)
+- [Recommended Reading](chapters/recommended-reading.md)
 - [Author Blurb](chapters/author-blurb.md)
 
 ## Analysis

@@ -721,8 +721,10 @@ tools/fixsvg.py --no-render-check           # skip the raster comparison
 ```
 
 Runs `scour` over the figures and **refuses any scrub that costs the book something**,
-leaving that file exactly as it was with the reason named. The `/fix-svg` skill runs
-this; `brew install scour` is what it needs, and no edition needs it to build.
+leaving that file exactly as it was with the reason named. It also makes one
+deliberate addition scour would never make on its own: a white `<rect>` the size of
+the viewBox, painted first, in any figure that does not already have one. The `/fix-svg`
+skill runs this; `brew install scour` is what it needs, and no edition needs it to build.
 
 The scrubbing is worth doing because a figure arrives with a lot the book has no use
 for — matplotlib writes an RDF block with a timestamp in it and an id on every group,
@@ -734,6 +736,26 @@ book's own four figures gave up 41%, 44%, 40% and 0.3% of their bytes.
 Scouring runs to a fixed point rather than once — shortening ids frees up shorter ids
 still — so one run leaves a file the next run reports as `already scrubbed`, instead of
 a figure that shows up in every diff.
+
+## The background rect
+
+None of the book's figures have ever painted anything behind themselves — matplotlib
+exports transparent, and the one hand-authored attempt at a fix, a commented-out
+`<rect fill="#eeeeff">` in `p_huck_vs_p_throw_table.svg`, was left that way. It costs
+nothing in a PDF, since Typst's page is white regardless of what the figure draws, but
+an EPUB reader in a dark theme shows its own background straight through a transparent
+SVG, and `currentColor` text and rules — black in both pipelines — disappear into it.
+
+`ensure_background` adds a `fill="#ffffff"` rect sized to the viewBox as the first
+child of `<svg>`, so everything else still lays on top of it, unless `has_background`
+finds a `<rect>` already covering at least 95% of both axes outside any `<defs>` or
+comment — a `<clipPath>`'s rect, sharing the axes' exact bounds, lives in `<defs>` for
+exactly the reason that it must not be mistaken for one. The addition is proved safe
+the same way scour's own changes are: rendered before and after and compared pixel for
+pixel, and reverted rather than written if anything moved. It runs before scouring, not
+folded into scour's own guards, because a deliberate addition and an accidental loss
+are different questions — a figure can gain the rect and still have its scour refused,
+and the report says so as two separate lines.
 
 ## What it refuses to write, and why each check exists
 

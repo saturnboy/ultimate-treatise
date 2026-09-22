@@ -1,3 +1,7 @@
+---
+label: ch:offense
+---
+
 # Offense
 
 ## Efficiency is king?

@@ -229,6 +229,37 @@ def svg_tests():
     check(fixsvg.readability('<svg viewBox="0 0 496 268"><line stroke-width="0"/></svg>')[1] == [],
           "a zero stroke width is an absent rule, not a thin one")
 
+    # -- The background rect, added because a transparent SVG shows a dark EPUB
+    # reader's own background straight through, currentColor text and all --------
+    covered = '<svg viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50" fill="#eee"/></svg>'
+    check(fixsvg.has_background(covered, (0.0, 0.0, 100.0, 50.0)),
+          "an opaque rect over the whole viewBox already counts as a background")
+    clipped = ('<svg viewBox="0 0 100 50"><defs><clipPath id="c">'
+               '<rect x="0" y="0" width="100" height="50"/></clipPath></defs></svg>')
+    check(not fixsvg.has_background(clipped, (0.0, 0.0, 100.0, 50.0)),
+          "a clipPath's rect never paints, so it is not a background")
+    commented = ('<svg viewBox="0 0 100 50">'
+                 '<!--<rect x="0" y="0" width="100" height="50" fill="#eee"/>--></svg>')
+    check(not fixsvg.has_background(commented, (0.0, 0.0, 100.0, 50.0)),
+          "a commented-out rect is the author's note, not a live background")
+    corner = '<svg viewBox="0 0 100 50"><rect x="0" y="0" width="10" height="10" fill="#eee"/></svg>'
+    check(not fixsvg.has_background(corner, (0.0, 0.0, 100.0, 50.0)),
+          "a rect over one corner does not cover the figure")
+    none_fill = '<svg viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50" fill="none"/></svg>'
+    check(not fixsvg.has_background(none_fill, (0.0, 0.0, 100.0, 50.0)),
+          "fill=none paints nothing, background or not")
+
+    bare = '<svg viewBox="0 0.5 100.25 50">line here</svg>'
+    added = fixsvg.ensure_background(bare)
+    expected_rect = '<rect x="0" y="0.5" width="100.25" height="50" fill="%s"/>' % fixsvg.BACKGROUND_FILL
+    check(expected_rect in added, f"the rect reuses the viewBox's own numbers, unrounded: {added}")
+    check(added.index("<rect") < added.index("line here"),
+          "painted first, so everything else lays on top of it")
+    check(fixsvg.ensure_background(added) == added,
+          "a figure that already has the rect is left alone the second time")
+    check(fixsvg.ensure_background("<svg>no viewBox</svg>") == "<svg>no viewBox</svg>",
+          "no viewBox means no rect can be sized, so nothing is added")
+
 
 def header(level, ident, text):
     return {"t": "Header", "c": [level, [ident, [], []], str_run(text)]}

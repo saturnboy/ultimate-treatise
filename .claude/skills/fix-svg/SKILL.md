@@ -1,6 +1,6 @@
 ---
 name: fix-svg
-description: Scrub and shrink the book's SVG figures in chapters/images/ with scour, keeping currentColor, the achromatic editions' colors, and the rendered text and rule sizes intact. Use after exporting a figure from a notebook or editing one in Inkscape, or to check that a figure's labels are still readable at the size the book prints it.
+description: Scrub and shrink the book's SVG figures in chapters/images/ with scour, keeping currentColor, the achromatic editions' colors, and the rendered text and rule sizes intact, and add a white background rect to any figure that paints on nothing. Use after exporting a figure from a notebook or editing one in Inkscape, or to check that a figure's labels are still readable at the size the book prints it.
 ---
 
 # fix-svg
@@ -12,10 +12,12 @@ block with a timestamp in it and an id on every group, Inkscape adds its own nam
 a `sodipodi:namedview`, and every paint twice -- once as an attribute and again inside
 `style`. It is the same file every edition embeds, one way or another, so that weight
 is in both EPUBs a reader downloads, and the timestamp makes a re-export look like a
-change when it is not.
+change when it is not. It also arrives with nothing painted behind it: fine in a PDF,
+since Typst's page is white regardless, but an EPUB reader in a dark theme shows its
+own background straight through, and `currentColor` text and rules go with it.
 
-`scour` does the scrubbing well. What it cannot know is what this book needs kept,
-which is why there is a wrapper.
+`scour` does the scrubbing well. What it cannot know is what this book needs kept, or
+that a background belongs there at all, which is why there is a wrapper.
 
 ## Run it
 
@@ -67,6 +69,22 @@ what a screen reader announces), `--enable-viewboxing` (both pipelines size figu
 themselves), `--set-precision` below scour's default (measured: visibly lossy for 4% of
 the file), and one-line output (these files are hand-edited and reviewed).
 
+## The background rect
+
+Every one of the book's figures used to paint on nothing -- matplotlib exports
+transparent, and the one hand-authored attempt at a fix, a `<rect fill="#eeeeff">`
+commented out in `p_huck_vs_p_throw_table.svg`, was left that way rather than turned
+on. This adds a live `fill="#ffffff"` rect the size of the viewBox, first in the file
+so everything else lays on top of it, to any figure that does not already have some
+opaque shape covering nearly all of it -- a `<clipPath>`'s rect does not count, since it
+lives in `<defs>` and never paints.
+
+It is a deliberate addition, not an optimization, so it is decided once up front and
+proved safe the same way scour's own changes are -- rendered before and after, compared
+pixel for pixel, reverted if anything moved -- rather than folded into the guards below,
+which exist to catch scour changing something by accident. A figure can gain the rect
+and still have its scour refused; the report says both, as two separate lines.
+
 ## The size findings
 
 Every run also reports, per figure, what its smallest text and thinnest rule come to
@@ -81,9 +99,9 @@ scale transform -- so a plot with no `<text>` in it still gets a number.
 
 ## Then
 
-1. Report the per-file savings and pass on the `!!` lines, with the numbers. Do not
-   "fix" a small label by editing the SVG -- say which figure is small, at what size,
-   and that the plot wants re-exporting.
+1. Report the per-file savings, which figures gained a background rect, and pass on
+   the `!!` lines, with the numbers. Do not "fix" a small label by editing the SVG --
+   say which figure is small, at what size, and that the plot wants re-exporting.
 2. If any file was kept back, quote the reason. That is a finding about the figure, not
    a problem with the tool.
 3. Rebuild so the figures can be checked in place: `./build.sh all`. Skip it if nothing

@@ -1,3 +1,7 @@
+---
+label: ch:player-performance
+---
+
 # Player Performance
 
 > "Speed kills. You can't teach speed. Everything else in the game can be taught, but speed is a gift from God."
@@ -18,11 +22,11 @@ If an ultimate player's _relevant_ physical abilities were reduced to a D&D char
 8. Endurance - your gas tank
 9. Width - combo of shoulder width plus ass size plus mass plus attitude
 
-The NFL Combine does a decent job of measuring most of these attributes for all incoming NFL draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 tryouts.
+The NFL Combine does a decent job of measuring most of these attributes for all incoming NFL draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 worlds tryout pool.
 
 ### Speed, Quickness, and Hops
 
-Critically, some attributes _can be improved_! You can, in fact, get faster despite what Al Davis said in the quote at the beginning of this section. You can get quicker. You can jump higher. In the end, your biomechanices and plain ole strength-to-weight physics will dominate things like speed, quickness, and hops. Olympic-level track athletes likely bump into those limitations, but you won't...so hit the weights.
+Critically, some attributes _can be improved_! You can, in fact, get faster despite what Al Davis said in the quote at the beginning of this section. You can get quicker. You can jump higher. In the end, Al Davis is right that your biomechanices and plain ol' strength-to-weight physics eventually dominate things like your top speed, quickness, and hops. But that's not you, your are _not_ an Olympic-level track athlete bumping into limitations...so hit the weights.
 
 ### Wingspan, Standing Reach, and Hand Size
 
@@ -61,7 +65,7 @@ Coaches can provide infinite suggestions, teammates can be stellar examples, but
 
 Think of any elite athlete, they hit the weights, they train, they run, they stretch, they do yoga, they watch film, they recover, they eat right. They do all the things, then they do them all again next season.
 
-### Motivation vs Discipline
+### Motivation vs discipline
 
 > "I'm here to tell you that you're probably gonna find out, as you go out there, that you're not gonna amount to jack squat! You're gonna end up eating a steady diet of government cheese, and living in a van down by the river! Now, young man, what do you want to do with your life?"
 >
@@ -69,14 +73,17 @@ Think of any elite athlete, they hit the weights, they train, they run, they str
 
 Motivation is all about wanting to do a thing, and then doing it. It's all about your willpower. When it's not there, motivation fades, and nothing gets done. Discipline is more about doing a thing whether you want to or not. Beyond discipline is making a habit, like brushing your teeth. You don't really need motivation or discipline to brush your teeth, you just do it.
 
-Say you are lying in bed, staring at the ceiling, thinking about going to the gym to workout, or going to play a round of disc golf, or doing your smelly laundry. Motivation is what you need to summon to get out of bed and get going. Discipline is more like thinking Sunday is always laundry day, so I'm doing it now. Or Monday, Wednesday, and Friday are always gym days with your buddy Clark. 
+Say you are lying in bed, staring at the ceiling, thinking about going to the gym, or playing a round of disc golf, or doing your smelly laundry. Motivation is what you need to get out of bed and get going. Discipline is more like thinking Sunday is always laundry day, so I'm doing it now. Or that Monday, Wednesday, and Friday are always gym days with your buddy C. 
 
 But you don't need to wake up tomorrow with max discipline. Fuck that! Just build a few simple systems for yourself that largely take motivation, willpower, and discipline out of the equation.
 
-1. Phone a friend - The single best discipline avoidance hack is committing to a friend that you do a thing together. It really sucks throwing by yourself, so friends are kinda mandatory for that.
-2. Have a schedule - Next best hack is having a fixed schedule, then even if life really gets in the way on any one day, the schedule repeats, so just do it next week.  Tuesday is leg day, Sunday is laundry day, etc.
-3. Group pact - Even without a commitment or a schedule, you can make a group pact with one or more friends to have a rotating motivator for the group. When someone says, "Let's get some throws in then dinner."  You are a "Yes!" no willpower, no motivation, no scheduling needed.
-4. Small bites - It is ok, and actually a great idea, to start undersized. Just one strength workout a week, just 9 holes, just 5 broad jumps in the parking lot.
+1. **Phone a friend** - The single best discipline hack is committing to a friend that you do a thing together. Then the social pressure makes it very hard to suck out.  Also, throwing by yourself is super lame, so you definitely what to do that with friends.
+2. **Have a schedule** - Next best hack is having a fixed schedule.  Then, even when life really gets in the way on one day, the schedule keeps going tomorrow. Tuesday is leg day, Saturday disc golf tee time is 10am, Sunday is laundry day, etc.
+3. **Group pact** - Even without a commitment or a schedule, you can make a group pact with one or more friends to have a rotating motivator for the group. When someone says, "Let's get some throws in, then dinner."  You are a simple "Yes!" per the pact, no willpower, no motivation, no scheduling needed.
+4. **Small bites** - It is ok, and actually a great idea, to start undersized. Just one strength workout a week, just 9 holes, just 5 broad jumps in the DQ parking lot before you put on your funny hat and serve blizzards for 6 hours.
+5. **Physical Distance** - If you want to be on your phone less at night, don't charge it next to your bed, put it out of reach on the other side of the room.  When you visit Q, and they live next to the disc golf course, do a quick side-trip for 9 holes either before or after. Increase the physical distance for things to don't want to do[^duckworth-grit], decrease physical distance for things to do want to do.
+
+[^duckworth-grit]: "Essentially, use physical distance to create psychological distance,” Duckworth said. “Don’t rely on mental force of will." by Angela Duckworth, author of _Grit: The Power of Passion and Perseverance_ in https://www.washingtonpost.com/lifestyle/2026/09/07/willpower-alone-doesnt-work-heres-what-does-according-an-expert/
 
 ### Have a plan
 

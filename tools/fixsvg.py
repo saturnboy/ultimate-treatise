@@ -319,6 +319,103 @@ def readability(text, width_pt=FIGURE_PT):
     return scale, findings, ", ".join(parts)
 
 
+# A figure with nothing painted behind it renders fine in both PDFs -- Typst's page
+# is white regardless of what the figure does -- but an EPUB reader with a dark theme
+# shows its own background straight through a transparent SVG, and currentColor text
+# and rules, drawn black by both pipelines, disappear into it. None of the book's
+# figures have ever had a background rect: what looks like an attempt, in
+# p_huck_vs_p_throw_table.svg, is a `<rect fill="#eeeeff">` commented out, exactly the
+# author's note --enable-comment-stripping is left off to preserve. This adds a live
+# one, painted white so no dark-mode reader shows through, sized to the viewBox so it
+# covers exactly the figure and nothing more, and inserted first so everything else
+# still lays on top of it.
+BACKGROUND_FILL = "#ffffff"
+
+# A rect need not match the viewBox exactly to count as an existing background --
+# inside a <defs> or a comment it paints nothing at all, and the one attempt this book
+# has on file falls a few units short of two edges. What matters is whether a
+# transparent pixel can still reach a reader, so covering nearly all of both axes
+# counts as covering the figure.
+BACKGROUND_COVERAGE = 0.95
+
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+DEFS_BLOCK = re.compile(r"<defs\b[^>]*>.*?</defs\s*>", re.S)
+RECT = re.compile(r"<rect\b([^>]*)/?>", re.S)
+
+
+def _numeric_attr(attrs, name):
+    match = re.search(r"\b%s\s*=\s*\"\s*([-+\d.eE]+)" % name, attrs)
+    return float(match.group(1)) if match else None
+
+
+def has_background(text, viewbox):
+    """Whether some already-visible <rect> paints behind the whole viewBox.
+
+    Checked outside any <defs> or comment, since neither one puts a pixel on the
+    page -- which is also why matplotlib's own clipPath rects, sharing the axes'
+    exact bounds, do not get mistaken for one: they live inside <defs> for exactly
+    that reason.
+    """
+    if viewbox is None:
+        return True
+    vx, vy, vw, vh = viewbox
+    visible = DEFS_BLOCK.sub("", COMMENT.sub("", text))
+    for match in RECT.finditer(visible):
+        attrs = match.group(1)
+        fill = re.search(r'\bfill\s*=\s*"([^"]*)"', attrs)
+        if fill and fill.group(1).strip().lower() in ("none", "transparent"):
+            continue
+        x = _numeric_attr(attrs, "x") or 0.0
+        y = _numeric_attr(attrs, "y") or 0.0
+        w = _numeric_attr(attrs, "width")
+        h = _numeric_attr(attrs, "height")
+        if not w or not h or w <= 0 or h <= 0:
+            continue
+        cover_x = (min(x + w, vx + vw) - max(x, vx)) / vw
+        cover_y = (min(y + h, vy + vh) - max(y, vy)) / vh
+        if cover_x >= BACKGROUND_COVERAGE and cover_y >= BACKGROUND_COVERAGE:
+            return True
+    return False
+
+
+def ensure_background(text):
+    """Add a white background rect the size of the viewBox, if nothing paints one.
+
+    Inserted right after the root <svg> tag, so it is the first thing drawn. The
+    viewBox's own numbers are reused exactly as written rather than reformatted
+    through float() -- so this cannot itself be the thing that rounds a coordinate.
+    """
+    match = VIEWBOX.search(text)
+    if match is None:
+        return text
+    x, y, w, h = match.groups()
+    if has_background(text, (float(x), float(y), float(w), float(h))):
+        return text
+    open_tag = re.search(r"<svg\b[^>]*>", text, re.S)
+    if open_tag is None:
+        return text
+    rect = '<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>' % (
+        x, y, w, h, BACKGROUND_FILL,
+    )
+    return text[: open_tag.end()] + rect + text[open_tag.end() :]
+
+
+def background_added_safely(original, backed, work, render_check):
+    """False if painting the background rect would move a rendered pixel.
+
+    Should never fire -- both pipelines already put a figure on a white page -- but
+    this is the one change fixsvg makes that is not a pure optimization, so it gets
+    the same render proof the rest of this file insists on rather than an assumption.
+    """
+    if not render_check:
+        return True
+    before, after = work / "bg_before.svg", work / "bg_after.svg"
+    before.write_text(original, encoding="utf-8")
+    after.write_text(backed, encoding="utf-8")
+    moved = pixels_differ(before, after, work)
+    return moved is None or moved <= RENDER_TOLERANCE
+
+
 def scour(path, out):
     """Run scour over one file. Raises BuildError with its complaint if it fails."""
     proc = subprocess.run(
@@ -469,19 +566,35 @@ def guards(original, candidate, work, src, render_check=True):
 def process(src, dry_run=False, render_check=True):
     """Scrub one file, or decline to.
 
-    Returns a dict: `size` and `saved` in bytes, the `problems` that held it back, the
-    size `findings`, and a one-line `summary` of its rendered sizes. A dict rather than
-    a tuple because five positional values is how a caller comes to print the new size
-    as the old one.
+    Returns a dict: `size` and `saved` in bytes, whether a `background_added`, the
+    `problems` that held the scour back, the size `findings`, and a one-line `summary`
+    of its rendered sizes. A dict rather than a tuple because five positional values
+    is how a caller comes to print the new size as the old one.
     """
     original = src.read_text(encoding="utf-8")
-    result = {"size": len(original.encode("utf-8")), "saved": 0}
+    result = {"size": len(original.encode("utf-8")), "saved": 0, "background_added": False}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
 
-        # To a fixed point, then guarded once -- against the original, which is the
+        # Backing the figure is a deliberate addition, not an optimization, so it is
+        # decided once here -- proved safe or reverted -- rather than folded into the
+        # scour guards below, which exist to catch scour changing something by
+        # accident.
+        backed = ensure_background(original)
+        if backed != original:
+            if background_added_safely(original, backed, work, render_check):
+                result["background_added"] = True
+            else:
+                backed = original
+
+        baseline = src
+        if result["background_added"]:
+            baseline = work / "backed.svg"
+            baseline.write_text(backed, encoding="utf-8")
+
+        # To a fixed point, then guarded once -- against `backed`, which is the
         # only comparison that matters no matter how many passes it took to get here.
-        candidate, source = original, src
+        candidate, source = backed, baseline
         for number in range(MAX_PASSES):
             step = work / ("pass%d.svg" % number)
             # scour does not always leave a trailing newline, and these are text files
@@ -493,16 +606,16 @@ def process(src, dry_run=False, render_check=True):
             candidate, source = text, step
         (work / "candidate.svg").write_text(candidate, encoding="utf-8")
 
-        saved = result["size"] - len(candidate.encode("utf-8"))
+        saved = len(backed.encode("utf-8")) - len(candidate.encode("utf-8"))
         if saved <= 0:
             # Nothing to gain, so nothing to risk, and nothing to check either.
             result["problems"] = []
-            final = original
+            final = backed
         else:
             result["problems"] = guards(
-                original, candidate, work, src, render_check=render_check
+                backed, candidate, work, baseline, render_check=render_check
             )
-            final = original if result["problems"] else candidate
+            final = backed if result["problems"] else candidate
             result["saved"] = 0 if result["problems"] else saved
 
         if final != original and not dry_run:
@@ -548,7 +661,7 @@ def main():
     if not sources:
         sys.exit(f"no SVGs found under {show(IMAGE_DIR)}")
 
-    total, changed, refused, flagged = 0, 0, 0, 0
+    total, changed, refused, flagged, backed = 0, 0, 0, 0, 0
     for src in sources:
         if not src.is_file():
             sys.exit(f"no such file: {show(src)}")
@@ -561,18 +674,30 @@ def main():
             refused += 1
             continue
 
-        size, saved = result["size"], result["saved"]
+        size, saved, added_bg = result["size"], result["saved"], result["background_added"]
+        # Background and scour are two independent verdicts on the same file --
+        # scour's guards catch what scour did to it, and say nothing about the
+        # background this tool decided on its own. A file can gain the rect and
+        # still have its scour refused, so each is reported and counted separately
+        # rather than one "kept" line hiding that the other happened.
+        if added_bg:
+            backed += 1
+            changed += 1
+            verb = "would add" if args.dry_run else "added"
+            print(f"  ok {show(src)} -- {verb} a background rect")
+
         if result["problems"]:
             refused += 1
             print(f"kept {show(src)} -- left alone, because scouring it would have:")
             for problem in result["problems"]:
                 print(f"       {problem}")
         elif saved:
-            changed += 1
+            if not added_bg:
+                changed += 1
             total += saved
             verb = "would save" if args.dry_run else "saved"
             print(f"  ok {show(src)} -- {verb} {saved:,} of {size:,} bytes ({saved * 100 // size}%)")
-        else:
+        elif not added_bg:
             print(f"  ok {show(src)} -- already scrubbed")
 
         if result["summary"]:
@@ -582,6 +707,8 @@ def main():
             print(f"  !! {show(src)}: {finding}")
 
     tally = f"{changed} changed, {refused} kept back, {flagged} size finding(s) in {len(sources)} file(s)"
+    if backed:
+        tally += f"; {backed} background rect(s) added"
     if total:
         tally += f"; {total:,} bytes"
     print(f"\n  {tally}")

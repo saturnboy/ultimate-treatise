@@ -103,8 +103,8 @@ figcaption {
   text-align: left;
 }
 
-/* Mirrors the PDF's dedication page: italic, gray, and set apart from the body.
- * The empty <h1> exists only to make pandoc give the dedication its own file
+/* Mirrors the PDF's dedication page: gray, and set apart from the body. The
+ * empty <h1> exists only to make pandoc give the dedication its own file
  * (see dedication_blocks in md2epub.py), so it must not take up space. */
 #dedication > h1 {
   display: none;
@@ -113,7 +113,6 @@ figcaption {
 .dedication {
   margin: 4em 1em;
   text-align: center;
-  font-style: italic;
   color: #404040;
 }
 

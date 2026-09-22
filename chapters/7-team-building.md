@@ -1,20 +1,44 @@
+---
+label: ch:team-building
+---
+
 # Team Building
 
+Really hard to win by yourself, you need a team.
+
 ## In group, out group
+
+> "I need your help. I can't tell you what it is, you can never ask me about it later, and we're gonna hurt some people."
+> "...Whose car are we gonna take?"
+>
+> -- Ben Affleck as Doug MacRay, Jeremy Renner as James "Jem" Coughlin, _The Town_
 
 Your team is **your** group. Be team first. You are actively and intentionally biased towards your team. This is good. This is great. This is the best part of team sports. A big part of team building is developing this bias.
 
 Demonstrating your own bias towards your teammates is an easy lead-by-example win for anyone on the team to contribute to building the best team. Be free with compliments, and outwardly show your team love, but don't glaze shitty play or shitty behavior. Same thing off the field, build the love and trust that will power the team today and into the future.
 
-A little bit of everyone else is "other" is good too. Be biased! They don't throw as well as us, they don't defend like we defend, they are smelly, that hat is stupid, gloves are dumb. Try to avoid hating your opponent, some players and teams have earned it, and deserve it, but hate is too strong an emotion, and costs too much energy, to wield regularly.
+A little bit of "everyone else is other" is good too. Be biased! They don't throw as well as us, they don't defend like we defend, they are smelly, that hat is stupid, gloves are dumb. Try to avoid hating your opponent, some players and teams have earned it, and deserve it, but hate is too strong an emotion, and costs too much energy, to wield regularly.
 
-## Building team culture
+## Culture
 
 Team culture is the fusion of the principles and beliefs of individual team members, with an overall team philosophy. You need both, always. 
 
-Nicknames, sayings, team memes, catch phrases
+### Nicknames and catch phrases
 
-## Building a legacy
+fixme
+
+### Sayings and team memes
+
+fixme
+
+### Culture Reset
+
+Sometimes you need a reset. Sometimes you get a forced reset even if you don't want it, when, for example, half the team graduates, or the head coach retires, or a block of players defect to another team.
+
+No magic fix. Just do the work. Rebuild the team culture practice by practice, game by game. Great opportunity to sprinkle in something new, or address previous culture issues.
+
+
+## Legacy
 
 fixme
 
@@ -24,7 +48,9 @@ fixme
 
 ## Alumni
 
-fixme
+Cultivate an amazing alumni network. Have alumni back to practice and games frequently. They love the team. They know the culture. They’ll help the team with whatever. Don’t disrespect them with a financial beg letter as your first communication. A single post-tournament summary Insta story is not quality alumni-facing communication.
+
+College alumni is easy, because people graduate and eligibility ends, but alumni is not only a college-only thing.
 
 ## Branding
 

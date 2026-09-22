@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="449.55" height="260.03" version="1.1" viewBox="-10 -10 449.55 260.03" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <rect x="-10" y="-10" width="449.55" height="260.03" fill="#fff"/>
  <!--<rect x="0" y="0" width="496" height="268" fill="#eeeeff" />-->
  <defs>
-  <pattern id="a" xlink:href="#b" patternTransform="rotate(45 -9.326 -70.314)"/>
+  <pattern id="a" patternTransform="rotate(45 -9.326 -70.314)" xlink:href="#b"/>
   <!-- 6-unit tile, the line through its middle so it meets across tile edges;
        rotate(45) turns the horizontal into a top-left-to-bottom-right diagonal. -->
   <pattern id="b" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">

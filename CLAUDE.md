@@ -74,6 +74,13 @@ tools/                    the build -- see tools/README.md
 build/ out/               generated; gitignored
 ```
 
+## Notebooks
+
+Six sibling folders (`huck-sim`, `game-sim`, `ufa-stats`, `the-flip`,
+`throw-sim`, `break-sim`) are standalone `uv` projects with a Jupyter
+notebook each, producing the figures under `chapters/images/`; `cover/` is
+not one (no notebook). Never hand-edit a `.ipynb`.
+
 ## Invariants
 
 Things that will quietly produce a wrong book if broken.

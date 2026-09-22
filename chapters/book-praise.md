@@ -4,7 +4,7 @@ export: book-praise
 
 > "I ❤️ Math. A must read."
 >
-> --- Justin
+> --- Justin "Who praises their own book? Loser!" Shacklette
 
 > "Your praise here!"
 >

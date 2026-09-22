@@ -195,10 +195,11 @@
   #pagebreak(weak: true)
 ]
 
-// A dedication is set by convention: no heading, no page number, italic, and
-// sitting in the upper third rather than dead center -- optical centering, the
-// same reason the book trim gives the bottom margin more room than the top. It
-// gets a page to itself, so the table of contents is pushed past it.
+// A dedication is set by convention: no heading, no page number, and sitting in
+// the upper third rather than dead center -- optical centering, the same reason
+// the book trim gives the bottom margin more room than the top. It gets a page to
+// itself, so the table of contents is pushed past it. Emphasis is the author's --
+// chapters/dedication.md's own markdown, not a style forced on it here.
 //
 // Guarded on the content being empty, same as the praise page above: deleting
 // chapters/dedication.md's body costs nothing, not even a stray blank page.
@@ -206,7 +207,7 @@
   #set page(header: none, footer: none, numbering: none)
   #set align(center)
   #v(28%)
-  #text(size: 1.05em, style: "italic", fill: luma(30%))[#book-dedication]
+  #text(size: 1.05em, fill: luma(30%))[#book-dedication]
   #pagebreak(weak: true)
 ]
 
@@ -236,6 +237,28 @@
 // leaf of the book and, in a bound copy, what a reader turning past the end lands
 // on before the back cover.
 #show: back-matter
+
+// Recommended reading, the back-matter mirror of the advance-praise page:
+// prose lives with the prose, chapters/recommended-reading.md, bound with
+// `export:` and placed by hand here for the same reason the praise page is --
+// no heading in the table of contents, no page number, sitting on its own
+// page right before the author blurb rather than inside the chapter flow.
+#import "build/chapters/recommended-reading.typ": recommended-reading
+
+// Guarded on the content being empty, same as the praise and dedication pages:
+// deleting chapters/recommended-reading.md's body costs nothing, not even a
+// stray blank page.
+#if recommended-reading != [] [
+  #set page(header: none, footer: none, numbering: none)
+  #set align(center)
+  #v(12%)
+  #text(size: 0.85em, tracking: 0.22em, fill: luma(45%))[RECOMMENDED READING]
+  #v(0.7em)
+  #line(length: 20%, stroke: 0.6pt + luma(65%))
+  #v(2em)
+  #text(size: 1.05em, fill: luma(30%))[#recommended-reading]
+  #pagebreak(weak: true)
+]
 
 // The author page: headshot, credit line, and the blurb, all of it prose in
 // chapters/author-blurb.md. `numbered: false` there keeps it out of the chapter

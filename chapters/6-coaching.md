@@ -1,17 +1,42 @@
+---
+label: ch:coaching
+---
+
 # Coaching
 
 Coaching is mostly two things: preparation and tactics.
 
 ## Preparation
 
-fixme
+Preparation is the coaching you do _at practice_ to prepare the team to execute the offensive and defensive game plans. You might prepare for a specific team, you might prepare for specific game situations, and you might even prepare for specific individual players.
+
+### Practice
+
+Common things teams learn at practice:
+
+- The "base" offense & defense - We run a horizontal stack; We run man-to-man, force forehand
+- Pull play offense & defense
+- Endzone offense & defense
+- Zone offense & defense
+
+As those things sink in, and you start getting feedback from how the season is going, you can do more specialized practice:
+
+- How do you run your endzone offense when trapped?
+- How do you recover defensively from weak-side pull play deep help?
+- How to huck off handler-to-handler swing passes?
+
+### Uniqueness
+
+Film study is real, but analytics departments, even for pro ultimate, seem a ways off.  Still, it's worth installing some amount of uniqueness at practice. Maybe a new play, or a new defense, or some new wrinkle, etc. Don't let your past play become a perfect map of your intended future play.
 
 ## Tactics
 
-Tactics, and tactical adjustments, are the coaching you do during the game. Tactics is just a simple two-part algorithm you run again and again as a coach:
+Tactics, and tactical adjustments, are the coaching you do _in realtime_ during the game. Tactics is just a simple two-part algorithm you run again and again as a coach:
 
 1. What are they doing?
 2. How do I counter it?
+
+You do that over and over, every point, every throw, every cut, fake, and pivot.
 
 ### Quick Adjustments
 
@@ -19,18 +44,19 @@ You need to understand what the other team is trying to do on offense and defens
 
 ### Tactical Tips
 
-Coach with Confidence
-: Be confident with your adjustments. Confidence is contagious with the players, so just fake it 'til you make it.
-
-Player Growth
-: Tactical thinking is something players typically come to later in their playing journey. So plenty of opportunities to teach players more about tactical thinking.
-
-Listen
-: The players see and hear things on the field that you just can't from the sidelines. Listen to what they say.
+- **Coach with Confidence** - Be confident with your tractical adjustments. Confidence is contagious with the players, so just fake it 'til you make it.
+- **Player Growth** - Tactical thinking is something players typically come to later in their playing journey. So continue to take every opportunities to teach players more about tactical thinking. You want a team of mini-tacticians out there, adjusting in realtime.
+- **Listen** - The players can see and hear things on the field that you just can't from the sidelines. Listen to what they say.
 
 ### Player vs Player
 
-Part of tactics is winning the player vs player tactical matchup, so getting the right players on the field (sub calling), and adjusting the O line and D line player mixtures. For example, maybe the other team is playing a bit of "small ball" on offense and the defense would benefit from having an extra handler defender out there. Or maybe you go the other way, and intentionally use a worse handler defender on defense, so that you have room for an extra tall downfield cutter on D.
+Part of tactics is making the necessary adjustments to win all 7 player vs player matchups, or at least as many as you can.  A big part of winning every player vs player battle is countering with the right set of players.  So, as coach, you are calling subs, and adjusting the O line and D line player mixtures, to get the right players on the field.
+
+For example, let's say the other team is playing a bit of "small ball" on offense with a gaggle of short and speedy handlers (annoying as shit). As a counter tactic, you might decide to adjust your D line by playing an extra handler defender or two. Alternately, you could counter with a **punishment** D line, let them play their stupid small ball, maybe they score, maybe they don't. You field an intentionally less speedy, but much taller defender on defense. When a turnover eventually happens, it's bombs away, a team-wide "too small" celebration, and everyone singing Skee-Lo "I wish I was a little bit taller, I wish I was a baller, I wish I had a girl who looked good, I would call her."
+
+### Tactical Learnings
+
+When you coach a tactical adjustment, you almost always have a real on-the-field example to reference, so you don't need to walk the player through some theoretical example. Basically, you are relying on the player's memory, rather than their imagination. And mid-game, when it's hot and everyone it tired, memory works _way better_ than imagination. Lastly, memory-based learnings tend to stick way better with individual players.
 
 ## Game Management
 

@@ -152,13 +152,15 @@ figcaption {
   margin: 0;
 }
 
-/* Callout boxes. A `::: info-box` fenced div becomes one of bookly's boxes in the
- * PDF (see BOX_CLASSES in md2typst.py) and a plain <div class="info-box"> here,
- * so this edition has to draw the box itself. bookly tells the three kinds apart
- * by hue, which a gray-only book cannot spend, so the label carries the
- * distinction instead. It is generated because the markdown holds no title text
- * -- bookly supplies its own -- and a reader that ignores ::before still gets the
- * tint and the rule. */
+/* Callout boxes. A ` ```info-box ` fenced code block becomes one of bookly's
+ * boxes in the PDF (see BOX_CLASSES in common.py) and a plain <div
+ * class="info-box"> here -- md2epub.py builds the div itself, since pandoc's
+ * own answer to a CodeBlock is <pre><code>, not this -- so this edition has to
+ * draw the box's look. bookly tells the three kinds apart by hue, which a
+ * gray-only book cannot spend, so the label carries the distinction instead.
+ * It is generated because the markdown holds no title text -- bookly supplies
+ * its own -- and a reader that ignores ::before still gets the tint and the
+ * rule. */
 .info-box,
 .tip-box,
 .warning-box {
@@ -204,3 +206,19 @@ figcaption {
 .warning-box::before {
   content: "Warning";
 }
+
+/* Pull quotes. A ` ```pull-quote ` fenced code block becomes this div (see
+ * PULL_QUOTE_CLASS in common.py) rather than one of the callout boxes above --
+ * no icon, no background, no rule, just the prose set large and centered, the
+ * same helpers.typ's `#pull-quote` draws with no box-color to override. */
+.pull-quote {
+  margin: 1.5em 0;
+  font-size: 2.5em;
+  font-style: italic;
+  text-align: center;
+}
+
+.pull-quote > p {
+  margin: 0;
+}
+

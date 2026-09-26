@@ -76,7 +76,7 @@ fixme
 
 ## Team Management
 
-Some parts of team management land on the coach, or are shared by the coaches and team leadership.
+Some parts of team management land on the coaching staff along, other parts are shared by the coaches and the team leadership.
 
 ### Team Goals
 

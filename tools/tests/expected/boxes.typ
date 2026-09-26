@@ -15,7 +15,6 @@ A tip.
 A warning.
 
 ]
-#block[
-Any other class is left to pandoc.
-
-]
+```python
+Any other language is left as an ordinary code block.
+```

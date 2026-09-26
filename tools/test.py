@@ -99,6 +99,21 @@ def unit_tests():
     check("RawInline" in kinds, "quotes are re-emitted raw so Typst can curl them")
     check(md2typst.typography("plain words") == [common.str_node("plain words")],
           "text with no typography is left as one Str")
+    check(md2typst.expand_str("LaTeX") == [md2typst.raw_node("#latex")],
+          "a bare LaTeX becomes the wordmark, raw")
+    check(md2typst.expand_str("latex gloves") == [common.str_node("latex gloves")],
+          "lowercase latex is not the wordmark")
+    check(md2typst.expand_str("LaTeXish") == [common.str_node("LaTeXish")],
+          "LaTeX inside a longer word is left alone")
+    check(
+        md2typst.expand_str("Typeset with LaTeX, please")
+        == [
+            common.str_node("Typeset with "),
+            md2typst.raw_node("#latex"),
+            common.str_node(", please"),
+        ],
+        "LaTeX mid-sentence keeps the words around it and still gets the wordmark",
+    )
 
     # -- Slugs and image paths -------------------------------------------------
     check(common.slug("p_same_vs_bias") == "p-same-vs-bias", "slug folds underscores")

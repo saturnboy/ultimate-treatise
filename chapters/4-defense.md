@@ -34,14 +34,9 @@ fixme
 
 Let's divide up a turnover into three buckets:
 
-Block
-: To earn a block on the stat sheet, you need your flesh to touch plastic in almost all cases.  Stalling the throw counts.  For cases where a receiver obviously drops it, if you tipped it first, then it's a block.
-
-Drop
-: If the receiver touches plastic inbounds, then a catch is assumed. So not catching anything you touch, is a drop on the stat sheet.
-
-Throwaway
-: All other turnovers are the thrower's fault.
+- **Block** - To earn a block on the stat sheet, you need your flesh to touch plastic in almost all cases.  Stalling the throw counts.  For cases where a receiver obviously drops it, if you tipped it first, then it's a block.
+- **Drop** - If the receiver touches plastic inbounds, then a catch is assumed. So not catching anything you touch, is a drop on the stat sheet.
+- **Throwaway** - All other turnovers are the thrower's fault.
 
 ### Block Patterns
 
@@ -87,6 +82,7 @@ I ignored most of the D call, and forced him in, figuring the best thing for the
 The pull is one nice way for the defense to take initiative over the offense.  An opportunity to _surprise_ them.
 
 ### Good Pull Trajectories
+
 Diagonal IO backhand
 : pull with just a whiff of IO, thrown from one corner to the other corner, then fades back across the end zone. This is a good trajectory because it crosses the field twice.
 

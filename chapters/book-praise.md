@@ -2,7 +2,7 @@
 export: book-praise
 ---
 
-> "I ❤️ Math. A must read."
+> "Moneyball for ultimate. I ❤️ Math. A must read."
 >
 > --- Justin "Who praises their own book? Loser!" Shacklette
 

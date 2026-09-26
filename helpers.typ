@@ -226,7 +226,7 @@
 }
 
 // Argument sink for bookly's callout boxes, spread into the call as
-// `#info-box(..box-color)[...]` by the `::: info-box` transform in md2typst.py.
+// `#info-box(..box-color)[...]` by the ` ```info-box ` transform in md2typst.py.
 //
 // bookly's boxes carry their own hardcoded colors -- blue for info, green for
 // tip, orange for warning -- from the theme rather than from the `colors:`
@@ -236,6 +236,23 @@
 // draws them, one identifying hue per box type.
 #let box-color = if is-bw { (color: palette.primary) } else { (:) }
 
+// A pull quote: a line or two pulled out of the surrounding prose and set
+// large and in italics, with no border, fill, or color -- unlike bookly's
+// boxes, there is no chrome to override for the B&W edition, since plain body
+// text color is already achromatic-safe. It sits in normal document flow
+// (`v` for breathing room, not `place`), at whatever point the
+// ` ```pull-quote ` fence occupies in the chapter's markdown, the same way an
+// info-box does.
+#let pull-quote(body) = {
+  v(3em, weak: true)
+  pad(x: 0.8em,
+    align(center,
+      text(size: 1.5em, style: "italic")[#body]
+    )
+  )
+  v(3em, weak: true)
+}
+
 // The LaTeX wordmark, kicked-up A and dropped E and all. Typst has no built-in
 // for it, so the letters are placed by hand inside a fixed-width box: `place`
 // takes them out of the flow, and the box reserves the 2.55em they occupy so the
@@ -243,7 +260,10 @@
 // which is also the book's body font, so the `set text` only matters if the
 // wordmark is ever used somewhere the font has been changed out from under it.
 //
-// From markdown, reach it with inline raw Typst: `` `#latex`{=typst} ``.
+// From markdown, this is reached automatically: md2typst.py rewrites any plain
+// "LaTeX" in prose to `#latex` (see expand_str there), so writing the word
+// correctly is enough. The raw span, `` `#latex`{=typst} ``, still works too,
+// for the rare case that needs it explicitly.
 #let latex = {
   set text(font: "New Computer Modern")
   box(width: 2.55em, {

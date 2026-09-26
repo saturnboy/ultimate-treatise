@@ -641,6 +641,50 @@ def split_attribution(blocks):
 
 
 # =============================================================================
+#  Callout boxes
+# =============================================================================
+# A fenced code block naming one of these as its language is a callout, not
+# code:
+#
+#   ```info-box
+#   Prose, with *emphasis* and a footnote[^n] -- both work exactly as they do
+#   anywhere else, because the builder reads this text as markdown a second
+#   time rather than showing it verbatim.
+#
+#   [^n]: the note
+#   ```
+#
+# Detection is this shared: which classes name a box. Construction -- Typst's
+# `#info-box(..)[...]`, the EPUB's `<div class="info-box">` -- is each
+# builder's own, because the two have nothing in common past "wrap this
+# content and call it a box."
+BOX_CLASSES = ("info-box", "tip-box", "warning-box")
+
+
+def box_class(attr):
+    """Which box a CodeBlock's attr names, or None if it names none of them."""
+    _ident, classes, _kvs = attr
+    return next((cls for cls in classes if cls in BOX_CLASSES), None)
+
+
+# =============================================================================
+#  Pull quotes
+# =============================================================================
+# A ` ```pull-quote ` fenced code block is the same fence-naming-a-language
+# trick as a callout box -- CommonMark on GitHub, a real block once this
+# translator reads it a second time -- but it is not a box: no icon, no color,
+# no chrome, just a line or two of prose set large and in italics, so it gets
+# its own class rather than joining BOX_CLASSES.
+PULL_QUOTE_CLASS = "pull-quote"
+
+
+def is_pull_quote(attr):
+    """Whether a CodeBlock's attr names the pull-quote class."""
+    _ident, classes, _kvs = attr
+    return PULL_QUOTE_CLASS in classes
+
+
+# =============================================================================
 #  Images
 # =============================================================================
 # Two editions of this book are black and white -- the `bw` PDF and the `bw`

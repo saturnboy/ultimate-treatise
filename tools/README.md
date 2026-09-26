@@ -123,22 +123,48 @@ left alone.
 
 ## Callout boxes
 
-A fenced div becomes one of bookly's boxes — `info-box`, `tip-box`, or
-`warning-box`:
+A fenced code block whose language is `info-box`, `tip-box`, or `warning-box`
+becomes one of bookly's boxes:
 
-```markdown
-::: info-box
-Prose, with *emphasis* and a footnote[^n] — this is still markdown, so
-everything behaves as it does anywhere else.
+````markdown
+```info-box
+Prose, with *emphasis* and a footnote[^n] — this is still markdown, read a
+second time, so everything behaves as it does anywhere else.
 
 [^n]: the note
-:::
 ```
+````
 
-Prefer this to writing `#info-box[…]` in a raw Typst fence. Pandoc never parses the
-markdown inside a raw block, so a `[^n]` there reaches Typst as literal text and its
-definition is dropped as unused — and the EPUB, which has no use for raw Typst,
-loses the whole box.
+A code fence rather than a `::: info-box ... :::` div: the fence is CommonMark,
+so GitHub renders it, and unlike a div it leaves no stray `:::` lines in that
+reading — the trade is that GitHub shows the box's own prose as a plain,
+unformatted code block, since a fence exists to be shown verbatim. The PDF and
+the EPUB do not pay that price: both come from this translator, which reads the
+fence's text as markdown a second time rather than leaving it opaque.
+
+Prefer this to writing `#info-box[…]` in a raw Typst fence. Pandoc never parses
+the markdown inside a raw block, so a `[^n]` there reaches Typst as literal text
+and its definition is dropped as unused — and the EPUB, which has no use for raw
+Typst, loses the whole box.
+
+## Pull quotes
+
+A fenced code block whose language is `pull-quote` becomes a line or two of
+prose pulled out and set large and in italics, centered, with no border, fill,
+or icon:
+
+````markdown
+```pull-quote
+"...simply choose the option that maximizes goals."
+```
+````
+
+Same fence-and-reread mechanism as a callout box (`PULL_QUOTE_CLASS` in
+`common.py`, `#pull-quote` in `helpers.typ`, `.pull-quote` in `epub.css`), but
+it is not one of the boxes: no chrome to color or override for the B&W
+edition, and it sits at whatever point in the chapter's prose the fence
+occupies — it does not float to a different page, and there is no page-count
+budget to keep it off, so use it sparingly.
 
 ## Section anchors
 
@@ -250,12 +276,17 @@ Three things to know:
 - **Scope.** A generated chapter is `#include`d, which means it is evaluated in
   **its own scope**: it can see bookly's helpers and everything in `helpers.typ`,
   but nothing defined in `ultimate-treatise.typ`. Put anything a chapter should be
-  able to call in `helpers.typ` — the `#latex` wordmark lives there, so
-  `` `#latex`{=typst} `` works in prose.
+  able to call in `helpers.typ` — that is where the `#latex` wordmark lives, though
+  prose reaches it without the escape hatch: plain "LaTeX", spelled correctly, is
+  rewritten to `#latex` automatically (`expand_str` in `md2typst.py`). The raw
+  span, `` `#latex`{=typst} ``, still works, for whatever the automatic rewrite
+  does not cover.
 - **The EPUB.** Raw Typst means nothing to the EPUB, so a snippet that would be
   dropped **fails the EPUB build** rather than vanishing from it. Either map it to a
   plain-text stand-in in `TYPST_TEXT` (`md2epub.py`), the way `#latex` → "LaTeX"
-  works, or mark it print-only with a `// epub-drop-ok` comment inside the snippet.
+  works for the raw span, or mark it print-only with a `// epub-drop-ok` comment
+  inside the snippet. A plain "LaTeX" in prose needs neither: it never becomes raw
+  Typst on this side, so it reaches the EPUB as the word it already is.
 - **Set and show rules on images.** `helpers.typ` shadows `image` with a
   per-variant wrapper (see `grayimages.py` below), so a set or show rule has to name
   the element itself: `#set std.image(width: 90%)`. Typst says so plainly if you
@@ -294,8 +325,9 @@ another in the EPUB, and a fact about the book that is stored twice.
 - **Images** — `grayscale_svg()`, `gray_embedded_rasters()`, `gray_raster()` and
   `gray_copy()`, because the `bw` PDF and the `bw` EPUB have to mean the same
   thing by "gray".
-- **Conventions** — `figure_parts()`, `split_attribution()`, and `anchor_map()` with
-  the `check_anchors()` both builders gate on.
+- **Conventions** — `figure_parts()`, `split_attribution()`, `box_class()` (with
+  `BOX_CLASSES`), `is_pull_quote()` (with `PULL_QUOTE_CLASS`), and `anchor_map()`
+  with the `check_anchors()` both builders gate on.
 
 The conventions are split so that only *detection* is shared and construction stays
 with each builder: `figure_parts` finds the image and the captions, then the Typst
@@ -395,6 +427,13 @@ plain JSON strings rather than `Str` nodes, so it is *structurally* unreachable 
 this rewrite. That safety is free; a text-level pass would have to earn it by
 parsing Typst.
 
+The same `Str`-level pass also catches a plain "LaTeX" and rewrites it to
+`#latex`, the hand-built wordmark `helpers.typ` defines (`expand_str`, which
+wraps `typography` rather than replacing it). Word-bounded and case-exact, so
+"latex" the rubber and a compound like "LaTeXish" are left as prose; a `LaTeX`
+already inside a code span is untouched for the same structural reason the
+quotes are.
+
 **2. Heading labels, and the section anchors that keep some of them.**
 
 Pandoc slugs every heading, so `## Code` becomes `<code>` and `## Tables` becomes
@@ -432,8 +471,10 @@ rather than here — see `grayimages.py`.
 
 **4. Callout boxes.**
 
-A fenced div whose class is one of `BOX_CLASSES` becomes the matching bookly call,
-with the div's blocks translated normally in between:
+A fenced code block whose language is one of `BOX_CLASSES` (`common.py`) has its
+text read as markdown a second time -- a fence's content is otherwise opaque,
+verbatim text, not blocks -- and the result becomes the matching bookly call,
+with those blocks translated normally in between:
 
 ```typst
 #info-box(..box-color)[
@@ -443,10 +484,27 @@ Prose, with a footnote.#footnote[the note]
 
 `..box-color` spreads a dict from `helpers.typ`: empty for the color editions, so
 each box keeps the hue bookly gives it, and a `color:` override for the B&W one,
-whose boxes would otherwise come out blue regardless of the palette. A div with any
-other class is left to pandoc, which renders it as `#block[…]`.
+whose boxes would otherwise come out blue regardless of the palette. A fenced
+code block naming any other language is left as Typst's own ` ```lang ` code
+block, unchanged.
 
-**5. Attributed quotes.**
+**5. Pull quotes.**
+
+A fenced code block naming `PULL_QUOTE_CLASS` (`common.py`) goes through the same
+reread as a box, but becomes `#pull-quote[...]` instead -- no `..box-color`, since
+there is no color to override:
+
+```typst
+#pull-quote[
+"...simply choose the option that maximizes goals."
+]
+```
+
+`pull_quote_from_codeblock()` is a sibling of `box_from_codeblock()`, not a branch
+inside it: a pull quote is not a callout, and the two builders share nothing past
+"reread this fence's text as markdown."
+
+**6. Attributed quotes.**
 
 A blockquote whose last paragraph is a dash and a name is split in two:
 
@@ -464,7 +522,7 @@ would print as a space inside them.
 in the same place — the EPUB has no attribution slot either, so the source becomes a
 `<div class="quote-source">` inside the `<blockquote>`.
 
-**6. Chapter assembly.**
+**7. Chapter assembly.**
 
 Pandoc knows nothing about bookly, so the wrapper is added here: the
 `#import "/helpers.typ": *` line, the chapter heading with its optional label,
@@ -518,6 +576,15 @@ What it fixes up in between:
   doubles as the image's alt text, which is what a screen reader announces.
 - **Quotations.** An attributed source becomes a `<div class="quote-source">` inside
   the `<blockquote>`, this edition's answer to Typst's `attribution:`.
+- **Callout boxes.** A fenced code block naming one of `common.BOX_CLASSES` is read
+  as markdown a second time -- pandoc's own answer to a CodeBlock is `<pre><code>`,
+  verbatim and unstyled, the opposite of a callout -- and the result becomes a
+  `<div class="info-box">` (etc.), which `epub.css` draws. Detection is shared
+  with the Typst path (`common.box_class`); each side builds its own wrapper.
+- **Pull quotes.** The same fence-and-reread as a callout box, but for
+  `common.PULL_QUOTE_CLASS`, and there is only one wrapper to build: a
+  `<div class="pull-quote">`, since the Typst and EPUB sides have nothing to
+  disagree about past which class name goes in it.
 - **Section anchors.** Nothing to fix: every chapter is in one pandoc document, so the
   writer resolves `#huck-or-not` to `ch005.xhtml#huck-or-not` by itself — across
   chapters as readily as within one, which is why `common.check_anchors` is called with
@@ -830,7 +897,8 @@ Four layers, in increasing order of what they prove:
 
 Cases cover typography, heading labels, section anchors, image paths, figure tables
 (with and without a short caption, with an explicit label, and a one-column table that
-is *not* a figure), callout boxes, attributed quotes, front matter, `numbered: false`,
+is *not* a figure), callout boxes, pull quotes, attributed quotes, front matter,
+`numbered: false`,
 `export:` with and without content, and the list/definition-list/math shapes.
 `tests/cases/figures.md` deliberately points two figures at one image, so the
 auto-derived label collides — that is what surfaced lint's `dup-label` check.

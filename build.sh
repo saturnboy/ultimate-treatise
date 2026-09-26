@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the book: markdown -> typst -> pdf, and markdown -> pandoc -> epub.
 #
-# Usage: ./build.sh [target] [args...]      -- with no target, builds `color`
+# Usage: ./build.sh [target] [args...]      -- with no target, builds `all`
 #
 #   color     the canonical edition: US Letter, full color,   out/<book>.pdf
 #             single-sided so there are no blank pages to scroll past
@@ -9,8 +9,8 @@
 #             figures included -- they are desaturated first
 #   book      the print edition: 7x10 textbook trim,           out/<book>-book.pdf
 #             double-sided, chapters opening on a recto
-#   epub      reflowable, with the print cover, two editions: out/<book>.epub
-#             color and achromatic, the same split as the PDFs -- out/<book>-bw.epub
+#   epub      reflowable, with the print cover,               out/<book>.epub
+#   epub-bw   the same, achromatic throughout,                 out/<book>-bw.epub
 #   all       all five, sharing one build date
 #   release   `all` from a wiped tree, and gated: strict lint, the tests, and the
 #             achromatic PDF read back for any ink that is not gray
@@ -51,7 +51,7 @@ BASENAME="$(python3 -c 'import sys; sys.path.insert(0, "tools"); from common imp
 MASTER="$BASENAME.typ"
 BUILD_DIR="build"
 OUT_DIR="out"
-TARGET="${1:-color}"
+TARGET="${1:-all}"
 [ $# -gt 0 ] && shift
 
 mkdir -p "$OUT_DIR"
@@ -194,7 +194,11 @@ case "$TARGET" in
     ;;
   epub)
     lint_report
-    for v in color bw; do compile_epub "$v"; done
+    compile_epub color
+    ;;
+  epub-bw)
+    lint_report
+    compile_epub bw
     ;;
   all)
     lint_report

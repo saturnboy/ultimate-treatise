@@ -56,9 +56,11 @@ from common import (  # noqa: E402
     ROOT,
     BuildError,
     book_anchors,
+    box_class,
     cell_inlines,
     check_anchors,
     figure_parts,
+    is_pull_quote,
     markdown_anchor_map,
     pandoc,
     parse_front_matter,
@@ -186,6 +188,29 @@ def typography(text):
     return out
 
 
+# The wordmark (helpers.typ) has its own escape hatch, `` `#latex`{=typst} ``,
+# but nobody should have to remember that just to spell the word correctly. Any
+# literal "LaTeX" in prose gets the wordmark too, word-bounded and case-exact so
+# "latex" the rubber, and a compound like "LaTeXish", are left as plain text.
+# Prose already written with the raw span is untouched -- that text lives in a
+# Code node's string, not a Str one, so it never reaches expand_str at all.
+LATEX_WORD = re.compile(r"\bLaTeX\b")
+
+
+def expand_str(text):
+    """Expand one Str's text into inlines: typography, then the LaTeX wordmark."""
+    pieces = LATEX_WORD.split(text)
+    if len(pieces) == 1:
+        return typography(text)
+    out = []
+    for i, piece in enumerate(pieces):
+        if i:
+            out.append(raw_node("#latex"))
+        if piece:
+            out.extend(typography(piece))
+    return out
+
+
 # =============================================================================
 #  AST transform
 # =============================================================================
@@ -266,37 +291,80 @@ def figure_from_table(table, srcdir):
 
 
 # -- Callout boxes ------------------------------------------------------------
-# bookly's boxes take content, so a markdown fenced div maps straight onto them:
+# bookly's boxes take content, so a fenced code block naming one of them maps
+# straight onto it:
 #
-#   ::: info-box
+#   ```info-box
 #   Prose, with *emphasis* and a footnote[^n] -- both work exactly as they do
-#   anywhere else, because this is still markdown.
+#   anywhere else, because this is still markdown, just read a second time.
 #
 #   [^n]: the note
-#   :::
+#   ```
 #
-# Writing the same box as a `{=typst}` fence looks equivalent but is not, and the
-# difference is why this transform exists. Pandoc never parses the markdown
-# inside a raw block: `[^n]` would reach Typst as literal text, its definition
-# would be reported as an unused note and dropped, and the EPUB writer -- which
-# has no use for raw Typst -- would drop the block whole, box and prose with it.
+# A code fence rather than `::: info-box ... :::`: the fence is CommonMark, so
+# GitHub renders it -- as a plain code block, verbatim and unformatted, but
+# without the stray `:::` lines a div leaves as broken syntax in that reading.
+# The trade is paid on GitHub only; the PDF and the EPUB never see it, because
+# both come from this translator, and pandoc's `~~~raw~~~` div syntax was never
+# a build requirement, just this file's original way of getting the same result.
+#
+# The price on this side is that pandoc hands a CodeBlock's content over as one
+# opaque string -- a fence exists to be shown verbatim, so nothing inside it is
+# parsed. Re-reading that string as markdown, exactly the way convert() reads a
+# whole chapter, is what buys back the footnote and the emphasis: `[^n]` is
+# resolved before this function ever sees it, rather than reaching Typst as
+# literal text (which is what a raw `{=typst}` fence still does, and why that
+# form remains the wrong tool for anything with prose in it -- the EPUB writer
+# has no use for raw Typst either, and drops the whole block, box and all).
+#
+# One thing this trade does not buy back: a `[text](#anchor)` written inside the
+# fence is invisible to the plain-markdown reading (common.prose_lines skips
+# fenced content on purpose), so it never reaches book_anchors' cross-chapter
+# index or resolve_anchors' namespacing. Typst still catches a broken one --
+# an unqualified label almost never matches once every real heading is
+# namespaced -- so the failure is loud, just not this file's problem to
+# anticipate for a case no box has needed yet.
 #
 # The `..box-color` spread comes from helpers.typ: an empty dict for the color
 # editions, so bookly's own palette per box type is untouched, and an achromatic
 # override for the B&W one, whose press plate has to come back empty.
-BOX_CLASSES = ("info-box", "tip-box", "warning-box")
+#
+# BOX_CLASSES and box_class live in common.py -- which class names a box is
+# shared with md2epub.py, since the EPUB has to recognize the same fence and
+# build its own equivalent (a styled `<div class="info-box">`, epub.css's to
+# draw) rather than let pandoc's default `<pre><code>` show the box verbatim.
 
 
-def box_from_div(div, srcdir):
-    """Rewrite a `::: info-box` fenced div as a bookly box; None if not one."""
-    attr, blocks = div
-    _ident, classes, _kvs = attr
-    box = next((cls for cls in classes if cls in BOX_CLASSES), None)
+def box_from_codeblock(codeblock, srcdir):
+    """Rewrite a ` ```info-box ` fenced code block as a bookly box; None if not one."""
+    attr, text = codeblock
+    box = box_class(attr)
     if box is None:
         return None
+    # Same reader the rest of the chapter went through, so a footnote or a raw
+    # `{=typst}` span inside the box parses exactly as it would outside one.
+    doc = json.loads(pandoc([f"--from={READER_FORMAT}", "--to=json"], text))
     return [
         raw_block(f"#{box}(..box-color)["),
-        *transform_ast(blocks, srcdir),
+        *transform_ast(doc["blocks"], srcdir),
+        raw_block("]"),
+    ]
+
+
+# -- Pull quotes ---------------------------------------------------------------
+# A ` ```pull-quote ` fence is read the same way a box is -- its text reparsed
+# as markdown, so emphasis and footnotes work -- but it calls `#pull-quote[...]`
+# in helpers.typ rather than one of bookly's boxes, and takes no `..box-color`:
+# the whole point is no chrome and no color to override for the B&W edition.
+def pull_quote_from_codeblock(codeblock, srcdir):
+    """Rewrite a ` ```pull-quote ` fenced code block into `#pull-quote[...]`; None if not one."""
+    attr, text = codeblock
+    if not is_pull_quote(attr):
+        return None
+    doc = json.loads(pandoc([f"--from={READER_FORMAT}", "--to=json"], text))
+    return [
+        raw_block("#pull-quote["),
+        *transform_ast(doc["blocks"], srcdir),
         raw_block("]"),
     ]
 
@@ -307,6 +375,7 @@ def box_from_div(div, srcdir):
 # answer to it: `attribution:`, the slot `quote` already has, which is what lets
 # the master set the source apart from the quotation instead of running it on --
 # flush right under an epigraph, under the blurb on the advance-praise page.
+
 
 
 def quote_from_blockquote(blocks, srcdir):
@@ -457,16 +526,19 @@ def transform_ast(node, srcdir):
 
     Generic recursion is safe for node types not named here: verbatim content
     (Code, CodeBlock, Math, RawInline, RawBlock) is stored as plain strings
-    rather than child nodes, so it is never reachable by the Str rewrite.
+    rather than child nodes, so it is never reachable by the Str rewrite --
+    the one exception being a CodeBlock naming a box or pull-quote class, whose
+    string is read a second time by box_from_codeblock or
+    pull_quote_from_codeblock rather than left verbatim.
     """
     if isinstance(node, list):
         out = []
         for item in node:
             # Str is the only inline that can expand into several, and a callout
-            # Div expands into raw open/close blocks around its content, so both
-            # splices are handled here, at the list level.
+            # CodeBlock expands into raw open/close blocks around its content, so
+            # both splices are handled here, at the list level.
             if isinstance(item, dict) and item.get("t") == "Str":
-                out.extend(typography(item["c"]))
+                out.extend(expand_str(item["c"]))
                 continue
             result = transform_ast(item, srcdir)
             if isinstance(item, dict) and isinstance(result, list):
@@ -511,10 +583,13 @@ def transform_ast(node, srcdir):
         if quoted is not None:
             return quoted
 
-    if kind == "Div":
-        box = box_from_div(node["c"], srcdir)
+    if kind == "CodeBlock":
+        box = box_from_codeblock(node["c"], srcdir)
         if box is not None:
             return box
+        pull_quote = pull_quote_from_codeblock(node["c"], srcdir)
+        if pull_quote is not None:
+            return pull_quote
 
     if "c" in node:
         return {**node, "c": transform_ast(node["c"], srcdir)}

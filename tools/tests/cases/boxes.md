@@ -1,19 +1,19 @@
 # Boxes
 
-::: info-box
+```info-box
 Prose with *emphasis* and a footnote[^n].
 
 [^n]: the note
-:::
+```
 
-::: tip-box
+```tip-box
 A tip.
-:::
+```
 
-::: warning-box
+```warning-box
 A warning.
-:::
+```
 
-::: other-class
-Any other class is left to pandoc.
-:::
+```python
+Any other language is left as an ordinary code block.
+```

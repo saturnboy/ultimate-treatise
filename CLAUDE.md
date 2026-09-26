@@ -40,10 +40,11 @@ rather than imported, the same way `pandoc` and `typst` are.
 ## Commands
 
 ```sh
-./build.sh          # color PDF -- the default
+./build.sh          # all five, sharing one build date -- the default
 ./build.sh bw       # achromatic PDF
 ./build.sh book     # 7x10 print trim
-./build.sh epub     # reflowable EPUB, color and bw -- out/<book>.epub, out/<book>-bw.epub
+./build.sh epub     # reflowable EPUB, color -- out/<book>.epub
+./build.sh epub-bw  # reflowable EPUB, achromatic -- out/<book>-bw.epub
 ./build.sh all      # all five, sharing one build date
 ./build.sh release  # all five, gated: strict lint, tests, clean tree, ink check
 ./build.sh watch    # live rebuild while writing, prose included
@@ -129,8 +130,13 @@ of this belong.
   lint failure, because the build would otherwise ignore it silently.
 - **Figures** — a one-column table whose middle row is nothing but an image. The
   header is the short caption, the last row the long one.
-- **Callout boxes** — `::: info-box` / `tip-box` / `warning-box` fenced divs.
-  Prefer these to raw `#info-box[…]`, which loses footnotes and the whole EPUB box.
+- **Callout boxes** — a fenced code block naming `info-box` / `tip-box` /
+  `warning-box` as its language. Prefer these to raw `#info-box[…]`, which loses
+  footnotes and the whole EPUB box.
+- **Pull quotes** — a fenced code block naming `pull-quote`: a line or two set
+  large and in italics, no chrome, same fence mechanism as a callout box but not
+  one of them. Sits where the fence is written; it does not float to a page of
+  its own.
 - **Attributed quotes** — a blockquote whose last paragraph is `--- Name`.
 - **Section anchors** — a cross-reference is a plain markdown link to the target
   heading's slug: `[Huck it or work it?](#huck-or-not)` against `### Huck or not?`.
@@ -155,5 +161,5 @@ of this belong.
   `book-fonts` in `helpers.typ` — book and cover both read it from there.
 - **bookly's boxes carry hardcoded colors** from the obook theme, so a bare
   `#info-box[…]` in raw Typst puts blue on the page even in the B&W build. The
-  `::: info-box` form spreads `box-color` from `helpers.typ` and is immune; a raw
+  ` ```info-box ` form spreads `box-color` from `helpers.typ` and is immune; a raw
   box has to pass `color: palette.primary` itself.

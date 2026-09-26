@@ -136,6 +136,23 @@ class Problem:
         return f"{mark} {show(self.path)}:{self.line}: [{self.code}] {self.message}"
 
 
+def print_blocks(problems, header_word):
+    """Print one `-- {header_word}: {code} --` block per code, in the order each
+    code first turned up, so a run of fixme markers or cross-chapter links reads
+    together instead of interleaved with every other check across the book."""
+    order, grouped = [], {}
+    for problem in problems:
+        if problem.code not in grouped:
+            grouped[problem.code] = []
+            order.append(problem.code)
+        grouped[problem.code].append(problem)
+    for code in order:
+        print(f"-- {header_word}: {code} --")
+        for problem in sorted(grouped[code], key=lambda p: (show(p.path), p.line)):
+            print(f"{show(problem.path)}:{problem.line}: {problem.message}")
+        print()
+
+
 def paragraphs(text):
     """Yield (line number of the first line, block text) for blank-line-separated
     blocks outside fenced code."""
@@ -288,8 +305,7 @@ def check_anchors(path, text, owners=None):
                     path,
                     number,
                     "cross-chapter",
-                    f"#{target} is in {where}: the PDF and EPUB resolve it, "
-                    "GitHub cannot -- its #anchor links are page-local",
+                    f"links to #{target} in {where}",
                 )
                 continue
             yield Problem(
@@ -310,7 +326,12 @@ def check_fixme(path, text):
     lines = [number for number, line in prose_lines(text) if FIXME.search(line)]
     if lines:
         where = ", ".join(str(number) for number in lines)
-        yield Problem(path, lines[0], "fixme", f"{len(lines)} marker(s) at line {where}")
+        yield Problem(
+            path,
+            lines[0],
+            "fixme",
+            f"{len(lines)} fixme{'' if len(lines) == 1 else 's'} at line{'' if len(lines) == 1 else 's'} {where}",
+        )
 
 
 def master_references():
@@ -396,7 +417,6 @@ def main():
     # chapter even when one file was named: a cross-chapter link is only readable as
     # one if the chapter it points into is in view.
     owners = book_anchors(sorted(SRC_DIR.rglob("*.md")))[0]
-    errors, warnings, notes = 0, 0, 0
     problems = []
     for src in sources:
         if not src.is_file():
@@ -406,16 +426,15 @@ def main():
     # two figures that collide are usually in different chapters.
     problems += check_labels(sources)
 
-    for problem in problems:
-        print(problem)
-        if problem.fatal:
-            errors += 1
-        elif problem.note:
-            notes += 1
-        else:
-            warnings += 1
+    errors = [p for p in problems if p.fatal]
+    others = [p for p in problems if not p.fatal]
+    warnings = sum(1 for p in others if not p.note)
+    notes = sum(1 for p in others if p.note)
 
-    tally = f"{errors} error(s), {warnings} warning(s) in {len(sources)} file(s)"
+    print_blocks(errors, "ERROR")
+    print_blocks(others, "warning")
+
+    tally = f"{len(errors)} error(s), {warnings} warning(s) in {len(sources)} file(s)"
     if notes:
         tally += f", {notes} note(s)"
     if errors or (warnings and args.strict):

@@ -56,14 +56,17 @@ from common import (  # noqa: E402
     EPUB_BW_OUT,
     EPUB_OUT,
     MASTER,
+    PULL_QUOTE_CLASS,
     ROOT,
     BuildError,
     book_meta,
+    box_class,
     cell_inlines,
     chapter_stem,
     check_anchors,
     figure_parts,
     gray_copy,
+    is_pull_quote,
     master_imports,
     master_includes,
     pandoc,
@@ -78,6 +81,10 @@ from common import (  # noqa: E402
 SRC_DIR = ROOT / "chapters"
 PRAISE = SRC_DIR / "book-praise.md"
 DEDICATION = SRC_DIR / "dedication.md"
+RECOMMENDED_READING = SRC_DIR / "recommended-reading.md"
+# The back-matter chapter recommended-reading.md lands in front of, by name
+# rather than by position -- see recommended_reading_blocks() and its use in build().
+AUTHOR_BLURB_STEM = "author-blurb"
 BUILD_DIR = ROOT / "build" / "epub"
 # Named from common.SLUG, like the master and the PDFs, so the book's name is
 # written in one place. build.sh passes --output anyway; this is the default for a
@@ -387,6 +394,28 @@ def transform(node, media_dir, variant):
                 ],
             }
 
+    if kind == "CodeBlock":
+        attr, text = node["c"]
+        box = box_class(attr)
+        # A pull-quote is not one of BOX_CLASSES -- no icon, no color, nothing
+        # epub.css draws as chrome -- but it is read and wrapped exactly the
+        # same way, so it shares this Div-building rather than a copy of it.
+        cls = box if box is not None else (PULL_QUOTE_CLASS if is_pull_quote(attr) else None)
+        if cls is not None:
+            # Pandoc's own EPUB writer turns a CodeBlock into <pre><code>, verbatim
+            # and unstyled -- the opposite of a callout. Re-reading its text as
+            # markdown, the same READER_FORMAT the whole chapter went through, is
+            # what buys the footnote and the emphasis back (BOX_CLASSES is in
+            # common.py; md2typst.py's box_from_codeblock pays the same price on
+            # the print side). Wrapping the result in a Div rather than leaving it
+            # as loose blocks is what buys back epub.css's `.info-box` rule, which
+            # nothing but a div with that class would match.
+            doc = json.loads(pandoc([f"--from={READER_FORMAT}", "--to=json"], text))
+            return {
+                "t": "Div",
+                "c": [["", [cls], []], transform(doc["blocks"], media_dir, variant)],
+            }
+
     if kind in ("RawInline", "RawBlock"):
         fmt, text = node["c"]
         if fmt == "typst":
@@ -506,6 +535,43 @@ def dedication_blocks():
     ]
 
 
+def recommended_reading_blocks():
+    """The recommended-reading page, as its own section so it lands on its own file.
+
+    Read from chapters/recommended-reading.md -- the same file the print master
+    imports for the back-matter page it arranges by hand (see
+    ultimate-treatise.typ) -- so neither edition can drift from the other.
+
+    Same arrangement as the dedication, but sitting at the end of the book: a
+    real header names the page ("Recommended Reading") the way praise's does,
+    `unnumbered` and `unlisted` so it reaches the reader without reaching the
+    nav or the numbering -- the front-matter treatment, applied to a back-matter
+    page. build() places these blocks ahead of the author-blurb chapter rather
+    than appending them, so the page lands where the master puts it: right
+    before the author page, not after it.
+    """
+    if not RECOMMENDED_READING.is_file():
+        return []
+    # Same as the chapters: the front matter is stripped before pandoc sees it, or
+    # this file's `export:` key would land in the EPUB's metadata.
+    doc = json.loads(
+        pandoc([f"--from={READER_FORMAT}", "--to=json"], chapter_body(RECOMMENDED_READING))
+    )
+    if not doc["blocks"]:
+        return []
+    return [
+        {
+            "t": "Header",
+            "c": [
+                1,
+                ["recommended-reading", ["unnumbered", "unlisted"], []],
+                [{"t": "Str", "c": "Recommended"}, {"t": "Space"}, {"t": "Str", "c": "Reading"}],
+            ],
+        },
+        {"t": "Div", "c": [["", ["recommended-reading"], []], doc["blocks"]]},
+    ]
+
+
 # A nickname in quotes is part of how the author is credited on the cover but has
 # no business in an identifier, so `Justin "Juice" Shacklette` identifies as
 # justin-shacklette. Both curly and straight double quotes, since the TOML writes
@@ -574,26 +640,47 @@ def build(out_path, iso_date="", cover=None, variant="color"):
         shutil.rmtree(BUILD_DIR)
     BUILD_DIR.mkdir(parents=True)
 
-    doc = json.loads(
-        # The chapters go in as text with their front matter stripped, not as file
-        # paths -- see chapter_body. Joined with a blank line, which is what pandoc
-        # does between multiple input files anyway.
-        pandoc(
-            [f"--from={READER_FORMAT}", "--to=json"],
-            "\n\n".join(chapter_body(chapter) for chapter in chapters),
+    # Split at author-blurb so recommended-reading.md can land between the book
+    # proper and the author page, matching the order the master sets by hand in
+    # its own back matter (see ultimate-treatise.typ). Two pandoc calls instead of
+    # one, since a flat AST has no chapter boundaries left to splice at once it is
+    # parsed.
+    stems = [chapter_stem(chapter, SRC_DIR) for chapter in chapters]
+    split = stems.index(AUTHOR_BLURB_STEM) if AUTHOR_BLURB_STEM in stems else len(chapters)
+    body_chapters, tail_chapters = chapters[:split], chapters[split:]
+
+    def parsed(paths):
+        # Always round-tripped through pandoc, even for an empty list, so the
+        # result carries the same pandoc-api-version/meta wrapper `doc` needs
+        # below regardless of which side of the split is empty.
+        return json.loads(
+            # The chapters go in as text with their front matter stripped, not as
+            # file paths -- see chapter_body. Joined with a blank line, which is
+            # what pandoc does between multiple input files anyway.
+            pandoc(
+                [f"--from={READER_FORMAT}", "--to=json"],
+                "\n\n".join(chapter_body(chapter) for chapter in paths),
+            )
         )
-    )
+
+    doc = parsed(body_chapters)
+    tail_doc = parsed(tail_chapters)
     # Section links (`[Huck it or work it?](#huck-or-not)` -- see common.py) need no
     # rewriting for this edition: every chapter is in one pandoc document, so the
     # writer resolves an internal link to the right split file and anchor by itself,
     # which is also why the scope here is the book rather than the chapter. What it
     # will not do is complain about a target nothing answers to -- that ships as a
     # dead href, and a tap on a dead link in a reader does nothing at all.
-    check_anchors(doc["blocks"], "the book")
+    check_anchors(doc["blocks"] + tail_doc["blocks"], "the book")
     # Front matter first, in the order the print editions set it: praise, then
-    # dedication, then the chapters.
+    # dedication, then the chapters, then recommended-reading, then the author
+    # page -- the same order the master lays out its own back matter.
     doc["blocks"] = (
-        praise_blocks(book) + dedication_blocks() + transform(doc["blocks"], media_dir, variant)
+        praise_blocks(book)
+        + dedication_blocks()
+        + transform(doc["blocks"], media_dir, variant)
+        + recommended_reading_blocks()
+        + transform(tail_doc["blocks"], media_dir, variant)
     )
 
     # `--css` REPLACES pandoc's default epub.css rather than adding to it, which

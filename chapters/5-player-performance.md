@@ -12,15 +12,15 @@ label: ch:player-performance
 
 If an ultimate player's _relevant_ physical abilities were reduced to a D&D character sheet, they would probably look something like this:
 
-1. Speed - your top speed, think 40y dash
-2. Quickness - your acceleration/deceleration, think 3-cone drill
-3. Wingspan - fingertip to fingertip, with arms outstretched
-4. Standing Reach - measured from max raised fingertip to floor
-5. Hops - max vertical jump
-6. Hand Size - both hand length (measured fingertip to wrist crease) and hand span (measured pinky to thumb)
-7. "Intelligence" - both raw processing speed, but also decision making and impulse control
-8. Endurance - your gas tank
-9. Width - combo of shoulder width plus ass size plus mass plus attitude
+1. **Speed** - your top speed, think 40y dash
+2. **Quickness** - your acceleration/deceleration, think 3-cone drill
+3. **Wingspan** - fingertip to fingertip, with arms outstretched
+4. **Standing Reach** - measured from max raised fingertip to floor
+5. **Hops** - max vertical jump
+6. **Hand Size** - both hand length (measured fingertip to wrist crease) and hand span (measured pinky to thumb)
+7. **"Intelligence"** - both raw processing speed, but also decision making and impulse control
+8. **Endurance** - your gas tank
+9. **Width** - combo of shoulder width plus ass size plus mass plus attitude
 
 The NFL Combine does a decent job of measuring most of these attributes for all incoming NFL draft prospects.  It wouldn't be too hard to do the same for your own team, or for something with a bigger player pool, like USA Ultimate's U20/U24 worlds tryout pool.
 
@@ -30,7 +30,7 @@ Critically, some attributes _can be improved_! You can, in fact, get faster desp
 
 ### Wingspan, Standing Reach, and Hand Size
 
-Be thankful for what you have, you can't really improve any of these raw measurables.  But, it's on you to compensate.  You know you best.
+Be thankful for what you have, you can't really improve any of these raw skeletal measurables.  But, it's on you to compensate.  You know you best.
 
 ### "Intelligence"
 
@@ -42,7 +42,7 @@ Endurance is really the measure of your ability
 
 ### Wide load
 
-Everyone has played against a player that is wide. Width is partly physical, partly you-can't-get-past-me attitude. Being wide is good for offense, as your defender can't get around you to make a block.  But it's also good for defense, as it forces the cutter off course.
+Everyone has played against a player that is wide. Width is partly physical, partly you-can't-get-past-me attitude, and partly biomechanics. Being wide is good for offense, as your defender can't get around you to make a block.  But it's also good for defense, as it forces the cutter off course.
 
 ## Skills
 
@@ -117,7 +117,7 @@ It is often said that losing is a better teacher than winning, but that's only t
 
 ## Game Time
 
-Potential performance is nice, but what you do on the field is what matters.
+Potential physical and mental performance is nice, but what you do on the field is what actually matters.
 
 ### Pre-game
 
@@ -143,14 +143,14 @@ Food
 
 A big part of your physical performance is your off-the-field workout regimine.
 
-1. Off-season - Always focus first on explosive movement and power, then on strength, then on technique, and avoid any endurance.
-2. In-season - Typically shrink the volume in the gym, but add in endurance work.
+1. **Off-season Workouts** - Always focus first on explosive movement and power, then on strength, then on technique, in that order.  Avoid endurance work in the off-season.
+2. **In-season Workouts** - Typically shrink the days in the gym, but add in endurance work.
 
 A base off-season weekly program might be 1 day at gym with weights, 1 day on the track, 1 day throwing, 1 day rest, and then repeat. Given the lower-body focus of gym days and track days, you probably want to cap at 3 total lower-body docus workouts per week.
 
 During the season, it would be amazing to keep 2 days in the gym, just shrink the volume, but 1 day strength is great. Same for track days, ok to go 1 day endurance focus, but keep the other explosive track day.
 
-Always start your workout program slowly! Do NOT over do it.
+Always start your workout program slowly! Even 1 day a week is a great start. Do NOT over do it.
 
 ### Deadlift Day
 
@@ -159,15 +159,15 @@ Always start your workout program slowly! Do NOT over do it.
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
-    * Jump as high as you can, try to land with straight legs.
+    * Jump as high as you can, try to land with straight legs
     * Jump for power, not endurance, you're _never_ breathing hard
     * Don't do more sets or reps, just jump higher
 * Strength - Deadlift
     * 4 sets x 4 reps
-    * 90% 1RM
+    * 80% 1RM
     * 2 minutes rest between sets
     * Quick up (with perfect form), slow negative ~4s
-    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight a bit
+    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight
 * Strength - Bulgarian split squats
     * 4 sets x (4 reps R + 4 reps L)
     * Holding a dumbbell in each hand
@@ -192,7 +192,7 @@ Always start your workout program slowly! Do NOT over do it.
 ### Squat Day
 
 * Power - Box-drop broad jumps
-    * 2-footed box-drop: not too high, only drop 12in-16in, land, min compression, then max explosive broad jump
+    * 2-footed box-drop: not too high, only drop 12in-16in (20in max), land, min compression, then max explosive broad jump
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
@@ -202,7 +202,7 @@ Always start your workout program slowly! Do NOT over do it.
     * 4 sets x 4 reps
     * 80% 1RM
     * 4 sec down, 2 sec pause at bottom, power up
-    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight a bit
+    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight
 * Strength - Romanian deadlifts (RDL)
     * Contra lateral, aka dumbbell in opposite hand
     * 2 sets x (10 reps R + 10 reps L)
@@ -210,10 +210,11 @@ Always start your workout program slowly! Do NOT over do it.
 * Core - Sled pushes & pulls
     * Heavy sled
         * 2 sets x (20m forwards push + 20m backwards pull)
-* Arms - Carries
-    * Heavy sack (50+ lbs), or heavy dumbbell
+* Arms - Sack Carries
+    * Heavy sack (50+ lbs), if no sack, do farmers carry with heavy dumbbells
     * Hug the sack to your chest with both hands
     * 2 sets x (10m walking forwards + 10m walking backwards)
+    * Add distance and/or weight to make it harder
 
 ### Speed Day
 
@@ -235,30 +236,42 @@ On the track...
         * 6, do them in pairs (down and back) with plenty of rest between each pair
         * 20m buildup, 30m max speed, coast down
         * Strong focus on max turnover to generate max speed
-* Running technique, part 23
+* Running technique
     - Strides
         - 6 @ 75%, 20m buildup, 50m, coast
-        - Hips up, Chest up, head up, shoulders back, face relaxed
-        - Tilt your pelvis forward a bit, driving your knees up a bit higher than feels normal, and push the ground away hard while your foot is in contact with the ground. Should result in a slightly longer stride length than feels normal. But focus is on pushing hard!
+        - Hips up, chest up, head up, shoulders back, face relaxed
+        - Tilt your pelvis forward a bit, which lets your knees come up easier
+        - Focus on driving your knees up a bit higher than feels normal, and push the ground away hard while your foot is in contact with the ground.
+        - Pushing hard on the ground should result in a slightly longer stride length than feels normal.
 
 ### Acceleration Day
 
 * Warmup
+    - jog, dynamic stretches, etc
 * Power
     - Broad jumps
-        - level 1 is single jump and reset, level 2 is double jump (jump and jump), level 3 is standing triple jump (jump off two legs and land single leg, jump off that leg and land on the other single leg, jump off that leg and land both legs)
-        - 4 @ level 1, 4 @ level 2, 4 @ level 3
+        - level 1 is single jump and reset
+        - level 2 is double jump (jump and jump)
+        - level 3 is triple jump (jump off two legs and land single leg, jump off that leg and land on the other single leg, jump off that leg and land both legs)
+        - do 4 @ level 1, then 4 @ level 2, and finish with 4 @ level 3
+        - max explosion every jump
+        - jump further to make it harder
 * Technique
     - Wall acceleration
         - 10 each leg, levels are 1 (single), 3, 5
         - hands at eye level, body at 45 deg tilt
+        - do 2 @ level 1, then 1 @ level 2, and finish with 1 @ level 3
+        - lots of rest
     - Falling starts
-        - 6, stay upright, raise onto toes, fall forward, accelerate hard for 3-5 steps, then coast
-* Application
+        - stand upright, raise onto toes, then fall forward
+        - just as you are about to land on your face, start running
+        - accelerate hard for just 3-5 steps, then coast
+        - do 6
+* Apply Power & Technique
     - Fast starts
         - 8 x 20m
-        - start fast, get to max speed fast, then coast
-        - stay low, big arms, then head up
+        - regular starts, start fast, get to max speed fast, then coast
+        - stay low, big arms, then chest up and head up
     - Pursuits
         - The single greatest, most fun, most motivating workout you can do on the track
         - you _need_ a partner
@@ -268,7 +281,7 @@ On the track...
 
 ### Throwing
 
-Disc golf is an amazing throwing workout.
+Disc golf is an amazing throwing workout. You are repeatedly throwing for power and accuracy.  It's hard (or impossible) to drive the pin in a single throw on most home of most decent courses.
 
 You might try:
 
@@ -278,24 +291,24 @@ You might try:
 4. 18 holes - with a regular Discraft 175g frisbee
 5. 18 holes - with an overweight 180g+ disc
 
-Basically, just get on the course, and work on throwing with power and accuracy.
+Basically, just get on the course, and work on throwing the hell out of the disc. Accuracy will come over time.
 
 #### Forearm & Grip
 
-Another key aspect of throwing workouts is to improve forearm and grip strength.  For this specifically, I like to pinch and lift a weight plate, or your heavy-ass Biology textbook, or whatever.  You can rest your forearm on a table or chair, and only lift with your wrist. Try sets of 10, swapping between forehand and backhand.  Fast up, slow negative.
+Another key aspect of throwing workouts is to improve forearm and grip strength.  For this specifically, I like to pinch and lift a weight plate, or a heavy-ass textbook, or whatever.  You can rest your forearm on a table or chair, and only lift with your wrist. Try sets of 10 to start, swapping between forehand (hand up) and backhand (hand down).  Fast up, slow negative.
 
 ### Endurance
 
-Typically not worth it to train endurace much during the off-season, as it's better to rest up, heal up, and train explosion and strength.
+Don't train endurace much during the off-season, unless you have specific goals.  It's better to rest up, heal up, and use the off-season for training explosion, acceleration, deceleration, and strength.
 
 Some classic endurace work on the track:
 
-1. 40 40m sprints
-2. 800m repeats
-3. Sprint the straight (100m), slow jog the curve (100m), repeat
-4. Ladders, like 4 x 50m, 3 x 100m, 2 x 200m, 1 x 400m, and back down
+1. **40 40's** - Run 40 40m sprints
+2. **Repeats** - 800m repeats are awful (in a good way), or 400m repeats
+3. **Active Recovery** - The classic is to sprint the straights (100m), slow jog the curves (100m), and go round and round.
+4. **Ladders** - say 4 x 50m, then 3 x 100m, then 2 x 200m, then 1 x 400m, and back down
 
-If you just want a great VO2 max endurance workout, a Norwegian 4x4 is awesome.  Just 4 minutes sustained near max effort, then 3 minutes rest, and repeat for 4 sets total. Easy to do on various machines in the gym (treadmill, elliptical, erg, stair climber, assault bike). Easy to do on the track or on the trail run (as a Fartlek run).
+If you just want to focus specifically on improving VO2 max, a Norwegian 4x4 workout is awesome.  It's 4 minutes sustained near max effort, then 3 minutes rest, and repeat for 4 sets total. Easy to do on the track or on the trail run (as a Fartlek run). Easy to do on various machines in the gym (treadmill, elliptical, erg, stair climber, assault bike). If you can find a nice sustained hill, it's also easy to do on a road ride or gravel ride or mountain bike ride.
 
 ### Cross-Training
 
@@ -307,14 +320,17 @@ Especially in the off-season, sprinkle in some variety, like:
 - Biking
 - Step Class
 - CrossFit
+- Swimming
+- Pickleball
 
 ## Misc
 
 Lots of miscellaneous performance tips:
 
-Reduce distractions
-: No futzing with your hair, or your hat, or your brace, or your jersey, or whatever. Figure out a system, at practice, that works for you to minimize on-field distractions.
-
-Recovery is serious
-: fixme
-
+1. **No gear/kit distractions** - No futzing with your hair, or your hat, or your headband, or your brace, or your jersey, or shorts, or socks, or whatever. Be present when you are on the field.  Use practice to figure out a system that works for you to minimize on-field distractions.
+2. **Recovery** - Treat your _recovery performance_ as seriously as you treat your on-field performance. Cool down, eat, re-hydrate, relax, get good sleep, etc.
+3. **Sun Protection** - Until you've coached, aka done _active sideline standing_ for hours, you have no idea how tiring it is just being outside in the sun. Probably 25% of how drained you feel after a hard day of playing ultimate, is the actualy playing. The other 75% is just being out in the sun and heat and wind, plus the hours of standing around. Always roll with lots of sunscreen, and a big hat! Find shade and sit down whenever possible.
+    - "Circle up on the field" ← your coaches and captains are morons.
+    - Being a sweet guy on the sidelines, with great hair and no hat, and a cute smile ← moron, and a _huge_ tool.
+    - Being a sweet gal, ponytail, tanktop, and _maybe_ put sunscreen on once in the morning ← moron
+    - Stupid hat, white face paint (badly rubbed in sunscreen), longsleeve sun hoodie, bucket o' ice water, banana, huddled under a tree looking like a vampire extra ← absolute _fucking_ savant

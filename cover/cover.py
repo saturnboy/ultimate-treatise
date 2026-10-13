@@ -7,6 +7,8 @@ Three renderings, chosen by flag (default --textbook):
 """
 
 import argparse
+import math
+import random
 
 import drawsvg as draw
 
@@ -33,6 +35,157 @@ AUTHOR_CAP_HEIGHT = 35    # author's ink above its own baseline
 
 CIRCLE_DIAM_IN = 6
 
+SEED = 1                  # fixes the triangles: random, but repeatable
+RING_RADII = (0.45, 0.8, 1.0)  # as fractions of circle radius; the first is the core triangle
+MIN_GAP_DEG = 100         # least angle between neighboring vertices
+RADIAL_JITTERS = (0.05, 0.035, 0.02)  # per ring, as RING_RADII: a vertex's radius moves by up to this much (fraction of circle radius)
+GAP_PT = 2.5              # black seam between neighboring triangles, in printed points
+ROUNDINGS = (0.2, 0.2, 0.2)  # per ring, as RING_RADII: corner cut-back as a fraction of the edge
+CONTROLS = (0.1, 0.1, 0.1)   # per ring: how far along each edge from the vertex the control points sit
+MIN_TRI_ANGLE_DEG = 20    # no triangle gets a sharper corner than this
+MAX_TRIES = 2000          # attempts at a ring before giving up on MIN_TRI_ANGLE_DEG
+# Where the three outer points of a gap fall in it, as (low, high) fractions
+# of the way from one parent to the next.
+GAP_SPANS = ((0.1, 0.3), (0.4, 0.6), (0.7, 0.9))
+
+
+def core_angles(rng: random.Random):
+    """Three random angles (degrees), each pair >= MIN_GAP_DEG apart."""
+    spare = 360 - 3 * MIN_GAP_DEG
+    a, b = sorted(rng.uniform(0, spare) for _ in range(2))
+    gaps = [MIN_GAP_DEG + a, MIN_GAP_DEG + b - a]
+    angle = rng.uniform(0, 360)
+    angles = []
+    for gap in [0] + gaps:
+        angle += gap
+        angles.append(angle)
+    return angles
+
+
+def polar(cx: float, cy: float, r: float, deg: float):
+    rad = math.radians(deg)
+    return (cx + r * math.cos(rad), cy + r * math.sin(rad))
+
+
+def min_interior_angle(pts) -> float:
+    """Smallest interior angle of a triangle, in degrees."""
+    smallest = 180.0
+    for i in range(3):
+        v, p, q = pts[i], pts[i - 1], pts[(i + 1) % 3]
+        a1 = math.atan2(p[1] - v[1], p[0] - v[0])
+        a2 = math.atan2(q[1] - v[1], q[0] - v[0])
+        diff = abs(math.degrees(a1 - a2)) % 360
+        smallest = min(smallest, diff if diff <= 180 else 360 - diff)
+    return smallest
+
+
+def sample_gap(rng: random.Random):
+    """Where the three outer points fall in a gap between two parents, as
+    fractions of it: the left parent's second child, the in-between point, the
+    right parent's first child."""
+    return tuple(rng.uniform(*span) for span in GAP_SPANS)
+
+
+def gap_triangles(r_in, r_out, a, b, gap, fracs):
+    """The three triangles that lie wholly inside one gap, parents at angles a, b."""
+    ka, m, kb = (a + f * gap for f in fracs)
+    A, B = polar(0, 0, r_in, a), polar(0, 0, r_in, b)
+    ka, m, kb = (polar(0, 0, r_out, x) for x in (ka, m, kb))
+    return [[A, B, m], [A, ka, m], [B, m, kb]]
+
+
+def next_ring(rng: random.Random, r_in: float, r_out: float, ring):
+    """Triangulate the band from one ring of vertices out to the next.
+
+    Every parent gets two children and every gap between parents an in-between
+    point, all on the outer ring, with 4 triangles per parent:
+      parent + its two children         (one straddles two gaps)
+      the gap's two parents + in-between point
+      a parent + its nearer child + in-between point, once per side
+    Returns the outer ring's angles and the triangles as angle triples
+    [(r, deg), ...] ready for drawing.
+    """
+    n = len(ring)
+    gaps = [(ring[(i + 1) % n] - ring[i]) % 360 for i in range(n)]
+    fracs = [None] * n
+
+    def resample(i):
+        for _ in range(MAX_TRIES):
+            fracs[i] = sample_gap(rng)
+            tris = gap_triangles(r_in, r_out, ring[i], ring[i] + gaps[i], gaps[i], fracs[i])
+            if all(min_interior_angle(t) >= MIN_TRI_ANGLE_DEG for t in tris):
+                return
+        raise RuntimeError("no gap fits a triangle with every angle >= %s deg" % MIN_TRI_ANGLE_DEG)
+
+    def straddle(i):
+        """Parent i with its first child (in gap i-1) and second child (in gap i)."""
+        first = ring[i - 1] + fracs[i - 1][2] * gaps[i - 1]
+        second = ring[i] + fracs[i][0] * gaps[i]
+        return [polar(0, 0, r_in, ring[i]), polar(0, 0, r_out, first),
+                polar(0, 0, r_out, second)]
+
+    bad = set(range(n))
+    for _ in range(MAX_TRIES):
+        for i in bad:
+            resample(i)
+        bad = set()
+        for i in range(n):
+            if min_interior_angle(straddle(i)) < MIN_TRI_ANGLE_DEG:
+                bad |= {i, (i - 1) % n}
+        if not bad:
+            break
+    else:
+        raise RuntimeError("no triangulation with every angle >= %s deg" % MIN_TRI_ANGLE_DEG)
+
+    outer, tris = [], []
+    for i in range(n):
+        a, b, gap = ring[i], ring[i] + gaps[i], gaps[i]
+        ka, m, kb = (a + f * gap for f in fracs[i])
+        outer += [ka, m, kb]
+        first = ring[i - 1] + fracs[i - 1][2] * gaps[i - 1]
+        tris += [
+            [(r_in, a), (r_out, first), (r_out, ka)],
+            [(r_in, a), (r_in, b), (r_out, m)],
+            [(r_in, a), (r_out, ka), (r_out, m)],
+            [(r_in, b), (r_out, m), (r_out, kb)],
+        ]
+    return outer, tris
+
+
+def inset(pts, dist: float):
+    """Move every edge of a triangle `dist` inward, keeping its shape: a scaling
+    about the incenter by (inradius - dist) / inradius."""
+    A, B, C = pts
+    a, b, c = math.dist(B, C), math.dist(A, C), math.dist(A, B)
+    perimeter = a + b + c
+    ix = (a * A[0] + b * B[0] + c * C[0]) / perimeter
+    iy = (a * A[1] + b * B[1] + c * C[1]) / perimeter
+    area = abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) / 2
+    k = 1 - dist * perimeter / (2 * area)   # inradius = 2 * area / perimeter
+    return [(ix + k * (x - ix), iy + k * (y - iy)) for x, y in pts]
+
+
+def rounded_triangle(pts, rounding: float, control: float, fill: str) -> draw.Path:
+    """Each corner is a cubic bezier cut back `rounding` along both edges, with a
+    control point `control` along each edge from the vertex (0 is the vertex itself)."""
+    pts = inset(pts, GAP_PT / 2 * PT_PER_IN / 72)
+
+    def toward(p, q, t):
+        return (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+
+    path = draw.Path(fill=fill)
+    n = len(pts)
+    for i, v in enumerate(pts):
+        prev, nxt = pts[i - 1], pts[(i + 1) % n]
+        enter = toward(v, prev, rounding)
+        if i == 0:
+            path.M(*enter)
+        else:
+            path.L(*enter)
+        path.C(*toward(v, prev, control), *toward(v, nxt, control), *toward(v, nxt, rounding))
+    path.Z()
+    return path
+
 
 def build(width: float, height: float, margin_top: float, margin_bottom: float,
           margin_lr: float, bg: str) -> draw.Drawing:
@@ -49,7 +202,33 @@ def build(width: float, height: float, margin_top: float, margin_bottom: float,
     circle_cy = round((subtitle_bottom + author_top) / 2)
 
     circle_r = CIRCLE_DIAM_IN * PT_PER_IN / 2
-    d.append(draw.Circle(width / 2, circle_cy, circle_r, fill=BLACK))
+
+    rng = random.Random(SEED)
+    cx = width / 2
+
+    # Its own stream, so the jitter never shifts the angles the mesh is built from.
+    jitter_rng = random.Random(SEED)
+    jitter_for = dict(zip(RING_RADII, RADIAL_JITTERS))
+    jittered = {}
+
+    def xy(r, deg):
+        """A vertex's position; the same (r, deg) is jittered once, so triangles sharing it still meet."""
+        # Angles run past 360 as a ring wraps, so key on the angle mod 360.
+        key = (r, round(deg % 360, 6) % 360)
+        if key not in jittered:
+            jittered[key] = r + jitter_rng.uniform(-jitter_for[r], jitter_for[r])
+        return polar(cx, circle_cy, jittered[key] * circle_r, deg)
+
+    # Each ring out is triangulated against the one inside it, starting from
+    # the core triangle.
+    r = RING_RADII[0]
+    ring = core_angles(rng)
+    d.append(rounded_triangle([xy(r, a) for a in ring], ROUNDINGS[0], CONTROLS[0], BLACK))
+    for r_next, rounding, control in zip(RING_RADII[1:], ROUNDINGS[1:], CONTROLS[1:]):
+        ring, tris = next_ring(rng, r, r_next, ring)
+        for tri in tris:
+            d.append(rounded_triangle([xy(*v) for v in tri], rounding, control, BLACK))
+        r = r_next
 
     d.append(
         draw.Text(

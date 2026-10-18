@@ -56,6 +56,27 @@ BOOK_FILE = ROOT / f"{SLUG}.toml"
 # (pdf_for in build.sh) -- the achromatic edition is the one that says so.
 EPUB_OUT = OUT_DIR / f"{SLUG}.epub"
 EPUB_BW_OUT = OUT_DIR / f"{SLUG}-bw.epub"
+# The markdown edition: one file, and the figures it points at beside it as
+# `images/`, so the pair can be copied anywhere together.
+MD_OUT = OUT_DIR / f"{SLUG}.md"
+MD_IMAGES_OUT = OUT_DIR / "images"
+
+# The pages the master places by hand rather than includes, and their titles: every
+# edition that sets them -- the PDFs, both EPUBs, the markdown -- has to call them
+# the same thing. The author page is not here because it is a chapter in every way
+# (it is #included, and its title is its own `# Author`); it is only known by name,
+# since the pages below sit in front of it.
+PRAISE = SRC_DIR / "book-praise.md"
+DEDICATION = SRC_DIR / "dedication.md"
+RECOMMENDED_READING = SRC_DIR / "recommended-reading.md"
+ACKNOWLEDGEMENTS = SRC_DIR / "acknowledgements.md"
+AUTHOR_BLURB_STEM = "author-blurb"
+PAGE_TITLES = {
+    PRAISE: "Praise",
+    DEDICATION: "Dedication",
+    RECOMMENDED_READING: "Recommended Reading",
+    ACKNOWLEDGEMENTS: "Acknowledgements",
+}
 
 
 class BuildError(Exception):
@@ -181,6 +202,56 @@ def chapter_stem(path, root=None):
     return Path(path).resolve().relative_to(root or SRC_DIR).with_suffix("").as_posix()
 
 
+def chapter_order(master=None, src_dir=None):
+    """The chapter list, in the order the master includes it.
+
+    Taking the order from the master rather than globbing keeps every edition in
+    the same sequence even when file names sort differently. Front-matter pages
+    are imported by the master rather than included, so they do not appear here
+    and cannot land in the middle of the book.
+
+    Then the reverse question, which is the one that used to go unasked: is every
+    chapter that exists actually in the book? A file the master never mentions is
+    written and not published, and no build would have said so -- the PDF simply
+    lacks it and this list simply never reaches it. So it stops the build, with
+    the two ways out named.
+
+    The EPUB and the markdown edition both read their order from here, and both
+    leave a `skip: true` chapter out (the print editions get an empty stub).
+    """
+    master = master or MASTER
+    src_dir = src_dir or SRC_DIR
+    text = master.read_text("utf-8") if master.is_file() else ""
+    includes = master_includes(text)
+    chapters = []
+    for stem in includes:
+        path = src_dir / f"{stem}.md"
+        if not path.is_file():
+            raise BuildError(f"{show(master)} includes {stem}.typ, but {show(path)} is missing")
+        meta, _ = parse_front_matter(path.read_text("utf-8"))
+        if meta.get("skip") is True:
+            print(f"  skipping {show(path)} -- skip: true", file=sys.stderr)
+            continue
+        chapters.append(path)
+    if not chapters:
+        raise BuildError(f"no #include lines found in {show(master)}")
+
+    referenced = set(includes) | master_imports(text)
+    unpublished = []
+    for path in sorted(src_dir.rglob("*.md")):
+        meta, _ = parse_front_matter(path.read_text("utf-8"))
+        if meta.get("skip") is not True and chapter_stem(path, src_dir) not in referenced:
+            unpublished.append(path)
+    if unpublished:
+        listed = ", ".join(show(path) for path in unpublished)
+        raise BuildError(
+            f"{show(master)} never includes or imports: {listed}\n"
+            "       add the #include line that puts each one in the book, or "
+            "`skip: true` in its front matter to leave it out on purpose"
+        )
+    return chapters
+
+
 # =============================================================================
 #  Front matter
 # =============================================================================
@@ -229,6 +300,19 @@ def parse_front_matter(text):
         meta[key.strip()] = value
 
     return meta, "\n".join(lines[end + 1 :])
+
+
+def chapter_body(path):
+    """One chapter's markdown with its front matter removed.
+
+    Pandoc must never see the front matter. Its markdown reader treats a leading
+    `---` block as a real YAML metadata block, and in-document metadata *overrides*
+    `--metadata-file` -- so a chapter with `title: Introduction` in it would
+    silently retitle the whole book, and `numbered:`/`export:` would land in the
+    EPUB's metadata as stray keys. The Typst path strips front matter before
+    pandoc for the same reason; the EPUB and the markdown edition both use this.
+    """
+    return parse_front_matter(Path(path).read_text("utf-8"))[1]
 
 
 # =============================================================================

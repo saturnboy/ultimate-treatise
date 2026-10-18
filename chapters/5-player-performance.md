@@ -141,21 +141,25 @@ Food
 
 ## Workouts
 
+> "Everybody wanna be a bodybuilder, don't nobody wanna lift this heavy ass weight! ...I do tho!"
+>
+> --- Ronnie "The King" Coleman, $8\times$ Mr. Olympia
+
 A big part of your physical performance is your off-the-field workout regimine.
 
 1. **Off-season Workouts** - Always focus first on explosive movement and power, then on strength, then on technique, in that order.  Avoid endurance work in the off-season.
-2. **In-season Workouts** - Typically shrink the days in the gym, but add in endurance work.
+2. **In-season Workouts** - Typically less the days in the gym, but add in endurance work.
 
-A base off-season weekly program might be 1 day at gym with weights, 1 day on the track, 1 day throwing, 1 day rest, and then repeat. Given the lower-body focus of gym days and track days, you probably want to cap at 3 total lower-body docus workouts per week.
+A base off-season weekly program might be 1 day at gym with weights, 1 day on the track, 1 day throwing, 1 day rest, and then repeat. Given the lower-body focus of gym days and track days, you probably want to cap at 3 total lower-body workouts per week.
 
-During the season, it would be amazing to keep 2 days in the gym, just shrink the volume, but 1 day strength is great. Same for track days, ok to go 1 day endurance focus, but keep the other explosive track day.
+During the season, it would be amazing to keep 2 days in the gym, but with less volume.  Try to keep at least 1 day of strength trainging. The same is true for track days, during the season it's ok to make it an endurance day, but try to mix in a bit of explosive work at the beginning.
 
-Always start your workout program slowly! Even 1 day a week is a great start. Do NOT over do it.
+Always start your workout program slowly! Even 1 day a week is a great start. Do NOT over do it. The following workouts are _just suggestions_ not a prescription.
 
 ### Deadlift Day
 
 * Power - Box Jumps
-    * 2-footed box jump onto 20in, 24in, 30in
+    * 2-footed box jump up onto 20in, 24in, 30in box
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
@@ -167,17 +171,17 @@ Always start your workout program slowly! Even 1 day a week is a great start. Do
     * 80% 1RM
     * 2 minutes rest between sets
     * Quick up (with perfect form), slow negative ~4s
-    * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight
+    * You are _dying_ at the end, probably failing the last reps of the last 2 sets, if not go up in weight
 * Strength - Bulgarian split squats
     * 4 sets x (4 reps R + 4 reps L)
     * Holding a dumbbell in each hand
     * 2 minutes rest between sets
     * Quick up (with perfect form), slow negative ~4s
 * Arms - Low Rows
-    * 2 sets x 10 reps
+    * 2 sets x 8-10 reps
     * 2 minutes rest between sets
-    * Quick in, slow negative ~4s
-    * Great for mimicking a big backhand
+    * Quick in, squeeze, then slow negative ~4s
+    * Think of a big backhand
     * Set weight to barely finish first set, and fail at last few reps of second set, if not go up
 * Arms - Pushups
     * 2 sets x 10 reps
@@ -192,7 +196,7 @@ Always start your workout program slowly! Even 1 day a week is a great start. Do
 ### Squat Day
 
 * Power - Box-drop broad jumps
-    * 2-footed box-drop: not too high, only drop 12in-16in (20in max), land, min compression, then max explosive broad jump
+    * 2-footed box-drop: not too much drop, only drop 12in-16in (20in max), land, min compression, then max explosive broad jump
     * 4 sets x 4 reps
     * 2 min rest between sets
     * Every jump should be explosive
@@ -203,6 +207,7 @@ Always start your workout program slowly! Even 1 day a week is a great start. Do
     * 80% 1RM
     * 4 sec down, 2 sec pause at bottom, power up
     * You are _dying_ at the end, failing the last reps of the last 2 sets, if not go up in weight
+    * Use a squat rack, failing a front squat is just dumping the bar forward
 * Strength - Romanian deadlifts (RDL)
     * Contra lateral, aka dumbbell in opposite hand
     * 2 sets x (10 reps R + 10 reps L)
@@ -218,15 +223,13 @@ Always start your workout program slowly! Even 1 day a week is a great start. Do
 
 ### Speed Day
 
-On the track...
-
 * Warmup
     - light jog 4 min
     - Dynamic stretches, like leg swings, toe walks, heel walks, lunges, etc
 * Power
     - Skips for Height, 3 sets of 10
     - Pogo Jumps, 3 sets of 20
-* Running technique
+* Technique
     - A marches, 2 x 20m
     - A skips, 2 x 20m
     - B marches, 2 x 20m
@@ -275,8 +278,8 @@ On the track...
     - Pursuits
         - The single greatest, most fun, most motivating workout you can do on the track
         - you _need_ a partner
-        - you go first (in your lane), they immediately go (in their lane)
-        - 4 x 50m, but you do 2, they chase; then they do 2, you chase
+        - you go first (in your lane), they immediately go (in their lane) after your first step
+        - 4 x 60m, but you do 2, they chase; then they do 2, you chase
         - training acceleration, top speed, and reaction time
 
 ### Throwing

@@ -3,12 +3,13 @@
 How this book gets built. The book itself is `README.md`; the translator's manual,
 in full, is `tools/README.md`.
 
-`chapters/*.md` is the prose. Everything else turns those files into five editions
-of the same book, down two pipelines that share their sources and their metadata:
+`chapters/*.md` is the prose. Everything else turns those files into six editions
+of the same book, down three pipelines that share their sources and their metadata:
 
 ```
 chapters/*.md ──pandoc──▶ AST ──transform──▶ typst ──▶ 3 PDFs
-              └─pandoc────────────────────────────────▶ 2 EPUBs
+              ├─pandoc────────────────────────────────▶ 2 EPUBs
+              └─text rewrite──────────────────────────▶ 1 markdown file + images/
 ```
 
 ## Dependencies
@@ -40,13 +41,14 @@ rather than imported, the same way `pandoc` and `typst` are.
 ## Commands
 
 ```sh
-./build.sh          # all five, sharing one build date -- the default
+./build.sh          # all six, sharing one build date -- the default
 ./build.sh bw       # achromatic PDF
 ./build.sh book     # 7x10 print trim
 ./build.sh epub     # reflowable EPUB, color -- out/<book>.epub
 ./build.sh epub-bw  # reflowable EPUB, achromatic -- out/<book>-bw.epub
-./build.sh all      # all five, sharing one build date
-./build.sh release  # all five, gated: strict lint, tests, clean tree, ink check
+./build.sh md       # one markdown file + images/, color -- out/<book>.md
+./build.sh all      # all six, sharing one build date
+./build.sh release  # all six, gated: strict lint, tests, clean tree, ink check
 ./build.sh watch    # live rebuild while writing, prose included
 ./build.sh lint     # gating lint; takes --strict
 ./build.sh test     # golden files, unit asserts, Typst compile checks
@@ -96,12 +98,12 @@ Things that will quietly produce a wrong book if broken.
 - **Chapter order is the run of `#include` lines in the master.** Typst cannot
   loop an include, so that list is the table of contents; three things parse it.
   A new chapter needs its `#include` added or it is written but not published —
-  a lint warning, and a hard error for the EPUB. `skip: true` says it is on purpose.
+  a lint warning, and a hard error for the EPUB and the markdown. `skip: true` says it is on purpose.
 - **The book's file-name stem is `SLUG` in `tools/common.py`.** Master, TOML and
-  all five outputs derive from it. `helpers.typ` holds the one copy that cannot be
+  all six outputs derive from it. `helpers.typ` holds the one copy that cannot be
   derived, since Typst's `toml()` needs a literal path, and a test checks them
   against each other.
-- **Both editions must agree.** Anything the two pipelines have to share belongs
+- **Every edition must agree.** Anything the pipelines have to share belongs
   in `tools/common.py` — front matter, figure detection, attribution splitting,
   gray conversion. Detection is shared; construction stays with each builder.
 - **Figures reach the book by hand.** The notebook projects export SVGs; someone
@@ -140,10 +142,10 @@ of this belong.
 - **Attributed quotes** — a blockquote whose last paragraph is `--- Name`.
 - **Section anchors** — a cross-reference is a plain markdown link to the target
   heading's slug: `[Huck it or work it?](#huck-or-not)` against `### Huck or not?`.
-  All five readings resolve it on their own; a chapter's own title is not one (that is
-  `label:`), and all three checkers fail on a target no heading answers to. An anchor
-  may point into another chapter, which the PDFs and the EPUBs resolve and GitHub
-  cannot — `lint` says so as a `cross-chapter` note that fails nothing. md2typst
+  All six readings resolve it on their own; a chapter's own title is not one (that is
+  `label:`), and all four checkers fail on a target no heading answers to. An anchor
+  may point into another chapter, which the PDFs, the EPUBs and the one-file markdown
+  resolve and a chapter viewed alone on GitHub cannot — `lint` says so as a `cross-chapter` note that fails nothing. md2typst
   surveys every chapter before translating any, since the label a chapter has to keep
   can be justified by another chapter's prose.
 - **Cross-references** — labels with a colon survive (`{#sec:zone}`), for a raw Typst

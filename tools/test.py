@@ -43,6 +43,7 @@ import fixsvg  # noqa: E402
 import inkcheck  # noqa: E402
 import lint  # noqa: E402
 import md2epub  # noqa: E402
+import md2md  # noqa: E402
 import md2typst  # noqa: E402
 
 CASES = ROOT / "tools" / "tests" / "cases"
@@ -478,7 +479,7 @@ def bug_tests():
     # would retitle the whole book.
     chapter = scratch / "chapter.md"
     chapter.write_text("---\ntitle: Chapter Title\n---\n\n# Heading\n\nProse.\n", encoding="utf-8")
-    body = md2epub.chapter_body(chapter)
+    body = common.chapter_body(chapter)
     check("title: Chapter Title" not in body, "the EPUB strips front matter before pandoc")
     check("Prose." in body, "the EPUB keeps the prose")
 
@@ -595,6 +596,7 @@ def bug_tests():
     ink_tests()
     usage_tests()
     include_tests(scratch)
+    markdown_tests(scratch)
     metadata_tests(scratch)
 
 
@@ -805,20 +807,74 @@ def include_tests(scratch):
     stray = tree / "chapters" / "two.md"
     stray.write_text("# Two\n\nProse.\n", encoding="utf-8")
 
-    saved = (md2epub.SRC_DIR, md2epub.MASTER)
-    md2epub.SRC_DIR, md2epub.MASTER = tree / "chapters", master
     try:
+        common.chapter_order(master, tree / "chapters")
+        raise Failure("a chapter the master never includes must fail the build")
+    except common.BuildError as exc:
+        check("two.md" in str(exc), f"the error names the unpublished chapter: {exc}")
+    # `skip: true` is how you say it is deliberate.
+    stray.write_text("---\nskip: true\n---\n\n# Two\n", encoding="utf-8")
+    check([p.name for p in common.chapter_order(master, tree / "chapters")] == ["one.md"],
+          "a skipped chapter is neither published nor complained about")
+
+
+def markdown_tests(scratch):
+    """The markdown edition: GFM out of this book's dialect, and links that hold."""
+    origin = scratch / "x.md"
+    out = md2md.convert(
+        "# Title {#sec:t}\n\n## Part\n\n"
+        "```info-box\nNote text[^n]\n\n[^n]: the note\n```\n\n"
+        '```pull-quote\n"a line"\n```\n\n'
+        "Term\n: its meaning\n\n"
+        "![](images/a.svg){width=42%}\n\n"
+        "```python\n# not a heading\n: not a definition\n```\n",
+        origin,
+    )
+    check(out.startswith("## Title\n"), "a heading moves down a level and loses its label")
+    check("\n### Part\n" in out, "every heading moves down, not only the first")
+    check("> [!NOTE]\n> Note text[^n]" in out, "an info box becomes a GitHub alert")
+    check(out.index("[^n]: the note") > out.index("Note text"), "a footnote leaves its box")
+    check("> [^n]" not in out, "a footnote definition is not left inside a quote")
+    check('> "a line"' in out and "[!" not in out.split("pull-quote")[0].split("[^n]")[-1],
+          "a pull quote is a plain blockquote")
+    check("- **Term** - its meaning" in out, "a definition list becomes a bullet")
+    check("![](images/a.svg)\n" in out and "{width" not in out, "an image attribute is dropped")
+    check("# not a heading\n: not a definition" in out, "code is left alone")
+
+    try:
+        md2md.convert("```{=typst}\n#pagebreak()\n```\n", origin)
+        raise Failure("raw Typst must fail the markdown build unless marked droppable")
+    except common.BuildError:
+        pass
+    check("pagebreak" not in md2md.convert("```{=typst}\n// epub-drop-ok\n#pagebreak()\n```\n", origin),
+          "raw Typst marked epub-drop-ok is dropped")
+
+    a, b = scratch / "a.md", scratch / "b.md"
+
+    def rejects(sections, needle, what):
         try:
-            md2epub.chapter_order()
-            raise Failure("a chapter the master never includes must fail the build")
+            md2md.check_book(sections)
         except common.BuildError as exc:
-            check("two.md" in str(exc), f"the error names the unpublished chapter: {exc}")
-        # `skip: true` is how you say it is deliberate.
-        stray.write_text("---\nskip: true\n---\n\n# Two\n", encoding="utf-8")
-        check([p.name for p in md2epub.chapter_order()] == ["one.md"],
-              "a skipped chapter is neither published nor complained about")
-    finally:
-        md2epub.SRC_DIR, md2epub.MASTER = saved
+            check(needle in str(exc), f"{what}: {exc}")
+        else:
+            raise Failure(f"{what}: should have failed")
+
+    md2md.check_book([(a, "## One\n\n### Zone\n\nSee [z](#zone).\n"), (b, "## Two\n")])
+    rejects([(a, "## One\n\nSee [z](#zone).\n")], "matches no heading", "a dead link")
+    rejects([(a, "## One\n\n### Zone\n"), (b, "## Two\n\n### Zone\n\nSee [z](#zone).\n")],
+            "would land in", "a link GitHub sends to an earlier chapter")
+    rejects([(a, "## One\n\n### Zone\n"), (b, "## Two\n\n### Zone\n"), (scratch / "c.md", "[z](#zone)\n")],
+            "ambiguous", "a link no chapter owns the name of")
+    rejects([(a, "[^n]: one\n"), (b, "[^n]: two\n")], "defined 2 times", "a repeated footnote label")
+
+    # The real book: starts with its title, has no table of contents, and no
+    # attribute braces from the dialect survive into it.
+    built = md2md.build(scratch / "book.md", scratch / "book-images")[0].read_text(encoding="utf-8")
+    check(built.startswith("# " + common.book_meta()["title"] + "\n"),
+          "the markdown edition opens on the book's title")
+    check(sum(1 for line in built.split("\n") if line.startswith("# ")) == 1,
+          "the title is the only top-level heading")
+    check((scratch / "book-images").is_dir(), "the images are copied beside it")
 
 
 def metadata_tests(scratch):

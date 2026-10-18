@@ -60,19 +60,41 @@ When you coach a tactical adjustment, you almost always have a real on-the-field
 
 ## Game Management
 
-fixme
+You want your preparation to mean something. You're excited to make realtime tactical adjustments. Game management is about getting the maximum on-the-field output from the team, putting your players in the best position to succeed, and ultimately winning the game.
+
+More than calling subs - One of the most direct impact tools of a coach is the players you send out each point, but managing a game is a lot more than just that.
+
+Management starts early - Yes it's all about the on-the-field in-game performance, but it starts way before the first pull. 
+
+Manage to the finish - As a coach, I like to think games are won at practice, sometimes weeks or months before they are even played. But the reality is that no game was ever won without scoring the winning goal (except for time cap weirdness). 
+
+Everything fits together - The team roster is built from individual players, lines are built from the roster, each point is played by 7 players you put out there, with the strategy you devise, prepared by your practices. All striving to achieve, over many games and tournaments, the team's goals. 
 
 ### Roster construction
 
-fixme
+The middle third of players on the roster tends to be the most obvious. They are definitely on the team, often key role players, and they mostly know what they are doing. It's always the top third and bottom third that tend to be tricky but for very different reasons.
+
+For the bottom third, most teams tend to prefer athletes with the highest possible performance ceiling. Beware not to load up on too many high-ceiling, but low-skill players (bad throwers), that's what the B team is for. Recall that throwing 80% throws makes your per-possession efficiency fucking terrible very quickly.
+
+For the top third, of course they are on the roster. But they always seem to earn the lion's share of worry. If your best thrower has 6 turnovers, you're probably gonna lose that game, period. 
 
 ### Choosing lines
 
-fixme
+Most teams have a set O line, plus maybe 2-3 primary offensive subs. Then, pretty much everyone else needs to contribute on defense. Some games you are breaking at will and playing mostly defense, so it's ok to give the O line reps on D. Alternately, some games you are on the receiving end of an ass whooping, so you'll need a "second" O line in those games, possibly even a third (ouch!).
+
+Revisit O plays D, and understanding your aggression level, you might want a better defender or two out there on the O line. Similarly, revisit D plays O, a better offensive player or two, especially a handler or two, could really help the D line score breaks. 
 
 ### Calling subs
 
-fixme
+Occasionally, it's obvious. Pulling on universe point in the finals, you just play your best team. But the rest of the time, it can be a lot less obvious. Mostly, what happens is the O line plays offense, then when they score the top D line plays defense. Then you regularly mix in the second D line without too much thought, and hope they do not get scored on too quickly by the opposing offense.  A great outcome for the second D line is simply tiring out the opposition.
+
+That works. Start with that. Revisit based on how things are going with the current game, the current tournament, and current season.
+
+Some other subbing tips:
+
+- **Kill Line** - you typically send out your top 7 when you absolutely have to score, like on universe point. Also can be used to take half (see fixme)
+- **When break?** - Breaking becomes more important when the score is close late in the game and late in the half. You'll want your top D line fresh for those situations if possible, so it's likely a good idea to play the second D line _more_ early in each half.
+- **Tournament awareness** - Games are not isolated events with unlimited preparation before and unlimited recovery afterwards. Be aware of your overall position in the pool or bracket, and what comes next.
 
 ## Team Management
 

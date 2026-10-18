@@ -30,6 +30,7 @@ Also:
 - [Dedication](chapters/dedication.md)
 - [Praise](chapters/book-praise.md)
 - [Recommended Reading](chapters/recommended-reading.md)
+- [Acknowledgements](chapters/acknowledgements.md)
 - [Author Blurb](chapters/author-blurb.md)
 
 ## Analysis

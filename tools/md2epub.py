@@ -57,11 +57,19 @@ from common import (  # noqa: E402
     EPUB_OUT,
     MASTER,
     PULL_QUOTE_CLASS,
+    ACKNOWLEDGEMENTS,
+    AUTHOR_BLURB_STEM,
+    DEDICATION,
+    PAGE_TITLES,
+    PRAISE,
+    RECOMMENDED_READING,
     ROOT,
     BuildError,
     book_meta,
     box_class,
     cell_inlines,
+    chapter_body,
+    chapter_order,
     chapter_stem,
     check_anchors,
     figure_parts,
@@ -79,12 +87,9 @@ from common import (  # noqa: E402
 )
 
 SRC_DIR = ROOT / "chapters"
-PRAISE = SRC_DIR / "book-praise.md"
-DEDICATION = SRC_DIR / "dedication.md"
-RECOMMENDED_READING = SRC_DIR / "recommended-reading.md"
-# The back-matter chapter recommended-reading.md lands in front of, by name
-# rather than by position -- see recommended_reading_blocks() and its use in build().
-AUTHOR_BLURB_STEM = "author-blurb"
+# PRAISE, DEDICATION, RECOMMENDED_READING, ACKNOWLEDGEMENTS and AUTHOR_BLURB_STEM
+# are common.py's: the back-matter pages land in front of the author page, by name
+# rather than by position -- see back_page_blocks() and its use in build().
 BUILD_DIR = ROOT / "build" / "epub"
 # Named from common.SLUG, like the master and the PDFs, so the book's name is
 # written in one place. build.sh passes --output anyway; this is the default for a
@@ -144,67 +149,6 @@ PREPARED = {}
 # comes out of the master, deliberately: those `#include` lines are the book's
 # table of contents, and Typst cannot loop an include, so the alternative would
 # be a second list to keep in step with them.
-
-
-def chapter_order():
-    """The chapter list, in the order the master includes it.
-
-    Taking the order from the master rather than globbing keeps the EPUB and the
-    PDF in the same sequence even when file names sort differently. Front-matter
-    pages are imported by the master rather than included, so they do not appear
-    here and cannot land in the middle of the book.
-
-    Then the reverse question, which is the one that used to go unasked: is every
-    chapter that exists actually in the book? A file the master never mentions is
-    written and not published, and neither build would have said so -- the PDF
-    simply lacks it and this list simply never reaches it. So it stops the build,
-    with the two ways out named.
-    """
-    text = MASTER.read_text("utf-8")
-    includes = master_includes(text)
-    chapters = []
-    for stem in includes:
-        path = SRC_DIR / f"{stem}.md"
-        if not path.is_file():
-            raise BuildError(f"{show(MASTER)} includes {stem}.typ, but {show(path)} is missing")
-        # `skip: true` has to be honored here too. The print editions get an empty
-        # stub in place of a skipped chapter; this edition simply leaves it out,
-        # and saying so is better than a chapter quietly missing from one format.
-        meta, _ = parse_front_matter(path.read_text("utf-8"))
-        if meta.get("skip") is True:
-            print(f"  skipping {show(path)} -- skip: true", file=sys.stderr)
-            continue
-        chapters.append(path)
-    if not chapters:
-        raise BuildError(f"no #include lines found in {show(MASTER)}")
-
-    referenced = set(includes) | master_imports(text)
-    unpublished = []
-    for path in sorted(SRC_DIR.rglob("*.md")):
-        meta, _ = parse_front_matter(path.read_text("utf-8"))
-        if meta.get("skip") is not True and chapter_stem(path, SRC_DIR) not in referenced:
-            unpublished.append(path)
-    if unpublished:
-        listed = ", ".join(show(path) for path in unpublished)
-        raise BuildError(
-            f"{show(MASTER)} never includes or imports: {listed}\n"
-            "       add the #include line that puts each one in the book, or "
-            "`skip: true` in its front matter to leave it out on purpose"
-        )
-    return chapters
-
-
-def chapter_body(path):
-    """One chapter's markdown with its front matter removed.
-
-    Pandoc must never see the front matter. Its markdown reader treats a leading
-    `---` block as a real YAML metadata block, and in-document metadata *overrides*
-    `--metadata-file` -- so a chapter with `title: Introduction` in it would
-    silently retitle the whole book, and `numbered:`/`export:` would land in the
-    EPUB's metadata as stray keys. The Typst path strips front matter before
-    pandoc for the same reason; this keeps the two paths honest about it.
-    """
-    return parse_front_matter(path.read_text("utf-8"))[1]
 
 
 # =============================================================================
@@ -461,10 +405,10 @@ def praise_blocks(book):
     added: they are in the markdown, the way every quotation in this book is
     written, and a page that supplied its own would print two pairs.
 
-    Same arrangement as the dedication below, with one difference: this page's
-    level-1 header carries real text ("Praise for <title>"), so the stylesheet
-    styles it rather than hiding it. A file with no blurbs in it yields no blocks
-    at all, and the EPUB simply opens on the dedication.
+    Same arrangement as the dedication below: a level-1 header titles the page
+    ("Praise"), `unnumbered` and `unlisted`, and the stylesheet gives it the same
+    look as every other front- and back-matter title. A file with no blurbs in it
+    yields no blocks at all, and the EPUB simply opens on the dedication.
     """
     if not PRAISE.is_file():
         return []
@@ -492,7 +436,7 @@ def praise_blocks(book):
             "c": [
                 1,
                 ["praise", ["unnumbered", "unlisted"], []],
-                [{"t": "Str", "c": f"Praise for {book['title']}"}],
+                [{"t": "Str", "c": PAGE_TITLES[PRAISE]}],
             ],
         },
         {"t": "Div", "c": [["", ["praise"], []], body]},
@@ -508,11 +452,10 @@ def dedication_blocks():
     between paragraphs both come through pandoc's own AST intact, the way any
     other chapter's markdown does.
 
-    The empty level-1 header is what earns the dedication its own file, since
-    --split-level=1 splits on those. Without it pandoc invents a section named
-    after the book and puts that in the table of contents. `unlisted` keeps the
-    header out of the nav, `unnumbered` out of the numbering, and the stylesheet
-    hides the empty <h1> itself.
+    The level-1 header ("Dedication") titles the page and is also what earns it
+    its own file, since --split-level=1 splits on those. Without it pandoc invents
+    a section named after the book and puts that in the table of contents.
+    `unlisted` keeps the header out of the nav, `unnumbered` out of the numbering.
     """
     if not DEDICATION.is_file():
         return []
@@ -524,7 +467,10 @@ def dedication_blocks():
     if not doc["blocks"]:
         return []
     return [
-        {"t": "Header", "c": [1, ["dedication", ["unnumbered", "unlisted"], []], []]},
+        {
+            "t": "Header",
+            "c": [1, ["dedication", ["unnumbered", "unlisted"], []], [{"t": "Str", "c": PAGE_TITLES[DEDICATION]}]],
+        },
         {
             "t": "Div",
             "c": [
@@ -535,41 +481,47 @@ def dedication_blocks():
     ]
 
 
-def recommended_reading_blocks():
-    """The recommended-reading page, as its own section so it lands on its own file.
+def back_page_blocks(path, ident, title, listed=False):
+    """A back-matter page, as its own section so it lands on its own file.
 
-    Read from chapters/recommended-reading.md -- the same file the print master
-    imports for the back-matter page it arranges by hand (see
-    ultimate-treatise.typ) -- so neither edition can drift from the other.
+    Read from chapters/<ident>.md -- the same file the print master imports for
+    the back-matter page it arranges by hand (see ultimate-treatise.typ) -- so
+    neither edition can drift from the other.
 
     Same arrangement as the dedication, but sitting at the end of the book: a
-    real header names the page ("Recommended Reading") the way praise's does,
-    `unnumbered` and `unlisted` so it reaches the reader without reaching the
-    nav or the numbering -- the front-matter treatment, applied to a back-matter
-    page. build() places these blocks ahead of the author-blurb chapter rather
-    than appending them, so the page lands where the master puts it: right
-    before the author page, not after it.
+    real header names the page the way praise's does, `unnumbered` and `unlisted`
+    so it reaches the reader without reaching the nav or the numbering -- the
+    front-matter treatment, applied to a back-matter page. `listed` puts one in
+    the nav after all, for a page whose own sections should nest under it there. build() places these
+    blocks ahead of the author-blurb chapter rather than appending them, so the
+    pages land where the master puts them: right before the author page, not
+    after it.
     """
-    if not RECOMMENDED_READING.is_file():
+    if not path.is_file():
         return []
     # Same as the chapters: the front matter is stripped before pandoc sees it, or
     # this file's `export:` key would land in the EPUB's metadata.
-    doc = json.loads(
-        pandoc([f"--from={READER_FORMAT}", "--to=json"], chapter_body(RECOMMENDED_READING))
-    )
+    doc = json.loads(pandoc([f"--from={READER_FORMAT}", "--to=json"], chapter_body(path)))
     if not doc["blocks"]:
         return []
+    classes = ["unnumbered"] if listed else ["unnumbered", "unlisted"]
+    words = []
+    for word in title.split():
+        words += [{"t": "Str", "c": word}, {"t": "Space"}]
     return [
-        {
-            "t": "Header",
-            "c": [
-                1,
-                ["recommended-reading", ["unnumbered", "unlisted"], []],
-                [{"t": "Str", "c": "Recommended"}, {"t": "Space"}, {"t": "Str", "c": "Reading"}],
-            ],
-        },
-        {"t": "Div", "c": [["", ["recommended-reading"], []], doc["blocks"]]},
+        {"t": "Header", "c": [1, [ident, classes, []], words[:-1]]},
+        {"t": "Div", "c": [["", [ident], []], doc["blocks"]]},
     ]
+
+
+def recommended_reading_blocks():
+    return back_page_blocks(
+        RECOMMENDED_READING, "recommended-reading", PAGE_TITLES[RECOMMENDED_READING], listed=True
+    )
+
+
+def acknowledgements_blocks():
+    return back_page_blocks(ACKNOWLEDGEMENTS, "acknowledgements", PAGE_TITLES[ACKNOWLEDGEMENTS])
 
 
 # A nickname in quotes is part of how the author is credited on the cover but has
@@ -673,13 +625,14 @@ def build(out_path, iso_date="", cover=None, variant="color"):
     # dead href, and a tap on a dead link in a reader does nothing at all.
     check_anchors(doc["blocks"] + tail_doc["blocks"], "the book")
     # Front matter first, in the order the print editions set it: praise, then
-    # dedication, then the chapters, then recommended-reading, then the author
-    # page -- the same order the master lays out its own back matter.
+    # dedication, then the chapters, then recommended-reading, then the
+    # acknowledgements, then the author page -- the same order the master lays out its own back matter.
     doc["blocks"] = (
         praise_blocks(book)
         + dedication_blocks()
         + transform(doc["blocks"], media_dir, variant)
         + recommended_reading_blocks()
+        + acknowledgements_blocks()
         + transform(tail_doc["blocks"], media_dir, variant)
     )
 

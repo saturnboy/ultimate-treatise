@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the book: markdown -> typst -> pdf, and markdown -> pandoc -> epub.
+# Build the book: markdown -> typst -> pdf, markdown -> pandoc -> epub, and
+# markdown -> markdown (one file).
 #
 # Usage: ./build.sh [target] [args...]      -- with no target, builds `all`
 #
@@ -11,7 +12,9 @@
 #             double-sided, chapters opening on a recto
 #   epub      reflowable, with the print cover,               out/<book>.epub
 #   epub-bw   the same, achromatic throughout,                 out/<book>-bw.epub
-#   all       all five, sharing one build date
+#   md        one markdown file with its images/ beside it,    out/<book>.md
+#             full color, no table of contents
+#   all       all six, sharing one build date
 #   release   `all` from a wiped tree, and gated: strict lint, the tests, and the
 #             achromatic PDF read back for any ink that is not gray
 #   watch     rebuild the color PDF while you write, prose included
@@ -186,6 +189,14 @@ compile_epub() {
     --output "$out"
 }
 
+# The markdown edition is text and a folder of figures: no Typst, no cover, and
+# no variant, because there is no achromatic markdown. It writes out/<book>.md and
+# mirrors chapters/images/ to out/images/ beside it.
+compile_md() {
+  echo "==> compiling markdown -> $OUT_DIR/$BASENAME.md"
+  python3 tools/md2md.py --output "$OUT_DIR/$BASENAME.md"
+}
+
 case "$TARGET" in
   color | bw | book)
     lint_report
@@ -200,11 +211,16 @@ case "$TARGET" in
     lint_report
     compile_epub bw
     ;;
+  md)
+    lint_report
+    compile_md
+    ;;
   all)
     lint_report
     translate "$@"
     for v in color bw book; do compile_variant "$v"; done
     for v in color bw; do compile_epub "$v"; done
+    compile_md
     ;;
   release)
     # What `all` does, plus everything a release should not take on trust.
@@ -232,6 +248,7 @@ case "$TARGET" in
     translate --force
     for v in color bw book; do compile_variant "$v"; done
     for v in color bw; do compile_epub "$v"; done
+    compile_md
 
     echo "==> checking the achromatic edition for color"
     python3 tools/inkcheck.py "$(pdf_for bw)"

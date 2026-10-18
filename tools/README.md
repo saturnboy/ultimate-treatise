@@ -9,6 +9,7 @@ written in.
 | **`common.py`** | what both builders need: pandoc, the book's metadata, front matter, image desaturation, the master's chapter list, and the conventions the two editions must agree about. |
 | **`md2typst.py`** | the Markdown → Typst translator, the only thing standing between `chapters/*.md` and a compiled book. `build.sh` calls it as its first step. |
 | **`md2epub.py`** | the Markdown → EPUB builder. Same sources, no Typst; `--variant color` or `bw`, same split as the PDFs. |
+| **`md2md.py`** | the Markdown → Markdown builder: every chapter in book order as one `.md` plus an `images/` folder. No pandoc, no Typst, no achromatic variant. |
 | **`grayimages.py`** | mirrors `chapters/images/` into `build/images-bw/`, desaturated, for the achromatic PDF. |
 | **`inkcheck.py`** | reads a finished PDF and fails on any ink that is not gray. The release gate's last word. |
 | **`lint.py`** | checks the markdown for mistakes that are invisible in the source. Run on every build, advisory; `./build.sh lint` gates. |
@@ -632,6 +633,51 @@ What it fixes up in between:
 - **Media names.** A copied image mirrors its path under `chapters/` rather than
   taking its bare file name, so two images called `x.svg` in different folders cannot
   land on the same file. A genuine collision is reported, not resolved.
+
+---
+
+# `md2md.py`
+
+The chapters already are markdown, so this edition republishes them rather than
+rendering them: one file, `out/ultimate-treatise.md`, and the figures beside it in
+`out/images/`.
+
+```sh
+tools/md2md.py                              # -> out/ultimate-treatise.md, out/images/
+tools/md2md.py --output somewhere/book.md   # images/ lands beside it
+```
+
+`./build.sh md` runs it, and `all` and `release` include it. Full color only: the
+images are copied untouched, and there is no achromatic markdown. It reads text and
+writes text — no pandoc, no Typst, nothing to install — and `build.sh` gives it no
+cover, since a markdown file has none.
+
+- **Order and titles.** The file opens `# Ultimate Treatise`, then the subtitle,
+  byline and version, and has no table of contents. After that: Praise, Dedication,
+  the chapters in the master's order (`common.chapter_order()`, the same list the
+  EPUB reads, `skip: true` honored), Recommended Reading, Acknowledgements, and the
+  author page. The pages and their titles come from `common.PAGE_TITLES`, so all
+  five other editions and this one call them the same thing.
+- **Headings** move down one level so the book's title is the only `# `. A trailing
+  attribute (`{#sec:zone}`) is dropped.
+- **Boxes and pull quotes.** The fenced forms (see *Callout boxes*, *Pull quotes*)
+  have no meaning to a markdown viewer, which would show them as code. A box becomes
+  a GitHub alert (`> [!NOTE]`, `[!TIP]`, `[!WARNING]`), a pull quote a blockquote.
+  A footnote defined inside a box is moved out below it.
+- **Definition lists** (`Term` over `: text`) are pandoc's, and GFM would run them
+  into one paragraph; each becomes `- **Term** - text`.
+- **Raw Typst** fails this build just as it fails the EPUB's, unless the fence is
+  marked `// epub-drop-ok`, in which case it is dropped.
+- **Links are checked over the whole document**, which is where GitHub resolves
+  them: a section link no heading answers to fails the build, and so does one that
+  GitHub would send to a *different* chapter's heading of the same name (it picks
+  the first), or that no chapter owns and several share. So does a footnote label
+  defined in two files — each chapter was its own document until now, and a label
+  only has to be unique within one.
+- **Prose is not retypeset.** ASCII quotes and `--` stay as written; a markdown
+  viewer does not curl them, and the file reads fine.
+- **Images.** `chapters/images/` is mirrored to `images/` beside the output (removed
+  and recopied, so a deleted figure leaves too), every file, referenced or not.
 
 ---
 

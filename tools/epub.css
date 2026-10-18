@@ -103,13 +103,27 @@ figcaption {
   text-align: left;
 }
 
-/* Mirrors the PDF's dedication page: gray, and set apart from the body. The
- * empty <h1> exists only to make pandoc give the dedication its own file
- * (see dedication_blocks in md2epub.py), so it must not take up space. */
-#dedication > h1 {
-  display: none;
+/* The title of every front- and back-matter page -- praise, dedication,
+ * recommended reading, acknowledgements, the author page -- is one style, so they
+ * read as a set: stepped down from the 2em pandoc default, because it is page
+ * chrome and not a chapter opening, centered over a rule. The PDF sets the same
+ * pages' titles in bookly's 1.25em heading, which is the size used here. The ids
+ * are the ones md2epub.py gives each section (praise_blocks, dedication_blocks,
+ * back_page_blocks), and "author" is pandoc's own slug for `# Author`. */
+#praise > h1,
+#dedication > h1,
+#recommended-reading > h1,
+#acknowledgements > h1,
+#author > h1 {
+  margin: 2.5em 0 0.2em;
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid #a6a6a6;
+  font-size: 1.25em;
+  font-weight: normal;
+  text-align: center;
 }
 
+/* Mirrors the PDF's dedication page: gray, and set apart from the body. */
 .dedication {
   margin: 4em 1em;
   text-align: center;
@@ -117,20 +131,8 @@ figcaption {
 }
 
 /* The advance-praise page (praise_blocks in md2epub.py, blurbs from
- * chapters/book-praise.md), set like the PDF's: the heading centered over a rule,
- * each blurb on a full measure with its source flush right underneath. Unlike the
- * dedication's, this <h1> carries real text, so it is styled rather than hidden --
- * stepped down from the 2em pandoc default, because it is front-matter chrome and
- * not a chapter opening. */
-#praise > h1 {
-  margin: 2.5em 0 0.2em;
-  padding-bottom: 0.8em;
-  border-bottom: 1px solid #a6a6a6;
-  font-size: 1.4em;
-  font-weight: normal;
-  text-align: center;
-}
-
+ * chapters/book-praise.md), set like the PDF's: each blurb on a full measure with
+ * its source flush right underneath. Its title is styled with the others, above. */
 .praise-blurb {
   margin: 1.6em 0 0.3em;
 }

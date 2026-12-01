@@ -19,7 +19,7 @@ If you start on offense, and never turn it over, you're guaranteed to win. Thus,
 Winning requires scoring goals. The mathematically correct offensive strategy is exactly that, at every decision point simply choose the option that maximizes goals. That's it. Not much of a cosmic insight to be fair.  But most importantly, realize that _all_  other events like completing passes, turnovers, hucks, and blocks, must necessarily be secondary, only goals matter. 
 
 ```pull-quote
-"...at every decision point simply choose the option that maximizes goals"
+"…at every decision point simply choose the option that maximizes goals"
 ```
 
 But don't turnovers minimize goals? Efficiency is king, right? What are these mythical offensive strategies what increase turnovers but also maximize goals?
@@ -85,7 +85,7 @@ Obviously, most throwers do not think they intentionally take low percentage _sh
 But to all the throwers out there: never re-judge a good decision based on a bad outcome. Good, strategic decisions are just good. The outcome has no bearing on the good-ness of the decision.
 
 ```pull-quote
-"...never re-judge a good decision based on a bad outcome"
+"…never re-judge a good decision based on a bad outcome"
 ```
 
 Hucking strategery:
@@ -114,9 +114,9 @@ To level-set some of these probabilities, here are some of my _estimates_ from w
 
 ### Feeling the probability
 
-But probability math is a bit weird. A $90\%$ throw does _not_ mean 9 completions and then an instant turnover. After a coin flip lands heads, you are _not due_ for tails. Here's a table showing the median ($p_{50}$) number of in-a-row throws you should expect to complete at the given $p_{\text{throw}}$ probability, and also the middle $50\%$ ($p_{25-75}$) of consecutive completions. Study this! 
+But probability math is a bit weird. A $90\%$ throw does _not_ mean 9 completions and then an instant turnover. After a coin flip lands heads, you are _not due_ for tails. Here's a table showing the median ($p_{50}$) number of in-a-row throws you should expect to complete at the given $p_{\text{throw}}$ probability, and also the middle $50\%$ ($p_{25\text{-}75}$) of consecutive completions. Study this! 
 
-| $p_{\text{throw}}$ | $p_{50}$ | $p_{25-75}$ | 
+| $p_{\text{throw}}$ | $p_{50}$ | $p_{25\text{-}75}$ | 
 |:-------------------|---------:|------------:|
 | **70%**            |        1 |         0-3 |
 | **75%**            |        2 |         0-4 |
@@ -133,26 +133,26 @@ But probability math is a bit weird. A $90\%$ throw does _not_ mean 9 completion
 | **98%**            |       34 |       14-68 |
 | **99%**            |       68 |      28-137 |
 
-So, for example, when $p_{\text{throw}}=95\%$, the table says to expect to complete about $13$ throws in a row as the median (aka $p_{50}$), which means half the time, you'll complete _more_ than $13$ and half the time _less_ than $13$.  But, the $p_{25-75}$ range says that $25\%$ of the time you complete less than $5$ throws, and also $25\%$ of the time you complete a string of more than $27$ throws. Marinate on the bottom of the range for a bit, one quarter of the time you can't complete $5$ $95\%$ dumps?  That's a scary stat!
+So, for example, when $p_{\text{throw}}=95\%$, the table says to expect to complete about 13 throws in a row as the median ($p_{50}$), which means half the time, you'll complete _more_ than 13 and half the time _less_ than 13.  But, the $p_{25\text{-}75}$ range says that $25\%$ of the time you complete less than $5$ throws, and also $25\%$ of the time you complete a string of more than 27 throws. Marinate on the bottom of the range for a bit, one quarter of the time you can't complete 5 $95\%$ dumps?  That's a scary stat!
 
-You are starting to _think in distributions_ as you get a better and better understanding of _median_ and _middle_ $\mathit{50\%}$.
+As you start to understand probability math better, you begin to _think in distributions_ instead of single values.  You'll develop a feel for _median_ ($p_{50}$) and _middle_ $\mathit{50\%}$ ($p_{25\text{-}75}$). Then, hopefully, you'll carry the distribution feeling onto the field.
 
 Maybe dumps and swings are $96\%$, $97\%$, or higher? Maybe your throwers suck? Maybe all this probability math is bullshit! Or maybe a good offensive strategy is taking all these so-called "trivial" short throws super seriously and practicing them at practice. Did everyone on the team throw a hundred forehands and backhands this week?
 
 The odds of completing a string of $N$ throws successfully.
 
-| $p_{\text{throw}}$ |   5 |   6 |   7 |   8 |   9 |  10 |  11 |  12 |
+| $p_{\text{throw}}$ | **5** | **6** | **7** | **8** | **9** | **10** | **11** | **12** |
 |:-------------------|----:|----:|----:|----:|----:|----:|----:|----:|
 | **70%**            | 17% | 12% |  8% |  6% |  4% |  3% |  2% |  1% |
 | **75%**            | 24% | 18% | 13% | 10% |  8% |  6% |  4% |  3% |
 | **80%**            | 33% | 26% | 21% | 17% | 13% | 11% |  9% |  7% |
-| **85%**            | 44% | 38% | 32% | 27% | 23% | ***20%*** | 17% | 14% |
+| **85%**            | 44% | 38% | 32% | 27% | 23% | 20% | 17% | 14% |
 | **90%**            | 59% | 53% | 48% | 43% | 39% | 35% | 31% | 28% |
 | **91%**            | 62% | 57% | 52% | 47% | 43% | 39% | 35% | 32% |
 | **92%**            | 66% | 61% | 56% | 51% | 47% | 43% | 40% | 37% |
 | **93%**            | 70% | 65% | 60% | 56% | 52% | 48% | 45% | 42% |
 | **94%**            | 73% | 69% | 65% | 61% | 57% | 54% | 51% | 48% |
-| **95%**            | 77% | 74% | 70% | 66% | 63% | ***60%*** | 57% | 54% |
+| **95%**            | 77% | 74% | 70% | 66% | 63% | 60% | 57% | 54% |
 | **96%**            | 82% | 78% | 75% | 72% | 69% | 66% | 64% | 61% |
 | **97%**            | 86% | 83% | 81% | 78% | 76% | 74% | 72% | 69% |
 | **98%**            | 90% | 89% | 87% | 85% | 83% | 82% | 80% | 78% |
@@ -161,12 +161,12 @@ The odds of completing a string of $N$ throws successfully.
 This makes it pretty obvious that you need to be throwing $90{+}\%$ throws, or the odds you'll successfully complete a long string of throws sucks.  The downside is stark! The odds of completing a string of 10 $85\%$ throws is just $20\%$, but for $95\%$ throws it jumps $3{\times}$ to $60\%$. Throwing a lot of _slightly_ bad throws becomes _exponentially_ bad very quickly.
 
 ```pull-quote
-"...a lot of _slightly_ bad throws becomes _exponentially_ bad very quickly."
+…a lot of _slightly_ bad throws becomes _exponentially_ bad very quickly.
 ```
 
 ### Pro throwers
 
-The Ultimate Frisbee Association[^watch-ufa] (UFA) is a professional ultimate frisbee league founded in 2012. Way back then it was known as the American Ultimate Disc League (AUDL). They publish a truly awesome historical trove of stats[^ufa-data] available online for analysis.
+The Ultimate Frisbee Association[^watch-ufa] (UFA) is a professional ultimate frisbee league.  It was founded in 2012 as the American Ultimate Disc League (AUDL). They publish a truly awesome historical trove of stats[^ufa-data] available online for analysis.
 
 [^watch-ufa]: https://watchufa.com
 [^ufa-data]: https://watchufa.com/league/stats
@@ -176,9 +176,9 @@ Looking at the completion rate for short throws (aka throws excluding hucks):
 | Short Throws Completion %, UFA 2021-2026 |
 |:---|
 | ![](images/short_throws_completion_pct.svg) |
-| Over all 904 games in the UFA from 2021-2026, the game winners have a median completion percentage of $95.7\%$. Game losers are at $93.9\%$. Above each histogram plot is a small _box plot_, which shows the middle $50\%$ ($p_\text{25-75}$) as a rectangle, the median ($p_\text{50}$) as a bold line, and _whiskers_ down to $p_\text{5}$ and up to $p_\text{95}$. |
+| Over all 904 games in the UFA from 2021-2026, the game winners have a median completion percentage of $95.7\%$. Game losers are at $93.9\%$. Above each histogram plot is a small _box plot_, which shows the middle $50\%$ ($p_\text{25\text{-}75}$) as a rectangle, the median ($p_\text{50}$) as a bold line, and _whiskers_ down to $p_\text{5}$ and up to $p_\text{95}$. |
 
-The pros are pretty much throwing $90{+}\%$ throws all the time all over the field. For pro teams to win regularly, they need to be throwing mostly $95{+}\%$ throws. Gaining just $1\%$ makes a _big_ difference.
+The pros are pretty much throwing $90{+}\%$ throws all the time all over the field. For pro teams to win regularly, they need to be throwing mostly $95{+}\%$ throws. Gaining just $1\%$ makes a _big_ difference, as you'll see next. Read on…
 
 ### Per-throw → per-possession
 
@@ -186,13 +186,20 @@ Let's stop using the per-throw model from the above sections, like [Huck or not?
 
 A simple way to think about connecting the two models is just assume an average yardage per throw. So, looking at a subset of the $p_{\text{throw}}$ table:
 
-| $p_{\text{throw}}$ |   6 |   7 |   8 |
+| $p_{\text{throw}}$ | **6** | **7** | **8** |
 |:-------------------|----:|----:|----:|
 | **80%**            | 26% | 21% | 17% |
 | **85%**            | 38% | 32% | 27% |
 | **90%**            | 53% | 48% | 43% |
+| **91%**            | 57% | 52% | 47% |
+| **92%**            | 61% | 56% | 51% |
 | **93%**            | 65% | ***60%*** | 56% |
+| **94%**            | 69% | 65% | 61% |
 | **95%**            | 74% | ***70%*** | 66% |
+| **96%**            | 78% | 75% | 72% |
+| **97%**            | 83% | 81% | 78% |
+| **98%**            | 89% | 87% | 85% |
+| **99%**            | 94% | 93% | 92% |
 
 If we assume a nice round number like 10 yards per throw, it would be 7 throws in a possession to score on a standard ultimate field, which feels about right. So, if a team is throwing $p_{\text{throw}}=95\%$ throws that makes the per-possession score probablity $p_{\text{poss}}=70\%$.  But look at the rapid falloff! At $p_{\text{throw}}=93\%$ throws, $p_{\text{poss}}=60\%$, $90\%$ → $p_{\text{poss}}=~50\%$, $85\%$ → $p_{\text{poss}}=~30\%$, and $80\%$ → $p_{\text{poss}}=~20\%$. Again, it's pretty obvious that you need to be throwing $90{+}\%$ throws or your per-possession scoring rate will suck!
 
@@ -264,18 +271,37 @@ We can simulate millions of games to map out a matrix of game outcomes.
 | ![](images/matrix_win_pct.svg) |
 | The diagonal stripes of color make it clear that the odds of winning are dominated by the difference in per-possession efficiency, the efficiency delta ($\Delta = p_{\text{A}} - p_{\text{B}}$). |
 
-When the per-possession scoring efficiency is equal, $p_{\text{A}}=p_{\text{B}}$, the odds of winning are equal, so the main diagonal is always $50\%$ as expected. After that, the matrix makes it clear that efficiency delta, where $\Delta = p_{\text{A}} - p_{\text{B}}$, is what matters. As $\Delta$ gets big, the odds dramatically tilt in favor of Team A.
+When the per-possession scoring efficiency is equal, $p_{\text{A}}=p_{\text{B}}$, the odds of winning are equal, so the main diagonal is always $50\%$ as expected. Beyond that, the other diagonal lines are mostly similar, making it clear that _possession efficiency delta_ ($\Delta = p_{\text{A}} - p_{\text{B}}$) is what matters. As $\Delta$ gets big, the odds dramatically tilt in favor of Team A.
 
-But again, probability math is a bit weird. Given the same realistic per-possession probabilities of $p_{\text{A}}=70\%$ vs $p_{\text{B}}=60\%$, we can compute the final game scores:
+But again, probability math is a bit weird. Given the same realistic per-possession probabilities of $p_{\text{A}}=70\%$ vs $p_{\text{B}}=60\%$, we can compute the distrubtion of final scores:
 
 | Margin of Victory: $70\%$ vs $60\%$ |
 |:---|
 | ![](images/margin_of_victory_70_60.svg) |
-| The simulated margin of victory for $p_{\text{A}}=70\%$ vs $p_{\text{B}}=60\%$. Note that 0 margin is impossible, since there are no ties in ultimate. |
+| The simulated margin of victory for $p_{\text{A}}=70\%$ vs $p_{\text{B}}=60\%$. No ties in ultimate, so $\Delta=0$ is impossible. |
 
-The odds of winning a $70\%$ vs $60\%$ is $75\%$ from the above win probability matrix, but it feels like the final score could be almost anything. The median margin of victory is 2 points, so 15-13, but the middle 50% ranges from 1 to 5, so 15-14 to 15-10. There's even a 5% chance you win 15-8, or lose 11-15. The key takeaway, given the broad distribution of final scores for a small delta of $10\%$, don't let a beatdown on the scoreboard mask poor possession efficiency on the stat sheet.
+The odds of winning a $70\%$ vs $60\%$ is $75\%$ from the above win probability matrix, but looking at the margin of victory, it almost feels like the final score could be anything. The median ($p_{50}$) margin of victory is 2 points, so 15-13, but the middle $50\%$ ($p_{25\text{-}75}$) ranges from 1 to 5, so 15-14 to 15-10. There's even a $5\%$ chance you win 15-8, or lose 11-15. The key takeaway, given the broad distribution of final scores for a fixed delta ( $\Delta=10\%$), don't let a beatdown on the scoreboard mask your own poor possession efficiency on the stat sheet. You need to _stay_ efficient.
+
+
+```pull-quote
+…don't let a beatdown on the scoreboard mask your own poor possession efficiency…
+```
 
 fixme - better plot, median, p25-75 range.
+
+### Halftime Math Review
+
+Let's quickly review where we are with the math.
+
+1. **Per-throw model** - Every throw has the same odds of completion in this model. But, if you need to throw lots and lots of them, then the odds that you score become a lot less than you expect. For example, needing to throw 7 $95\%$ throws to score, only scores $70\%$ of the time. 
+2. **Hucking** - Hucking, possibly even "bad" hucks, might be a really good decision, especially when your per-throw odds are poor.
+3. **Per-possession model** - Every possession has the same odds to score in this model. A simpler, higher-level model than the per-throw model. 
+4. **Per-throw → per-possession** - Connect the two models by assuming it takes 7 throws to score. For example, $p_{\text{throw}}=95\%$ → $70\%$ and $p_{\text{throw}}=93\%$ → $60\%$.
+5. **Game simulations** - Using the per-possession model, we can simulate the outcome of millions of games, and calculate the distribution of final scores, turnovers, clean holds, breaks, etc. For example, if $p_{\text{A}}=70\%$ and $p_{\text{B}}=60\%$, then $\text{A}$ wins $75\%$ of the time.
+6. **Holy shit, Math!** - Does a $2\%$ delta ($95\%$ vs $93\%$) in throwing odds yield a $10\%$ delta ($70\%$ vs $60\%$) in per-possession scoring odds, yield a $3\times$ better ($75\%$ vs $25\%$) win rate? Yep!
+7. **Bullshit Math!** - Ultimate isn't math. It's good to be a skeptic.  Still, I'd work on my throws and improving my in-game throwing efficiency.
+
+Halftime over, the math continues…
 
 ### The flip
 
@@ -339,7 +365,7 @@ Even with bias, $p_{HT} = p_{TH}$ is guaranteed. Deciding the pull is as simple 
 
 ### Flip Value
 
-Using the same per-possession probability model as above, we can simulating games (games to 15, half at 8) to determine how much winning the flip _adds_ to your win probability. The answer depends on how efficient you and your opponent are. The more efficient, the bigger the boost you get to win probability by winning the flip and starting on offense. At the limit, if both teams play perfect offense, you can _only_ win by winning the flip, thus the win probability boost is $+100\%$ when $p_{\text{A}}=100\%$ and $p_{\text{B}}=100\%$. But, it is highly non-linear, so given realistic per-possession probabilities, the boost is tiny, $\sim1\%$ or less.
+Using the same per-possession probability model as above, we can simulate games (games to 15, half at 8) to determine how much winning the flip _adds_ to your win probability. The answer depends on how efficient you and your opponent are. The more efficient, the bigger the boost you get to win probability by winning the flip and starting on offense. At the limit, if both teams play perfect offense, you can _only_ win by winning the flip, thus the win probability boost is $+100\%$ when $p_{\text{A}}=100\%$ and $p_{\text{B}}=100\%$. But, it is highly non-linear, so given realistic per-possession probabilities, the boost is tiny, $\sim1\%$ or less.
 
 | Value of the Flip |
 |:---|
@@ -352,12 +378,11 @@ I like to think of all of this math as game theory optimal (GTO) ultimate. Optim
 
 1. Humans are awful at making quick decisions about any non-linear math.[^kahneman-thinking]
     1. For example: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?" → Your brain is probably screaming 10¢ at you, but that's wrong!
-2. Humans are consistently shown to be overly conservative in games. Again and again, the optimal math recommends very aggressive play.
+2. Humans are consistently shown to be overly conservative in games. Again and again, the optimal math recommends more aggressive play.
     1. After hundreds of years of chess, and chess theory, the last ~10 years of AI chess solvers strongly favor attacking, sacrifices, and aggressive play.[^stockfish][^alpha-zero]
     2. The same has happened in Go, an even more ancient and complex game.[^alpha-go]
-    3. Same in the StarCraft 2 video game bot developed by Google DeepMind.[^alpha-star]
+    3. Same for the StarCraft 2 video game bot developed by Google DeepMind.[^alpha-star]
     4. In Texas hold'em poker, facing an early position raise, you are recommended to 3-bet middling suited connectors, such as Th 9h, from late position 20-30% of the time according to the solver.[^gto-wizard]
-
 
 [^kahneman-thinking]: See the concept of System 1 vs System 2 decision making. Daniel Kahneman, _Thinking, Fast and Slow_
 
@@ -371,7 +396,7 @@ I like to think of all of this math as game theory optimal (GTO) ultimate. Optim
 
 [^gto-wizard]: GTO Wizard preflop morphology <https://blog.gtowizard.com/preflop-range-morphology/>
 
-Now, revisit your own reaction to the [Huck or not?](#huck-or-not) section. To most ultimate players, scoring a huck that is completed only 66% of the time just feels bad. Everyone has looked off their share of good hucks. Plus, taking a "good" low probability hucks is really hard when your math-challenged coach and O-line teammates get in your ear about playing chilly offense, making good decisions, no turnovers, take the easy throw, blah blah blah.
+As a quick thought experiment, revisit your own reaction to the [Huck or not?](#huck-or-not) section. To most ultimate players, scoring a huck that is completed only $66\%$ of the time just feels bad. Everyone has looked off their share of good hucks. Plus, taking a good low probability hucks is really hard when your math-challenged coach and O-line teammates get in your ear about playing chilly offense, making good decisions, no turnovers, taking the easy throw, blah blah blah.
 
 You need to have a shared, coherent offensive strategy. Stay aggressive as a team. Shooters gotta shoot. Cutters gotta go deep.
 
@@ -382,14 +407,14 @@ Besides just math, there are a lot of common patterns in ultimate. You can win a
 1. **Way better** - Sometimes one team is just way better. They score on offense easily. They create turnovers.  They regularly break on defense.
 2. **Way smarter** - Sometimes teams are pretty similar physically, but it feels like one team has all the answers. They are prepared for all your plays. Their sneaky zone wrecks every clever pull play. They poach all your throwing lanes. Their offense easily exploits every miscommunication and every bad matchup. They see through your defensive surprises. They make your junk defense look terrible.
 3. **Unstoppable offense** - Mostly O and D seem equal, but one team is able to score exactly when they need it.
-4. **Game management / Out Coached** - When you really need to break, your D line is too tired.  When you really need to score, your O line just got broken after a long point and your best throwers and cutters are all tired and need subs. You score, but it was a multi-turnover point that took 15 min against their scrubs. Hard to recognize, since it often appears to be one of the other patterns, but you've been out-coached.
+4. **Game management / Out Coached** - When you really need to break, your D line is too tired.  When you really need to score, your O line just got broken after a long point and your best throwers and cutters are all tired and need subs. You score, but it was a multi-turnover point that took 15 min against their scrubs. Your own bad game management is hard to recognize.  It often appears to be one of the other patterns, or you just feel unlucky, but you've been out-coached.
 5. **Track meet** - They actively run you into the ground. All of the offensive cutters are continuously cutting at top speed (a key sign is early, excessive, and gratuitous cutting, forcing you to chase early and often), and no amount of switching or bracketing helps. And on defense, they are running right with you, smiling the whole time. In the first half, you match their energy and it feels even. In the second half, they just pull away. You just can't keep up. Their cutters are more and more open. Your handler defenders can only chase their handlers around. On defense, they hug your ass and smile even wider. 
 6. **More endurance** - Again, the game is neck and neck, then one team just pulls away at the end.  This is not actively caused by one team running hard from the start, like the track meet pattern, but the result is the same. Your team just gets more tired.
 7. **Least mistakes** - You are neck and neck, then one team starts turning it over left and right, drops get contagious, bad bladey forehands, or just cracks under the pressure. This is the mental side of the physical endurance loss pattern. Your team's minds just get tired.
-8. **Big squeeze** - One team exerts ever increasing active mental pressure until the other team cracks. Super common pattern across all of sport to snatch a come-from-behind victory. Easy to call this out as weak minds, but I mostly attribute this to the squeezer. Down a few breaks, but still working, still squeezing, you get one break back, but you need to keep going, keep squeezing.
+8. **Big squeeze** - One team exerts ever increasing _active_ mental pressure until the other team cracks. Super common pattern across all of sport to snatch a come-from-behind victory. Easy to call this out as weak minds, but I mostly attribute this to the squeezer. They are up a few breaks or even down a few breaks, but always more confident of the win. They are always working hard, always squeezing. They get a break, then another, and just keep squeezing.
 9. **Quitter** - One team goes up a bit, then the other team folds completely and gives up. Maybe they are saving energy for the next game? Maybe they decide, explicitly or implicitly, to lose before the game is actually over.
-10. **Bullshit luck** - Sometimes luck happens. Their best receiver is wide open, but has an unlucky drop. Their best defender trips right before a bid.  A seemingly perfect huck is just an inch out of reach.
-11. **Manufactured luck** - An innocent bump on a cut turns into a drop. A few choice words get someone to lose their focus. Good sideline chatter causes a help D. A silly trick play results an easy block and score. These little things add up to a win.
+10. **Bullshit luck** - Sometimes luck does just happen. Their best receiver is wide open, but has an unlucky drop. Their best defender trips right before a bid. A seemingly perfect huck is just an inch out of reach.
+11. **Manufactured luck** - An early bump on a cut turns into a drop. A few choice words get someone to lose their focus. Good sideline chatter causes a help D. A silly trick play results an easy block and score. These little things add up to a win.
 
 Knowing the patterns, and then understanding pattern-to-pattern transitions, is the super fuel for continuous improvement. It helps individual players, it helps the team, and it helps everyone feel ownership of the result.
 
@@ -402,9 +427,13 @@ The most thrown throws are:
 3. Hammer
 4. Off-hand backhand
 
-Throwing a catchable throw, and thus maintaining possession, is the dominant aspect of any throw. Power, distance, zee's, angle, shape, and beauty, are secondary to catchability. 
+Throwing a catchable throw, and thus maintaining possession, is the dominant aspect of any throw. Power, distance, zee's, angle, shape, and beauty, are secondary to catchability.
 
-### Forehands
+Given the standard force forehand mark, you have a throw for every spot on the field.
+
+fixme - diagram
+
+### Forehand
 
 The dominant throw in the game today, mostly due to to the prevalence of force forehand.
 
@@ -418,11 +447,11 @@ On the plus side, forehands have a much quicker release, and they pair nicely wi
 
 #### Lazy forehands suck
 
-Forehand is all too frequently the lazy player's throw, as in: when you are too lazy to step out, too lazy to pivot, too lazy to break the mark, too lazy to be creative, ...you just throw forehand.
+Forehand is all too frequently the lazy player's throw, as in: when you are too lazy to step out, too lazy to pivot, too lazy to break the mark, too lazy to be creative, …you just throw forehand.
 
 #### Death by bender
 
-Forehands have the nasty property of arm angle getting too coupled to body angle. When you step out the right amount, and tilt your body the right amount, you throw a nice flat throw. Otherwise, due to too much coupling, when you get tired and you step out less, or tilt your body less, your arm comes down less and you throw a blade-y outside in (OI) throw. This definitely impacts catchability since un-flat throws are less catchable. And remember $\pm1\%$ to the completion probability of every throw actually does matter.
+Forehands have the nasty property of arm angle getting too coupled to body angle. When you step out the right amount, and tilt your body the right amount, you throw a nice flat throw. Otherwise, due to too much coupling, when you get tired and you step out less, or tilt your body less, your arm comes down less, your hand stays up too far, and you throw a blade-y outside in (OI) throw. This definitely impacts catchability since un-flat throws are less catchable. And remember $\pm1\%$ to the completion probability of every throw actually does matter.
 
 Break this coupling with dedicated bender practice. Throw OI stepping out, then throw the _exact same_ OI curve without stepping out. Repeat for IO.
 
@@ -434,6 +463,10 @@ Backhands are better.[^evan-backhand] Facts! You can throw them farther, with mo
 
 [^evan-backhand]: Evan Winograd collected data of various throws, and concludes "Backhand throws appear to be superior to forehand throws due to the higher angular velocity and less precession than forehand throws.", 
 _Throwing Techniques for Ultimate Frisbee_, https://thesportjournal.org/article/throwing-techniques-for-ultimate-frisbee/
+
+The only real downside of a backhand is exactly its benefit: a more catchable throw is also easier to block. A nice stable throw with high rotation is easier to read for the defender too. Also, a slower release, more predictable throwing motion helps defensive anticipation, the same as offensive anticipation.
+
+The fix is to actually practice a zippy, shorter-range backhands. Work on using your wrist snap to not only generate high disc rotation but also high forward velocity.
 
 ### Hammer
 
@@ -481,4 +514,4 @@ Here are some of my favorites:
 - **Say "Easy Dump"** - As the dump, you walk towards the thrower at stall 5 or so, and say "Easy dump" nice a loud, then when the thrower looks dump, you jab step dump and bust up line. You will always be open. Always. 
 - **Zipper** - Everyone has a zipper play.  The back two players in the stack cut in on opposite sides, then the 3<sup>rd</sup> cutter goes deep. You also see this inverted as an endzone trick play: first two players in the stack cut out wide, then the 3<sup>rd</sup> cutter comes straight in.
 - **Spin** - Cut in one direction, then if well covered just stop, and kinda slowly spin in a full circle like an idiot, then exit your spin at top speed in the same direction as the original cut. Your defender will be momentarily stunned by the stupidness of you spinning in a circle, and will be slow to react when you continue cutting. Works great in the endzone.
-- **Missing defender** - You pull, but leave one defender behind on the goal line. They "hide" near the front cone, millings around with some sideline players that are also standing near the front code. You play some fronting and switching garbage defense, overplay the dump, force the first handler to cut upline, they throw a perfect huck to an unmarked guy...then your hidden defender has to go D it.
+- **Missing defender** - You pull, but leave one defender behind on the goal line. They "hide" near the front cone, millings around with some sideline players that are also standing near the front code. You play some fronting and switching garbage defense, overplay the dump, force the first handler to cut upline, they throw a perfect huck to an unmarked guy…then your hidden defender has to go D it.

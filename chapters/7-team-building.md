@@ -10,7 +10,7 @@ Really hard to win by yourself, you need a team.
 
 > "I need your help. I can't tell you what it is, you can never ask me about it later, and we're gonna hurt some people."
 >
-> "...Whose car we gonna take?"
+> "…Whose car we gonna take?"
 >
 > --- Ben Affleck as Doug MacRay, Jeremy Renner as James "Jem" Coughlin, _The Town_
 
@@ -57,7 +57,7 @@ Yes it is totally stupid, but it's an important part of team building and team c
 
 Any sayings or team memes or team jokes become part of the team's persona. Think of a team meme as a beautifully compressed concept, one that combines strategy, team comraderie, and a lot of hard work.
 
-The payoff goes like this: instead of saying "Hey y'all, let's really work hard to squeeze them against the sideline. Remember all those trap drills at practice. Sit on the OI-IO break. Remember that Q is a lefty. Strong-side help blah blah", you just use a saying "If it bleeds...". Right away, everyone knows what this means, they think back to practice, they are empowered by recalling the shared effort, then the team cowboys up and executes.
+The payoff goes like this: instead of saying "Hey y'all, let's really work hard to squeeze them against the sideline. Remember all those trap drills at practice. Sit on the OI-IO break. Remember that Q is a lefty. Strong-side help blah blah", you just use a saying "If it bleeds…". Right away, everyone knows what this means, they think back to practice, they are empowered by recalling the shared effort, then the team cowboys up and executes.
 
 ### Culture Reset
 

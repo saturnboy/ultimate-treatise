@@ -4,11 +4,13 @@ label: ch:introduction
 
 # Introduction
 
+> **trea·​tise** [_trē-təs_] - a systematic exposition or argument in writing including a methodical discussion of the facts and principles involved and conclusions reached
+
 Welcome to my book on ultimate. There is a _lot_ of math in here, but the offensive and defensive strategy conclusions from that math should be generally understandable to everyone.
 
 ## Who is it for
 
-While I'm confident any non-casual player will find many worthy nuggets of ultimate wisdom, the content here is naturally tilted towards elite ultimate, especially elite men's college ultimate, since that's my personal experience. The math-backed strategies use math that is mostly at the level of late high school or early college algebra, probability, and statistics. Honestly, it's mostly counting and coin flipping...but math is hard.
+While I'm confident any non-casual player will find many worthy nuggets of ultimate wisdom, the content here is naturally tilted towards elite ultimate, especially elite men's college ultimate, since that's my personal experience. The math-backed strategies use math that is mostly at the level of late high school or early college algebra, probability, and statistics. Honestly, it's mostly counting and coin flipping…but math is hard.
 
 ```info-box
 After Mamabird lost in semis of College Nationals in Boise in 2000, I started writing this book immediately afterwards in June 2000. Yep, that was 25+ years ago. It was really hard to refocus on grad school (and life) that summer after the college season ended. Coaching and playing ultimate were the absolute best things I had going at the time, and I was missing them badly. So, the idea for this book was born. Plus playing with LaTeX was fun.
@@ -24,7 +26,11 @@ I wrote this book, every word and every typo are mine. I had AI help with the te
 
 ## Feedback
 
-I love feedback. Happy to get emails at `justin@saturnboy.com`. If you email me, you get bonus points if you highlight _only one_ section to improve. I love emails like "You're SO fucking stupid! X is wrong. It is Y that really matters. Blah blah blah."  Thank you for your love of ultimate, and your willingness to share. 
+> You come at the king, you best not miss. 
+>
+> --- Michael K. Williams as Omar, _The Wire_
+
+I love feedback. Happy to get emails at `justin@saturnboy.com`, just put "Ultimate Treatise" in the subject so my filter finds you. This book _will_ be revised and updated as feedback is digested and ideas bubble to the surface. The best feedback is simply the bad, like "You are stupid. I don't understand section X. Section Y is wrong. Blah blah blah.", or the good, like "Section Z helped me. Yak yak yak."  Thank you for your love of ultimate, and your willingness to share. Also, send praise quotes, and don't be shy with your tagline.
 
 ## Free & Copyright & License
 

@@ -81,6 +81,8 @@ In general, following a simple set of performance nutrition rules like cutting w
 
 ### Fitness and endurance
 
+If 7 days is enough time to begin a habit, 7 weeks is enough time to cement it and see real long-term results.
+
 fixme
 
 ### Throwing for power, throwing release points

@@ -13,7 +13,7 @@ Checks that fail the run (exit 1):
 
     flat-list      a list that starts on the line after a paragraph, which
                    markdown reads as lazy continuation, not a list
-    smart-quotes   curly quotes in prose (tools/fixquotes.py folds them)
+    smart-quotes   curly quotes, `...` or `->` in prose (tools/fixquotes.py fixes them)
     odd-quotes     a paragraph with an odd number of `"`, so Typst's smartquote
                    pairing will open a quotation it never closes
     empty-item     a list marker with nothing after it
@@ -204,7 +204,8 @@ def check_lists(path, text):
 def check_quotes(path, text):
     for number, count in fold(text)[1]:
         yield Problem(
-            path, number, "smart-quotes", f"{count} curly quote(s); run tools/fixquotes.py"
+            path, number, "smart-quotes",
+            f"{count} curly quote(s), ASCII ellipsis or arrow(s); run tools/fixquotes.py",
         )
     for number, block in paragraphs(text):
         stripped = bare(block)

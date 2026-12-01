@@ -63,9 +63,11 @@ quietly retitle the whole EPUB.
 
 ## Typography
 
-Write plain ASCII — `"`, `'`, `--`, `---`, `...` — and Typst produces curly quotes,
-en dash, em dash and ellipsis at render time. Non-ASCII characters still pass
-through untouched when you mean them: café, 40°, ©, ½, α. The one case nothing can
+Write ASCII for quotes and dashes — `"`, `'`, `--`, `---` — and Typst produces curly
+quotes, en dash and em dash at render time. Write the real character for an ellipsis
+(`…`) and the arrows (`→`, `←`): `/fix-quotes` turns a typed `...`, `->` or `<-` into
+them. Non-ASCII characters pass through untouched when you mean them: café, 40°, ©,
+½, α. The one case nothing can
 infer is a leading apostrophe, so the translator resolves years (`'90s`) and common
 elisions (`'em`, `'til`, `'n'`, `'round`, …) to `’` for you.
 
@@ -398,8 +400,9 @@ file and do not stop the run, so one bad chapter does not hide the rest.
 
 **1. Typography — the reason the AST round trip exists.**
 
-The markdown is written in plain ASCII so it stays diffable and free of invisible
-characters. Typst then produces the real glyphs. Pandoc's own `smart` extension is
+The markdown writes quotes and dashes in ASCII so they stay diffable and free of
+invisible characters. Typst then produces the real glyphs. (An ellipsis and the
+arrows are the exception: they are written as the real character, `…` `→` `←`.) Pandoc's own `smart` extension is
 turned **off** (`markdown-smart`) because it actively makes this worse: it parses
 `the '90s, rock 'n roll` into a bogus quoted span, and normalizes its own curly
 quotes back to ASCII on output anyway.
@@ -674,7 +677,7 @@ cover, since a markdown file has none.
   the first), or that no chapter owns and several share. So does a footnote label
   defined in two files — each chapter was its own document until now, and a label
   only has to be unique within one.
-- **Prose is not retypeset.** ASCII quotes and `--` stay as written; a markdown
+- **Prose is not retypeset.** ASCII quotes and `--` stay as written (`…` and the arrows were written real); a markdown
   viewer does not curl them, and the file reads fine.
 - **Images.** `chapters/images/` is mirrored to `images/` beside the output (removed
   and recopied, so a deleted figure leaves too), every file, referenced or not.
@@ -783,7 +786,7 @@ allowed out the door.
 | Check | Fails the run | What it catches |
 |:--|:--|:--|
 | `flat-list` | yes | A list starting on the line after a paragraph. Markdown reads that as lazy continuation, so pandoc escapes the bullets and the whole block renders as one paragraph of `\* text`. Fifteen lists in this book were flat this way. |
-| `smart-quotes` | yes | Curly quotes in prose, via `fixquotes.fold()` — the same code the `/fix-quotes` skill runs. |
+| `smart-quotes` | yes | Curly quotes in prose, or a `...` / `->` / `<-` that should be `…` / `→` / `←`, via `fixquotes.fold()` — the same code the `/fix-quotes` skill runs. |
 | `odd-quotes` | yes | A paragraph with an odd number of `"`, which leaves Typst's smartquote pairing opening a quotation it never closes. This is what a stray `"` in front of a `>` blockquote marker looks like from the outside. |
 | `empty-item` | yes | A list marker with nothing after it, which renders as an empty bullet. |
 | `front-matter` | yes | A malformed line, or a key the translator does not act on. An unknown key is *silently ignored* by the build, so `numbred: false` quietly ships a numbered chapter. |
@@ -815,10 +818,13 @@ tools/fixquotes.py --dry-run    # report, change nothing (exit 1 if any)
 tools/fixquotes.py chapters/3-offense.md
 ```
 
-Folds the four double and four single curly forms to `"` and `'`. Code spans and
-fenced blocks are left alone — a curly quote in code was put there to be shown — and
-ellipses, dashes, primes and guillemets are left to you, but counted in a `note:`
-line so a stray one does not sit in the markdown unnoticed. `lint.py` imports `fold`
+Folds the four double and four single curly forms to `"` and `'`, and goes the other
+way for `...` → `…`, `->` → `→` and `<-` → `←`. Four or more dots, `-->`, `<--` and
+`<->` are left alone. Code spans, inline math and fenced blocks are left alone — a
+curly quote or `->` in code was put there to be shown — except the `info-box`,
+`tip-box`, `warning-box` and `pull-quote` fences, whose contents are prose and are
+set like any other. Dashes, primes and guillemets are left to you, but counted in a
+`note:` line so a stray one does not sit in the markdown unnoticed. `lint.py` imports `fold`
 for the same check with line numbers, and the `/fix-quotes` skill runs this script,
 so the mapping lives in exactly one place.
 

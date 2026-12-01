@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import common  # noqa: E402
+import fixquotes  # noqa: E402
 import fixsvg  # noqa: E402
 import inkcheck  # noqa: E402
 import lint  # noqa: E402
@@ -98,6 +99,24 @@ def unit_tests():
     check(not md2typst.is_elision("s"), "'s is a possessive, not an elision")
     kinds = [node["t"] for node in md2typst.typography('say "hi"')]
     check("RawInline" in kinds, "quotes are re-emitted raw so Typst can curl them")
+    # fixquotes: quotes fold down to ASCII, `...` and the arrows come up to real glyphs
+    ell, right, left = "\u2026", "\u2192", "\u2190"
+    folded = lambda text: fixquotes.fold(text)[0]  # noqa: E731
+    check(folded("so... then a->b and c<-d") == f"so{ell} then a{right}b and c{left}d",
+          "fixquotes makes an ellipsis and both arrows real")
+    check(folded("\u201cit\u2019s\u201d") == "\"it's\"", "fixquotes still folds curly quotes")
+    check(folded("a.... b --> c <-- d <-> e") == "a.... b --> c <-- d <-> e",
+          "fixquotes leaves four dots, --> <-- and <-> alone")
+    check(folded("`a...b->c` and $x_1,...,x_n$") == "`a...b->c` and $x_1,...,x_n$",
+          "fixquotes leaves code spans and inline math alone")
+    check(folded("costs $5 and... then $6") == f"costs $5 and{ell} then $6",
+          "fixquotes does not mistake two prices for a formula")
+    check(folded("```\na...b\n```") == "```\na...b\n```", "fixquotes leaves fenced code alone")
+    check(folded(f"```pull-quote\n...a->b\n```") == f"```pull-quote\n{ell}a{right}b\n```",
+          "fixquotes sets a pull quote, which is prose in a fence")
+    check(folded("```info-box\nwait...\n```\n\nthen... ") == f"```info-box\nwait{ell}\n```\n\nthen{ell} ",
+          "fixquotes sets a callout box and returns to prose after it")
+    check(fixquotes.fold(f"x{ell}")[1] == [], "fixquotes has nothing to do to an ellipsis already real")
     check(md2typst.typography("plain words") == [common.str_node("plain words")],
           "text with no typography is left as one Str")
     check(md2typst.expand_str("LaTeX") == [md2typst.raw_node("#latex")],

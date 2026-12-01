@@ -84,7 +84,7 @@ The pull is one nice way for the defense to take initiative over the offense.  A
 ### Good Pull Trajectories
 
 Diagonal IO backhand
-: pull with just a whiff of IO, thrown from one corner to the other corner, then fades back across the end zone. This is a good trajectory because it crosses the field twice.
+: pull with just a whiff of IO, thrown from one corner to the opposite corner, then fades back across the end zone. This is a good trajectory because it crosses the field twice.
 
 Down the line IO backhand
 : fixme

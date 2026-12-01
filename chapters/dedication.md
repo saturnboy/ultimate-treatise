@@ -2,8 +2,8 @@
 export: book-dedication
 ---
 
-for Mamabird
+for Coach Wilmer "Catt" Wilson, best friend, best man, and the best coach to ever fucking coach
 
-for Andrew "Stitches" Graham
+for Mamabird, always my happy place
 
-for James "The Burb" Burfisher
+for Andrew "Stitches" Graham & James "The Burb" Burfisher, always remembered

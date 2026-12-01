@@ -88,9 +88,11 @@ not one (no notebook). Never hand-edit a `.ipynb`.
 
 Things that will quietly produce a wrong book if broken.
 
-- **Prose is plain ASCII.** Write `"`, `'`, `--`, `---`, `...`; Typst renders the
-  real glyphs. Pasted smart quotes look identical in the source, so `lint` and
-  `tools/fixquotes.py` (`/fix-quotes`) catch them. The EPUB is the one exception —
+- **Quotes and dashes are plain ASCII; ellipses and arrows are real characters.**
+  Write `"`, `'`, `--`, `---`; Typst renders the real glyphs. Write `…`, `→`, `←`,
+  never `...`, `->`, `<-`. Pasted smart quotes look identical in the source, so
+  `lint` and `tools/fixquotes.py` (`/fix-quotes`) catch them, and fix the ellipses
+  and arrows too. The EPUB is the one exception —
   pandoc's `smart` is on there, because an EPUB has no render stage.
 - **The version lives in `ultimate-treatise.toml` and nowhere else.** Both
   pipelines read that file. A release is a one-line edit to `version` plus

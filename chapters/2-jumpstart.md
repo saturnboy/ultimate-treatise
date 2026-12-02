@@ -10,7 +10,7 @@ label: ch:jumpstart
 >
 > Coach Juice: "Yeah you did pretty well. I think nuts over the head, there."[^beau-jumps]
 
-[^beau-jumps]: https://www.youtube.com/watch?v=1_V42CTgCJs
+[^beau-jumps]: <https://www.youtube.com/watch?v=1_V42CTgCJs>
 
 It is unlikely you'll be jumping over your defender anytime soon, but what can you do to _immediately_ get better? What about tomorrow, or all next week, or all summer? How long does it really take?
 

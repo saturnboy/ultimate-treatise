@@ -168,8 +168,8 @@ This makes it pretty obvious that you need to be throwing $90{+}\%$ throws, or t
 
 The Ultimate Frisbee Association[^watch-ufa] (UFA) is a professional ultimate frisbee league.  It was founded in 2012 as the American Ultimate Disc League (AUDL). They publish a truly awesome historical trove of stats[^ufa-data] available online for analysis.
 
-[^watch-ufa]: https://watchufa.com
-[^ufa-data]: https://watchufa.com/league/stats
+[^watch-ufa]: <https://watchufa.com>
+[^ufa-data]: <https://watchufa.com/league/stats>
 
 Looking at the completion rate for short throws (aka throws excluding hucks):
 
@@ -462,7 +462,7 @@ You should also practice your forehand release points. Throw your typical game f
 Backhands are better.[^evan-backhand] Facts! You can throw them farther, with more _touch_, with the widest range of release points, and with more catchability than forehands.
 
 [^evan-backhand]: Evan Winograd collected data of various throws, and concludes "Backhand throws appear to be superior to forehand throws due to the higher angular velocity and less precession than forehand throws.", 
-_Throwing Techniques for Ultimate Frisbee_, https://thesportjournal.org/article/throwing-techniques-for-ultimate-frisbee/
+_Throwing Techniques for Ultimate Frisbee_, <https://thesportjournal.org/article/throwing-techniques-for-ultimate-frisbee/>
 
 The only real downside of a backhand is exactly its benefit: a more catchable throw is also easier to block. A nice stable throw with high rotation is easier to read for the defender too. Also, a slower release, more predictable throwing motion helps defensive anticipation, the same as offensive anticipation.
 

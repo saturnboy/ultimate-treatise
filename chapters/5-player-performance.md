@@ -95,7 +95,7 @@ But you don't need to wake up tomorrow with max discipline. Fuck that! Just buil
 4. **Small bites** - It is ok, and actually a great idea, to start undersized. Just one strength workout a week, just 9 holes, just 5 broad jumps in the DQ parking lot before you put on your funny hat and serve blizzards for 6 hours.
 5. **Physical Distance** - If you want to be on your phone less at night, don't charge it next to your bed, put it out of reach on the other side of the room.  When you visit Q, and they live next to the disc golf course, do a quick side-trip for 9 holes either before or after. Increase the physical distance for things to don't want to do[^duckworth-grit], decrease physical distance for things to do want to do.
 
-[^duckworth-grit]: "Essentially, use physical distance to create psychological distance," Duckworth said. "Don't rely on mental force of will." by Angela Duckworth, author of _Grit: The Power of Passion and Perseverance_ in https://www.washingtonpost.com/lifestyle/2026/09/07/willpower-alone-doesnt-work-heres-what-does-according-an-expert/
+[^duckworth-grit]: "Essentially, use physical distance to create psychological distance," Duckworth said. "Don't rely on mental force of will." by Angela Duckworth, author of _Grit: The Power of Passion and Perseverance_ in <https://www.washingtonpost.com/lifestyle/2026/09/07/willpower-alone-doesnt-work-heres-what-does-according-an-expert/>
 
 ### Have a plan
 

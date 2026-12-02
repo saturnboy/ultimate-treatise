@@ -798,9 +798,10 @@ allowed out the door.
 | `fixme` | no | `FIXME`/`TODO` markers, collapsed to one line per file — a draft is supposed to have them, and fifteen lines of them on every build is how a linter teaches you to ignore it. |
 | `orphan` | no | A chapter the master neither includes nor imports: written, but not in the book. The EPUB build treats this as an error; here it is a warning, because a draft chapter you have not wired up yet should not stop a PDF. |
 
-Fenced code is skipped whole, and code spans, math and link destinations are blanked
-before the punctuation checks — otherwise `20"` in a code span, `P_{HH}` in math, and
-`p_same_vs_bias.svg` in an image path would all read as unbalanced. A `"` immediately
+Fenced code is skipped whole, and code spans, math, link destinations and bare URLs
+are blanked before the punctuation checks — otherwise `20"` in a code span, `P_{HH}` in
+math, `p_same_vs_bias.svg` in an image path, and `v=1_V42CTgCJs` in a footnote's URL
+would all read as unbalanced. A `"` immediately
 after a digit is an inch mark, which Typst sets as a prime and which never takes part
 in quote pairing, so it is not counted either.
 

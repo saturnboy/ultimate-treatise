@@ -359,6 +359,12 @@ def anchor_tests():
     check(lint.anchor_id("Zone defense {#sec:zone}") == "zone-defense",
           "an explicit label is markup, not part of the slug")
 
+    # An underscore in a bare URL is not emphasis, but one in prose still is.
+    check("_" not in lint.bare("see https://www.youtube.com/watch?v=1_V42CTgCJs now"),
+          "a bare URL's underscores are not counted")
+    check(lint.bare("a _real_ span").count("_") == 2,
+          "emphasis outside a URL still counts")
+
     # -- Across a chapter boundary --------------------------------------------
     # One master document holds every chapter, so a label is in scope wherever it was
     # written: what a chapter cannot know on its own is that another one points into

@@ -100,6 +100,9 @@ IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 FIGURE_ROW = re.compile(r"^\s*\|[^|]*!\[[^\]]*\]\(([^)\s]+)\)\s*(\{[^}]*\})?[^|]*\|")
 EXPLICIT_LABEL = re.compile(r"#(fig:[A-Za-z0-9:_-]+)")
 LINK_DEST = re.compile(r"\]\([^)]*\)|<[^>\s]+>")
+# A URL written bare, as in a footnote. Pandoc leaves its underscores and quotes as
+# text, so they are not emphasis or quotation to count.
+BARE_URL = re.compile(r"\bhttps?://\S+")
 FIXME = re.compile(r"\b(FIXME|TODO|fixme|todo)\b")
 
 ERRORS = {
@@ -169,15 +172,16 @@ def paragraphs(text):
 
 
 def bare(text):
-    """Prose with code spans, math and link destinations blanked out.
+    """Prose with code spans, math, link destinations and bare URLs blanked out.
 
-    Those three carry characters that would otherwise read as unbalanced
-    punctuation: `20"` in a code span, `P_{HH}` in math, `p_same_vs_bias.svg` in
-    an image path.
+    Those carry characters that would otherwise read as unbalanced punctuation:
+    `20"` in a code span, `P_{HH}` in math, `p_same_vs_bias.svg` in an image path,
+    `v=1_V42CTgCJs` in a YouTube URL.
     """
     text = MATH.sub(" ", text)
     text = CODE_SPAN.sub(" ", text)
-    return LINK_DEST.sub(" ", text)
+    text = LINK_DEST.sub(" ", text)
+    return BARE_URL.sub(" ", text)
 
 
 def check_lists(path, text):

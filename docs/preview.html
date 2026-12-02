@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ultimate Treatise: social preview</title>
+
+  <!-- The repo's social preview card: exactly 1280x640 CSS pixels, with an 80px safe
+       border all round, so the art and type live in the 1120x480 box inside it.
+       Not linked from the page. Export with .github/scripts/preview.sh, which writes
+       preview.png beside this file. Open it as preview.html#guides to see the border. -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=block">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 1280px;
+      height: 640px;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Playfair Display", "Playfair", Georgia, "Times New Roman", serif;
+      /* lining numerals: Playfair defaults to old-style */
+      font-variant-numeric: lining-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* the download page's hero: title, art, subtitle, one centered column */
+    .card {
+      width: 1280px;
+      height: 640px;
+      padding: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* one line, set to the safe area's full width by the script below */
+    h1 {
+      flex: none;
+      width: max-content;
+      margin: 0;
+      font-weight: 900;
+      font-size: 90px;
+      line-height: 0.85;
+      letter-spacing: 0.02em;
+      /* letter-spacing trails the last letter; take it back so the line centers */
+      margin-right: -0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* the cover art, drawn as a mask in the text color, as on the download page;
+       it takes whatever height the title and subtitle leave */
+    .art {
+      flex: 1;
+      align-self: stretch;
+      min-height: 0;
+      background: currentColor;
+      -webkit-mask: url(cover.svg) center / contain no-repeat;
+              mask: url(cover.svg) center / contain no-repeat;
+    }
+
+    .subtitle {
+      flex: none;
+      margin: 0;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1.25;
+    }
+
+    /* the safe area, for checking only: shown by #guides, never in the export */
+    .guides {
+      display: none;
+      position: absolute;
+      inset: 80px;
+      border: 2px solid #b3202c;
+      pointer-events: none;
+    }
+    .guides:target { display: block; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Ultimate Treatise</h1>
+    <div class="art" aria-hidden="true"></div>
+    <p class="subtitle">Tips and Tactics for Ultimate Frisbee</p>
+  </main>
+  <div class="guides" id="guides"></div>
+
+  <script>
+    // Set the title to the safe area's full width (1120px), whichever font it lands
+    // in: Playfair Display Black's width is not worth hard-coding, and the local
+    // fallback differs. Measured at 100px, then scaled; redone once the fonts are in.
+    function fit() {
+      var h = document.querySelector("h1");
+      h.style.fontSize = "100px";
+      h.style.fontSize = (100 * 1120 / h.getBoundingClientRect().width) + "px";
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  </script>
+</body>
+</html>

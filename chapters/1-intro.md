@@ -26,7 +26,7 @@ I wrote this book, every word and every typo are mine. I had AI help with the te
 
 ## Feedback
 
-> You come at the king, you best not miss. 
+> "You come at the king, you best not miss."
 >
 > --- Michael K. Williams as Omar, _The Wire_
 

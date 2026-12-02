@@ -1,0 +1,10 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+
+# Default output of cover.py (the book's own covers go to build/)
+cover.svg
+
+# Derived preview artifacts
+fonts/
+cover_preview.png

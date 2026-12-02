@@ -297,8 +297,8 @@ def build(out_path=MD_OUT, images_out=MD_IMAGES_OUT):
         shutil.rmtree(images_out)
     count = 0
     if IMAGE_DIR.is_dir():
-        # Not the editor and optimizer leftovers (tools/svgo.sh keeps a .bak beside
-        # each figure it rewrites): the folder is the book's, its litter is not.
+        # Not the editor and optimizer leftovers (a .bak beside a rewritten figure):
+        # the folder is the book's, its litter is not.
         shutil.copytree(IMAGE_DIR, images_out, ignore=shutil.ignore_patterns("*.bak", ".DS_Store"))
         count = sum(1 for p in images_out.rglob("*") if p.is_file())
     return out_path, len(chapters), count

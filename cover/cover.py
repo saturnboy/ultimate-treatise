@@ -1,9 +1,15 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["drawsvg==2.4.2"]
+# ///
 """Book cover for Ultimate Treatise.
 
 Three renderings, chosen by flag (default --textbook):
   --textbook   7in x 10in trim, 100pt/in viewBox (the default)
   --pdf        8.5in x 11in page, 1in top/bottom margin, 1.25in left/right
   --bw         white background instead of yellow (combine with either size)
+  --art        just the triangle mesh, for the web page: no text, no background,
+               a square viewBox; takes no size or palette flag
 """
 
 import argparse
@@ -34,6 +40,8 @@ AUTHOR_Y_MARGIN_GAP = 5   # from bottom margin up to author baseline
 AUTHOR_CAP_HEIGHT = 35    # author's ink above its own baseline
 
 CIRCLE_DIAM_IN = 6
+ART_PAD = 2               # --art: units of breathing room past the outermost jittered ring
+COORD_DIGITS = 2          # decimals per mesh coordinate; 0.01 of a unit is far below a pixel
 
 SEED = 1                  # fixes the triangles: random, but repeatable
 RING_RADII = (0.45, 0.8, 1.0)  # as fractions of circle radius; the first is the core triangle
@@ -167,24 +175,74 @@ def inset(pts, dist: float):
 
 def rounded_triangle(pts, rounding: float, control: float, fill: str) -> draw.Path:
     """Each corner is a cubic bezier cut back `rounding` along both edges, with a
-    control point `control` along each edge from the vertex (0 is the vertex itself)."""
+    control point `control` along each edge from the vertex (0 is the vertex itself).
+    Coordinates are written to COORD_DIGITS decimals, which keeps the SVG small."""
     pts = inset(pts, GAP_PT / 2 * PT_PER_IN / 72)
 
     def toward(p, q, t):
         return (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
 
+    def out(p):
+        return tuple("%.*f" % (COORD_DIGITS, v) for v in p)
+
     path = draw.Path(fill=fill)
     n = len(pts)
     for i, v in enumerate(pts):
         prev, nxt = pts[i - 1], pts[(i + 1) % n]
-        enter = toward(v, prev, rounding)
+        enter = out(toward(v, prev, rounding))
         if i == 0:
             path.M(*enter)
         else:
             path.L(*enter)
-        path.C(*toward(v, prev, control), *toward(v, nxt, control), *toward(v, nxt, rounding))
+        path.C(*out(toward(v, prev, control)), *out(toward(v, nxt, control)),
+               *out(toward(v, nxt, rounding)))
     path.Z()
     return path
+
+
+def draw_mesh(d: draw.Drawing, cx: float, cy: float) -> None:
+    """The triangle mesh, centered on (cx, cy). Shared by the printed cover and --art."""
+    circle_r = CIRCLE_DIAM_IN * PT_PER_IN / 2
+
+    rng = random.Random(SEED)
+
+    # Its own stream, so the jitter never shifts the angles the mesh is built from.
+    jitter_rng = random.Random(SEED)
+    jitter_for = dict(zip(RING_RADII, RADIAL_JITTERS))
+    jittered = {}
+
+    def xy(r, deg):
+        """A vertex's position; the same (r, deg) is jittered once, so triangles sharing it still meet."""
+        # Angles run past 360 as a ring wraps, so key on the angle mod 360.
+        key = (r, round(deg % 360, 6) % 360)
+        if key not in jittered:
+            jittered[key] = r + jitter_rng.uniform(-jitter_for[r], jitter_for[r])
+        return polar(cx, cy, jittered[key] * circle_r, deg)
+
+    # Each ring out is triangulated against the one inside it, starting from
+    # the core triangle.
+    r = RING_RADII[0]
+    ring = core_angles(rng)
+    d.append(rounded_triangle([xy(r, a) for a in ring], ROUNDINGS[0], CONTROLS[0], BLACK))
+    for r_next, rounding, control in zip(RING_RADII[1:], ROUNDINGS[1:], CONTROLS[1:]):
+        ring, tris = next_ring(rng, r, r_next, ring)
+        for tri in tris:
+            d.append(rounded_triangle([xy(*v) for v in tri], rounding, control, BLACK))
+        r = r_next
+
+
+def build_art() -> draw.Drawing:
+    """Just the triangle mesh: no background, no text, a tight square viewBox.
+
+    For the web page, which sets the title, subtitle and byline in HTML and draws
+    this as a CSS mask in the page's text color. The outermost vertices sit at the
+    largest ring radius plus its jitter, and the rounded corners only cut inside them.
+    """
+    reach = CIRCLE_DIAM_IN * PT_PER_IN / 2 * max(r + j for r, j in zip(RING_RADII, RADIAL_JITTERS))
+    half = math.ceil(reach) + ART_PAD
+    d = draw.Drawing(2 * half, 2 * half, origin=(0, 0))
+    draw_mesh(d, half, half)
+    return d
 
 
 def build(width: float, height: float, margin_top: float, margin_bottom: float,
@@ -201,34 +259,7 @@ def build(width: float, height: float, margin_top: float, margin_bottom: float,
     author_top = author_y - AUTHOR_CAP_HEIGHT
     circle_cy = round((subtitle_bottom + author_top) / 2)
 
-    circle_r = CIRCLE_DIAM_IN * PT_PER_IN / 2
-
-    rng = random.Random(SEED)
-    cx = width / 2
-
-    # Its own stream, so the jitter never shifts the angles the mesh is built from.
-    jitter_rng = random.Random(SEED)
-    jitter_for = dict(zip(RING_RADII, RADIAL_JITTERS))
-    jittered = {}
-
-    def xy(r, deg):
-        """A vertex's position; the same (r, deg) is jittered once, so triangles sharing it still meet."""
-        # Angles run past 360 as a ring wraps, so key on the angle mod 360.
-        key = (r, round(deg % 360, 6) % 360)
-        if key not in jittered:
-            jittered[key] = r + jitter_rng.uniform(-jitter_for[r], jitter_for[r])
-        return polar(cx, circle_cy, jittered[key] * circle_r, deg)
-
-    # Each ring out is triangulated against the one inside it, starting from
-    # the core triangle.
-    r = RING_RADII[0]
-    ring = core_angles(rng)
-    d.append(rounded_triangle([xy(r, a) for a in ring], ROUNDINGS[0], CONTROLS[0], BLACK))
-    for r_next, rounding, control in zip(RING_RADII[1:], ROUNDINGS[1:], CONTROLS[1:]):
-        ring, tris = next_ring(rng, r, r_next, ring)
-        for tri in tris:
-            d.append(rounded_triangle([xy(*v) for v in tri], rounding, control, BLACK))
-        r = r_next
+    draw_mesh(d, width / 2, circle_cy)
 
     d.append(
         draw.Text(
@@ -292,8 +323,16 @@ def main() -> None:
     size.add_argument("--textbook", action="store_true", help="7in x 10in (default)")
     size.add_argument("--pdf", action="store_true", help="8.5in x 11in")
     parser.add_argument("--bw", action="store_true", help="white background instead of yellow")
+    parser.add_argument("--art", action="store_true",
+                        help="the triangle mesh alone: no text, no background, square viewBox")
     parser.add_argument("--output", default="cover.svg", help="output filename (default: cover.svg)")
     args = parser.parse_args()
+
+    if args.art:
+        if args.pdf or args.textbook or args.bw:
+            parser.error("--art takes no size or palette flags")
+        build_art().save_svg(args.output)
+        return
 
     if args.pdf:
         width, height = 8.5 * PT_PER_IN, 11 * PT_PER_IN

@@ -8,6 +8,19 @@ __pycache__/
 build/
 out/
 
-# Local environment: the notebook projects pin a JUPYTER_TOKEN and a port in one
-# of these, and a token does not belong in the history.
+# local env
 .env
+
+# notebooks
+/break-sim/*
+!/break-sim/*.ipynb
+/game-sim/*
+!/game-sim/*.ipynb
+/huck-sim/*
+!/huck-sim/*.ipynb
+/the-flip/*
+!/the-flip/*.ipynb
+/throw-sim/*
+!/throw-sim/*.ipynb
+/ufa-stats/*
+!/ufa-stats/*.ipynb

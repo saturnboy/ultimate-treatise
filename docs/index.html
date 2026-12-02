@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultimate Treatise: Tips and Tactics for Ultimate Frisbee</title>
+  <meta name="description" content="A mathy exploration of ultimate frisbee strategy. Free to download.">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- apply a saved theme before first paint -->
+  <script>
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- icons: octocat is Octicons (MIT); the rest are Lucide-style (ISC) -->
+  <header class="bar">
+    <div class="theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true" aria-label="Auto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </button>
+      <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+    <a class="github" href="https://github.com/saturnboy/ultimate-treatise" aria-label="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 class="title">Ultimate Treatise</h1>
+      <div class="art" aria-hidden="true"></div>
+      <p class="subtitle">Tips and Tactics for Ultimate Frisbee</p>
+      <p class="author">Justin “Juice” Shacklette</p>
+      <hr class="rule">
+      <p class="blurb">A mathy exploration of ultimate frisbee strategy. Should you huck more or less? Why are some defensive breaks more valuable than others? Does the flip even matter? How do I improve as a player?</p>
+    </section>
+
+    <section class="download">
+      <h2>Download</h2>
+      <p class="download-note">Free download! Read it. Print it. Share it.</p>
+
+      <!-- Rewritten on release by .github/scripts/pagelinks.sh (sed): keep each link on one line,
+           href before data-asset, and each version and size in its data-version / data-size span. -->
+      <div class="downloads">
+        <a class="btn" href="https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-v0.7.pdf" data-asset="pdf">
+          <svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>
+          <span class="btn-text"><span class="btn-label">PDF</span><span class="btn-sub">color · <span data-version>v0.7</span></span></span>
+          <span class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span class="btn-size" data-size="pdf">1.5mb</span></span>
+        </a>
+        <a class="btn" href="https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-v0.7.epub" data-asset="epub">
+          <svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+          <span class="btn-text"><span class="btn-label">EPUB</span><span class="btn-sub">color · <span data-version>v0.7</span></span></span>
+          <span class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span class="btn-size" data-size="epub">0.8mb</span></span>
+        </a>
+      </div>
+
+      <a class="all-releases" href="https://github.com/saturnboy/ultimate-treatise/releases">All releases</a>
+    </section>
+  </main>
+
+  <footer>© 2026 Justin Shacklette</footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var buttons = document.querySelectorAll("[data-theme-choice]");
+
+      function show(choice) {
+        buttons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice));
+        });
+      }
+
+      function choose(choice) {
+        try {
+          if (choice === "auto") localStorage.removeItem("theme");
+          else localStorage.setItem("theme", choice);
+        } catch (e) {}
+        if (choice === "auto") root.removeAttribute("data-theme");
+        else root.dataset.theme = choice;
+        show(choice);
+      }
+
+      show(root.dataset.theme || "auto");
+      buttons.forEach(function (b) {
+        b.addEventListener("click", function () { choose(b.dataset.themeChoice); });
+      });
+    })();
+  </script>
+</body>
+</html>

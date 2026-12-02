@@ -20,7 +20,7 @@ Team "building" is exercising and strengthing your bias muscle. Being surrounded
 
 Demonstrating favoritism towards your teammates is an easy lead-by-example win. You can contribute to building the best team just by demonstrating this. Be free with compliments, and outwardly show your team love, but don't glaze shitty play or shitty behavior. Same thing off the field, build the love and trust that will power the team today and into the future.
 
-A little bit of "everyone else is other" is good too. Lean in to your team bias! They don't throw as well as us, they don't defend like we defend, they are smelly, that hat is stupid, those gloves are dumb. But try to avoid bias becoming hate. Some players and teams have earned it, and deserve it, but typically hate is too strong of an emotion, too exhausting, to wield regularly. Tactically, hate is bad because it begets an equal on opposite hate from your opponent. The 4D chess move is to be friendly off the field, then stab them in the back when it matters on the field.
+A little bit of "everyone else is other" is good too. Lean in to your team bias! They don't throw as well as us, they don't defend like we defend, they are smelly, that hat is stupid, those gloves are dumb. But try to avoid bias becoming hate. Some players and teams have earned it, and deserve it, but typically hate is too strong of an emotion, and too exhausting, to wield regularly. Tactically, hate is bad because it begets an equal on opposite hate from your opponent. The 4D chess move is to be friendly off the field, then stab them in the back when it matters on the field.
 
 ## Culture
 
@@ -51,7 +51,7 @@ Yes it is totally stupid, but it's an important part of team building and team c
 
 ### Sayings and team memes
 
-> "If it bleeds, we can kill it"
+> "If it bleeds, we can kill it."
 >
 > --- Arnold Schwarzenegger as Dutch, _Predator_
 

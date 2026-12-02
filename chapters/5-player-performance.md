@@ -81,7 +81,7 @@ Think of any elite athlete, they hit the weights, they train, they run, they str
 
 > "I'm here to tell you that you're probably gonna find out, as you go out there, that you're not gonna amount to jack squat! You're gonna end up eating a steady diet of government cheese, and living in a van down by the river! Now, young man, what do you want to do with your life?"
 >
-> --- Chris Farley as Matt Foley, Motivational Speaker
+> --- Chris Farley as Matt Foley, Motivational Speaker, _SNL_
 
 Motivation is all about wanting to do a thing, and then doing it. It's all about your willpower. When it's not there, motivation fades, and nothing gets done. Discipline is more about doing a thing whether you want to or not. Beyond discipline is making a habit, like brushing your teeth. You don't really need motivation or discipline to brush your teeth, you just do it.
 

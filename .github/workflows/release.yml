@@ -1,0 +1,164 @@
+# Release the book when its version is bumped.
+#
+# A push to main that touches ultimate-treatise.toml builds all editions with the
+# project's own gate (./build.sh release), publishes four of them as a GitHub
+# release, and points the download page (docs/) at that release.
+#
+# To publish the first release, or to retry one, run this workflow by hand from the
+# Actions tab (workflow_dispatch). A version that is already released is skipped on
+# a push, and an error on a manual run.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [ultimate-treatise.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the release, its tag, and the commit that updates the page
+  pages: write      # asking Pages to rebuild after that commit
+
+# One release at a time: two pushes in a row must not race to push the page.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: book
+        run: |
+          version="$(sed -nE 's/^version = "([^"]+)".*/\1/p' ultimate-treatise.toml)"
+          if [ -z "$version" ]; then
+            echo "::error::no version = \"...\" line in ultimate-treatise.toml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stop if this version is already released
+        if: steps.book.outputs.released == 'true'
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::${{ steps.book.outputs.tag }} is already released. Bump version in ultimate-treatise.toml first."
+            exit 1
+          fi
+          echo "${{ steps.book.outputs.tag }} is already released; nothing to do."
+
+      # Everything below runs only for a version that has no release yet.
+
+      - name: Install typst
+        if: steps.book.outputs.released == 'false'
+        uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.15.1
+
+      - name: Install pandoc
+        if: steps.book.outputs.released == 'false'
+        uses: r-lib/actions/setup-pandoc@v2
+        with:
+          pandoc-version: 3.10.1
+
+      # Inter is the font cover/cover.py draws the print cover in; without it the
+      # runner substitutes another face and the cover differs from a local build.
+      - name: Install imagemagick, uv, and the cover font
+        if: steps.book.outputs.released == 'false'
+        run: |
+          brew install imagemagick uv
+          brew install --cask font-inter
+
+      - name: Show the tool versions
+        if: steps.book.outputs.released == 'false'
+        run: |
+          typst --version
+          pandoc --version | head -1
+          magick --version | head -1
+          uv --version
+          python3 --version
+
+      - name: Build every edition (strict lint, tests, ink check)
+        if: steps.book.outputs.released == 'false'
+        run: ./build.sh release
+
+      - name: Stage the four release files
+        if: steps.book.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.book.outputs.tag }}
+        run: |
+          mkdir dist
+          cp out/ultimate-treatise.pdf     "dist/ultimate-treatise-$TAG.pdf"
+          cp out/ultimate-treatise-bw.pdf  "dist/ultimate-treatise-bw-$TAG.pdf"
+          cp out/ultimate-treatise.epub    "dist/ultimate-treatise-$TAG.epub"
+          cp out/ultimate-treatise-bw.epub "dist/ultimate-treatise-bw-$TAG.epub"
+          ls -l dist
+
+      - name: Publish the release
+        if: steps.book.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.book.outputs.tag }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "$TAG" \
+            --generate-notes \
+            --target "$GITHUB_SHA"
+
+      # The page links straight to these two files, not to the releases page. Confirm
+      # the release really has them, under the names the page will use, before the
+      # page is changed: a mismatch here is a failed run, not a dead download button.
+      - name: Check the release has the files the page links to
+        if: steps.book.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.book.outputs.tag }}
+        run: |
+          assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          echo "$assets"
+          for name in "ultimate-treatise-$TAG.pdf" "ultimate-treatise-$TAG.epub"; do
+            if ! printf '%s\n' "$assets" | grep -qxF "$name"; then
+              echo "::error::release $TAG has no $name"
+              exit 1
+            fi
+          done
+
+      # The download buttons name the release's files, which carry the version, and show
+      # their sizes, so the page has to be told about each new release. The sizes come
+      # from the very files just published. The commit touches only docs/, which this
+      # workflow's path filter ignores, so it does not start another run.
+      - name: Point the page at the release
+        if: steps.book.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.book.outputs.tag }}
+          VERSION: ${{ steps.book.outputs.version }}
+        run: |
+          .github/scripts/pagelinks.sh "$VERSION" \
+            "dist/ultimate-treatise-$TAG.pdf" "dist/ultimate-treatise-$TAG.epub"
+          if git diff --quiet -- docs/index.html; then
+            echo "The page already points at $TAG."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html
+          git commit -m "docs: link the download page to $TAG"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      # A push made with the workflow's own token may not start a Pages build, so ask
+      # for one. Not fatal: Pages may already be building it.
+      - name: Ask Pages to rebuild
+        if: steps.book.outputs.released == 'false'
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" \
+            || echo "::warning::could not request a Pages build; check the Pages settings"

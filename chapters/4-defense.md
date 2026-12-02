@@ -40,7 +40,7 @@ Let's divide up a turnover into three buckets:
 
 ### Block Patterns
 
-> "All you see is big black boots steppin', Use my steel toe as a weapon"
+> "All you see is big black boots steppin', Use my steel toe as a weapon."
 >
 > --- Ice Cube, _Wicked_
 

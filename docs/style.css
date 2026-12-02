@@ -1,0 +1,284 @@
+/* Download page. Playfair Display for reading text, Geist for small UI text.
+   Colors are light-dark() pairs; data-theme on <html> forces one, else the system decides. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #0a0a0a);
+  --band: light-dark(#f6f6f6, #121212);
+  --fg: light-dark(#111111, #f2f2f2);
+  --muted: light-dark(#666666, #a1a1a1);
+  --line: light-dark(#e4e4e4, #2a2a2a);
+  --ring: light-dark(#0b57d0, #7fb0ff);
+
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --ui: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.6;
+  /* lining numerals: Playfair defaults to old-style */
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* top bar */
+
+.bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  font-family: var(--ui);
+}
+
+.theme {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.theme button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.theme button:hover { color: var(--fg); }
+
+.theme button[aria-pressed="true"] {
+  background: var(--line);
+  color: var(--fg);
+}
+
+.theme svg { width: 1.0625rem; height: 1.0625rem; }
+
+.github {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.github:hover { color: var(--fg); }
+.github svg { width: 1.5rem; height: 1.5rem; }
+
+/* hero */
+
+main { flex: 1; }
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* wide, so the title fits on one line */
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: clamp(0.5rem, 3vw, 2rem) 1.25rem clamp(3rem, 7vw, 5rem);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  /* ~12em wide in Playfair Black; 7vw keeps it on one line, else it wraps balanced */
+  font-size: clamp(1.5rem, 7vw, 6.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.art {
+  /* mask: the SVG's alpha filled with the text color; at most half the window wide */
+  width: min(50vw, 24rem, 45vh);
+  aspect-ratio: 1;
+  margin: clamp(1.5rem, 4vw, 2.5rem) 0;
+  background: currentColor;
+  -webkit-mask: url("cover.svg") center / contain no-repeat;
+  mask: url("cover.svg") center / contain no-repeat;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.4vw, 1.9rem);
+  font-style: italic;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.author {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+}
+
+.rule {
+  width: 3rem;
+  margin: 2.25rem 0 2rem;
+  border: 0;
+  border-top: 1px solid var(--fg);
+}
+
+.blurb {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(1.125rem, 2.2vw, 1.3rem);
+  text-wrap: pretty;
+}
+
+/* download */
+
+/* full-width band */
+.download {
+  padding: clamp(2.5rem, 6vw, 4rem) 1.25rem clamp(3rem, 7vw, 4.5rem);
+  border-block: 1px solid var(--line);
+  background: var(--band);
+  text-align: center;
+}
+
+.download h2 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.download-note {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
+}
+
+.downloads {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 560px) {
+  .downloads { grid-template-columns: 1fr 1fr; }
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 4.5rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--fg);
+  color: var(--bg);
+  text-align: left;
+  text-decoration: none;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn:active { transform: translateY(0); }
+
+.btn svg { flex: none; width: 1.5rem; height: 1.5rem; }
+
+/* arrow with the file size below */
+.btn .get {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 2.75rem;
+  opacity: 0.7;
+}
+
+.btn-size {
+  font-family: var(--ui);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.btn-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.btn-label { font-size: 1.5rem; font-weight: 700; }
+
+.btn-sub {
+  margin-top: 0.15rem;
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+
+.all-releases {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  text-underline-offset: 0.2em;
+}
+
+.all-releases:hover { color: var(--fg); }
+
+/* footer */
+
+footer {
+  padding: 1.75rem 1.25rem 2.25rem;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .btn:hover { transform: none; }
+}

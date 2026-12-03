@@ -795,7 +795,7 @@ allowed out the door.
 | `cross-chapter` | note | A section link into another chapter. Both PDF and EPUB resolve it — one master document, one pandoc document — and GitHub cannot, because its `#anchor` is page-local. A note is outside the exit status altogether, `--strict` included: this is something the book does on purpose and pays a known price for, where a warning would either nag on every build or fail every release for as long as the prose is written that way. |
 | `odd-emphasis` | no | A paragraph with an odd number of `_`, usually a broken emphasis span. |
 | `dup-label` | no | Two figures that would land on the same Typst label, which makes any `@fig:` reference to it ambiguous. This is the one check that needs the whole book at once. |
-| `fixme` | no | `FIXME`/`TODO` markers, collapsed to one line per file — a draft is supposed to have them, and fifteen lines of them on every build is how a linter teaches you to ignore it. |
+| `fixme` | no | `FIXME` markers, in either case (`TODO` is not one), collapsed to one line per file — a draft is supposed to have them, and fifteen lines of them on every build is how a linter teaches you to ignore it. |
 | `orphan` | no | A chapter the master neither includes nor imports: written, but not in the book. The EPUB build treats this as an error; here it is a warning, because a draft chapter you have not wired up yet should not stop a PDF. |
 
 Fenced code is skipped whole, and code spans, math, link destinations and bare URLs

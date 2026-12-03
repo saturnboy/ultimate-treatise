@@ -1,6 +1,6 @@
 ---
 name: fixme-list
-description: Export every fixme/TODO marker across all of chapters/*.md into one fixme.md, each under a heading built from where it sits (chapter, then section path). Use when the user wants the list of what is left to write, to plan a writing pass, or to check what is still a stub.
+description: Export every fixme marker (not TODO) across all of chapters/*.md into one fixme.md, each under a heading built from where it sits (chapter, then section path). Use when the user wants the list of what is left to write, to plan a writing pass, or to check what is still a stub.
 ---
 
 # fixme-list
@@ -31,7 +31,7 @@ fixme
   number, so it is headed by its title); the rest are the headings above the marker,
   outermost first.
 - Chapters are in book order: the master's `#include` list, then the front-matter pages.
-- A marker is what lint counts as one: FIXME / TODO in either case, outside fenced code.
+- A marker is what lint counts as one: FIXME in either case (TODO is not one), outside fenced code.
 - Under each heading is the source line, plus the term above it for a definition
   (`: fixme`).
 - The file is regenerated whole each run; do not edit it by hand.

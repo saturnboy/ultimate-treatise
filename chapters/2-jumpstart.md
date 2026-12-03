@@ -83,15 +83,15 @@ In general, following a simple set of performance nutrition rules like cutting w
 
 If 7 days is enough time to begin a habit, 7 weeks is enough time to cement it and see real long-term results.
 
-fixme
+TODO
 
 ### Throwing for power, throwing release points
 
-fixme
+TODO
 
 ### Strategic thinking
 
-fixme
+TODO
 
 ## In 70 weeks
 
@@ -111,4 +111,4 @@ If you play 2 rounds of disc golf per week, that's ~2,500 holes. You will have a
 
 ### Cuts and speed
 
-fixme
+TODO

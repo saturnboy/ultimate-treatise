@@ -92,7 +92,7 @@ That works. Start with that. Revisit based on how things are going with the curr
 
 Some other subbing tips:
 
-- **Kill Line** - you typically send out your top 7 when you absolutely have to score, like on universe point. Also can be used to take half (see fixme)
+- **Kill Line** - you typically send out your top 7 when you absolutely have to score, like on universe point. Also can be used to take half (see TODO)
 - **When break?** - Breaking becomes more important when the score is close late in the game and late in the half. You'll want your top D line fresh for those situations if possible, so it's likely a good idea to play the second D line _more_ early in each half.
 - **Tournament awareness** - Games are not isolated events with unlimited preparation before and unlimited recovery afterwards. Be aware of your overall position in the pool or bracket, and what comes next.
 

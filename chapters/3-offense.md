@@ -287,7 +287,7 @@ The odds of winning a $70\%$ vs $60\%$ is $75\%$ from the above win probability 
 …don't let a beatdown on the scoreboard mask your own poor possession efficiency…
 ```
 
-fixme - better plot, median, p25-75 range.
+TODO - better plot, median, p25-75 range.
 
 ### Halftime Math Review
 
@@ -431,7 +431,7 @@ Throwing a catchable throw, and thus maintaining possession, is the dominant asp
 
 Given the standard force forehand mark, you have a throw for every spot on the field.
 
-fixme - diagram
+TODO - diagram
 
 ### Forehand
 

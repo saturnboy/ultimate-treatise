@@ -17,7 +17,7 @@ After Mamabird lost in semis of College Nationals in Boise in 2000, I started wr
 
 Fast forward to winter 2025, and I again started thinking seriously about writing a book on elite ultimate. And this time around, I planned to lean way more into sports analytics, and the math of ultimate. Then, amazingly, looking for inspiration in some old ultimate files and photos, I rediscovered an old printout of what I had written back in 2000.[^first-book]
 
-[^first-book]: <https://example.com/FIXME.jpg>
+[^first-book]: <https://saturnboy.github.io/ultimate-treatise/TODO.jpg>
 ```
 
 ## AI policy

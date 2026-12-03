@@ -15,7 +15,7 @@ where it sits -- the chapter, then each heading above it down to the one it is u
 The chapter is its file's number and its `# Title`; a chapter without a number in
 its file name (`author-blurb.md`) is headed by its title alone. Chapters come in the
 order the master includes them, then the front-matter pages. The marker is whatever
-lint calls one (FIXME / TODO, either case), found outside fenced code. The text under
+lint calls one (FIXME, either case; TODO is not one), found outside fenced code. The text under
 a heading is the source line it was on, and for a definition (`: fixme`) the term
 above it comes along, since the marker alone says nothing.
 

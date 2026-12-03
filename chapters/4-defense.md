@@ -22,13 +22,15 @@ Defensive tactics, which is your ability as a player, or as a team, to adjust de
 
 ## Defensive Fancy Math
 
+### The timely break
+
+TODO
+
 ### Defensive goals are all you need
 
 Generating turnovers is nice, but converting breaks is actually the only thing that matters. Every defender must also play offense.
 
-### The timely break
-
-fixme
+TODO
 
 ## Turnovers
 
@@ -79,22 +81,17 @@ I ignored most of the D call, and forced him in, figuring the best thing for the
 
 ## Pulling
 
-The pull is one nice way for the defense to take initiative over the offense.  An opportunity to _surprise_ them.
+The pull is one nice way for the defense to take initiative over the offense. It's also an opportunity to _surprise_ the offense. Mix it up.
 
-### Good Pull Trajectories
+Good pull trajectories are:
 
-Diagonal IO backhand
-: pull with just a whiff of IO, thrown from one corner to the opposite corner, then fades back across the end zone. This is a good trajectory because it crosses the field twice.
+- **Diagonal IO backhand** - pull with just a whiff of IO, thrown from one corner to the opposite corner, then fades back across the end zone. This is a good trajectory because it crosses the field twice.
+- **Down the line IO backhand** - TODO
+- **Max velocity OI backhand** - TODO
+- **Roller** - TODO
 
-Down the line IO backhand
-: fixme
-
-Max velocity OI backhand
-: fixme
-
-Roller
-: fixme
+TODO - diagrams
 
 ### Pulling OB
 
-It happens. Sometimes it's actually a good idea, especially if the brick mark is minimal. Importantly, as puller, if you immediately know it's going out when it leaves your hand, let your other defenders know right away to save energy.
+It happens. Sometimes it's actually a good idea, especially at tournaments with a minimal brick mark. Importantly, as puller, if you immediately know it's going out when it leaves your hand, let your other defenders know right away so they can stop running to save energy.

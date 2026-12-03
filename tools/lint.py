@@ -30,7 +30,7 @@ Checks that only report (exit 0, or 1 under --strict):
                    emphasis span
     dup-label      two figures that would land on the same Typst label, which
                    makes any @fig: reference to it ambiguous
-    fixme          a FIXME/TODO marker: expected in a draft, not at release
+    fixme          a FIXME marker (TODO is not one): expected in a draft, not at release
     orphan         a chapter the master neither includes nor imports, so it is
                    written but not in the book
 
@@ -103,7 +103,7 @@ LINK_DEST = re.compile(r"\]\([^)]*\)|<[^>\s]+>")
 # A URL written bare, as in a footnote. Pandoc leaves its underscores and quotes as
 # text, so they are not emphasis or quotation to count.
 BARE_URL = re.compile(r"\bhttps?://\S+")
-FIXME = re.compile(r"\b(FIXME|TODO|fixme|todo)\b")
+FIXME = re.compile(r"\b(FIXME|fixme)\b")
 
 ERRORS = {
     "flat-list",

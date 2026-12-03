@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Point docs/index.html at release v<VERSION>: the PDF and EPUB buttons, every
-# version label, and (when given the files) the size shown under each button's arrow.
+# Point docs/index.html and README.md at release v<VERSION>: the PDF and EPUB buttons,
+# every version label, and (when given the files) the size shown under each button's
+# arrow; and the README's four download links.
 #
 # Usage: .github/scripts/pagelinks.sh VERSION                 (e.g. 0.8, without the "v")
 #        .github/scripts/pagelinks.sh VERSION PDF_FILE EPUB_FILE
 #
 # Run by the release workflow after it publishes, and safe to run again: the same
-# arguments leave the file as it was. With only VERSION, the sizes already on the page
+# arguments leave the files as they were. With only VERSION, the sizes already on the page
 # are left alone. Sizes are written as x.xmb -- megabytes of a million bytes, the way
 # macOS and most download dialogs count them.
 #
@@ -16,6 +17,10 @@
 # `<span ... data-size="pdf|epub">x.xmb</span>` -- so it can find them with sed instead
 # of parsing HTML. If the page stops keeping that promise, the checks at the end fail
 # the run rather than publishing dead links or a stale size.
+#
+# The README promises one thing: its four download links are plain markdown links to
+# `.../releases/download/vX.Y/ultimate-treatise[-bw]-vX.Y.pdf|epub`. Each keeps its own
+# variant and extension; only the version in the path and the file name changes.
 
 set -euo pipefail
 
@@ -62,6 +67,14 @@ sed -E -i.bak \
   "$html"
 rm -f "$html.bak"
 
+# The README: its links keep their own variant (-bw) and extension, so one pattern
+# retargets all four rather than naming each.
+readme="README.md"
+sed -E -i.bak \
+  -e "s#(releases/download/)v[0-9.]+/(ultimate-treatise(-bw)?)-v[0-9.]+(\.(pdf|epub))#\1v$version/\2-v$version\4#g" \
+  "$readme"
+rm -f "$readme.bak"
+
 fail=0
 grep -qF "href=\"$pdf\"" "$html"  || { echo "pagelinks: no PDF link was set in $html" >&2; fail=1; }
 grep -qF "href=\"$epub\"" "$html" || { echo "pagelinks: no EPUB link was set in $html" >&2; fail=1; }
@@ -73,5 +86,15 @@ fi
 if [ $# -eq 3 ]; then
   grep -qF "data-size=\"pdf\">$pdf_size</span>" "$html"   || { echo "pagelinks: no PDF size was set in $html" >&2; fail=1; }
   grep -qF "data-size=\"epub\">$epub_size</span>" "$html" || { echo "pagelinks: no EPUB size was set in $html" >&2; fail=1; }
+fi
+# The README: all four links present at this version, and none at another.
+for name in ultimate-treatise ultimate-treatise-bw; do
+  for ext in pdf epub; do
+    grep -qF "($base/$name-v$version.$ext)" "$readme" \
+      || { echo "pagelinks: no $name-v$version.$ext link was set in $readme" >&2; fail=1; }
+  done
+done
+if grep -o 'releases/download/v[0-9.]*/' "$readme" | grep -vqxF "releases/download/v$version/"; then
+  echo "pagelinks: a download link in $readme still points at another version" >&2; fail=1
 fi
 exit "$fail"

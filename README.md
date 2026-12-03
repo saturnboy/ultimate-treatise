@@ -1,22 +1,19 @@
 # Ultimate Treatise
 
-A mathy book about the tips and tactics of ultimate frisbee.
+A mathy exploration of ultimate frisbee strategy. Should you huck more or less? Why are some defensive breaks more valuable than others? Does the flip even matter? How do I improve as a player?
 
-## Releases
+## The Book
 
-Every release is 5 outputs:
+Download the latest version:
 
-- **color** - your standard PDF
-- **black & white** - best for printing
-- **book** - sized for a 7x10 textbook
-- **epub** - for your e-reader, color
-- **epub (black & white)** - for your e-reader, achromatic
+- **PDF** - [color](https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-v0.7.pdf) and [black & white](https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-bw-v0.7.pdf)
+- **EPUB** - [color](https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-v0.7.epub) and [black & white](https://github.com/saturnboy/ultimate-treatise/releases/download/v0.7/ultimate-treatise-bw-v0.7.epub)
 
-Download the book from [Releases](https://github.com/saturnboy/ultimate-treatise/releases/latest)!
+Or see [All Releases](https://github.com/saturnboy/ultimate-treatise/releases)
 
 ## Contents
 
-Read the raw book markdown content:
+Read the _minimally formatted_ markdown content:
 
 1. [Ch 1 - Intro](chapters/1-intro.md)
 2. [Ch 2 - Jumpstart](chapters/2-jumpstart.md)
@@ -37,24 +34,24 @@ Also:
 
 See the analysis notebooks:
 
-1. [huck-sim](huck-sim/huck_sim.ipynb) - simple hucking odds vs per-throw odds
-2. [game-sim](game-sim/game_sim.ipynb) - simple per-possession scoring odds
-3. [the-flip](the-flip/the_flip.ipynb) - flipping with a biased frisbee
-4. [throw-sim](throw-sim/throw_sim.ipynb) - flipping with a biased frisbee
-5. [break-sim](break-sim/break_sim.ipynb) - flipping with a biased frisbee
-6. [ufa-stats](ufa-stats/ufa_stats.ipynb) - flipping with a biased frisbee
+1. [huck-sim](huck-sim/huck_sim.ipynb) - hucking odds vs per-throw odds
+2. [game-sim](game-sim/game_sim.ipynb) - per-possession scoring odds
+3. [the-flip](the-flip/the_flip.ipynb) - odds when flipping a biased frisbee
+4. [throw-sim](throw-sim/throw_sim.ipynb) - throws and turnovers
+5. [break-sim](break-sim/break_sim.ipynb) - value of a defensive break
+6. [ufa-stats](ufa-stats/ufa_stats.ipynb) - UFA stats: hucks, throwing efficiency, etc
 
-## Rebuild the book
+## Build
 
 The book is written in Markdown, typeset with [Typst](https://typst.app) using the [Bookly](https://github.com/maucejo/bookly) book template, and transformed from Markdown to Typst by [Pandoc](https://pandoc.org) plus custom code (see [tools](tools/)).
 
-First, install the dependencies (Python v3.12, Typst, Pandoc, Imagemagick, uv):
+To build the book, install the dependencies (Python v3.12, Typst, Pandoc, Imagemagick, uv):
 
 ```sh
 brew install typst pandoc imagemagick uv
 ```
 
-Then, rebuild all outputs via:
+Then, build all outputs:
 
 ```sh
 bash build.sh all

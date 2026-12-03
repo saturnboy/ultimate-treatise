@@ -128,6 +128,11 @@ Each is a few lines here and a section in `tools/README.md`.
   a span with a `data-version` attribute, and each file size in a span with
   `data-size="pdf"` or `"epub"`. The script fails the run if it can't find them. Don't
   write those spans' tags in a comment; they would be rewritten too.
+- **The same script retargets the `README.md` download links.** Keep all four as plain
+  markdown links to `…/releases/download/vX.Y/ultimate-treatise[-bw]-vX.Y.pdf|epub`;
+  each keeps its own variant, and only the version changes. The run fails if one is
+  missing or still names another version. The bot commits `README.md` and
+  `docs/index.html` together.
 - **`docs/cover.svg` is the cover art with no text**, made by hand with
   `cd cover && uv run cover.py --art --output ../docs/cover.svg` and committed. The page
   draws it as a CSS mask in the text color. The release does not regenerate it: `SEED`

@@ -115,17 +115,18 @@ jobs:
             --generate-notes \
             --target "$GITHUB_SHA"
 
-      # The page links straight to these two files, not to the releases page. Confirm
-      # the release really has them, under the names the page will use, before the
-      # page is changed: a mismatch here is a failed run, not a dead download button.
-      - name: Check the release has the files the page links to
+      # The page and the README link straight to these four files, not to the releases
+      # page. Confirm the release really has them, under the names the links will use,
+      # before either is changed: a mismatch here is a failed run, not a dead download.
+      - name: Check the release has the files the links point to
         if: steps.book.outputs.released == 'false'
         env:
           TAG: ${{ steps.book.outputs.tag }}
         run: |
           assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
           echo "$assets"
-          for name in "ultimate-treatise-$TAG.pdf" "ultimate-treatise-$TAG.epub"; do
+          for name in "ultimate-treatise-$TAG.pdf" "ultimate-treatise-bw-$TAG.pdf" \
+                      "ultimate-treatise-$TAG.epub" "ultimate-treatise-bw-$TAG.epub"; do
             if ! printf '%s\n' "$assets" | grep -qxF "$name"; then
               echo "::error::release $TAG has no $name"
               exit 1
@@ -133,10 +134,11 @@ jobs:
           done
 
       # The download buttons name the release's files, which carry the version, and show
-      # their sizes, so the page has to be told about each new release. The sizes come
-      # from the very files just published. The commit touches only docs/, which this
-      # workflow's path filter ignores, so it does not start another run.
-      - name: Point the page at the release
+      # their sizes, so the page has to be told about each new release; so does the
+      # README, which links all four. The sizes come from the very files just published.
+      # The commit touches only docs/ and README.md, which this workflow's path filter
+      # ignores, so it does not start another run.
+      - name: Point the page and the README at the release
         if: steps.book.outputs.released == 'false'
         env:
           TAG: ${{ steps.book.outputs.tag }}
@@ -144,14 +146,14 @@ jobs:
         run: |
           .github/scripts/pagelinks.sh "$VERSION" \
             "dist/ultimate-treatise-$TAG.pdf" "dist/ultimate-treatise-$TAG.epub"
-          if git diff --quiet -- docs/index.html; then
-            echo "The page already points at $TAG."
+          if git diff --quiet -- docs/index.html README.md; then
+            echo "The page and the README already point at $TAG."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html
-          git commit -m "docs: link the download page to $TAG"
+          git add docs/index.html README.md
+          git commit -m "docs: link the download page and README to $TAG"
           git pull --rebase origin main
           git push origin HEAD:main
 
